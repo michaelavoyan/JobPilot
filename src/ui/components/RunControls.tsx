@@ -1,0 +1,85 @@
+import { useQuery } from "@tanstack/react-query";
+import type { RunDone } from "../../shared/api.ts";
+import { api } from "../api/client.ts";
+import { useRunStream } from "../hooks/useRunStream.ts";
+import { keys } from "../state/queries.ts";
+import { useRunStore } from "../state/run.ts";
+
+/** The funnel, in one line: what was fetched, filtered, scored, skipped. */
+function describeRun(done: RunDone): string {
+  if (done.code !== 0) return "Finished with errors — see runs/ for the log.";
+  const summary = done.summary;
+  if (!summary) return "Done. Your matches are on the right.";
+  const parts: string[] = [];
+  if (summary.collected) parts.push(`${summary.collected} collected`);
+  if (summary.evaluated) parts.push(`${summary.evaluated} checked`);
+  if (summary.eligible != null) parts.push(`${summary.eligible} passed the filters`);
+  if (summary.scored != null) parts.push(`${summary.scored} scored`);
+  return parts.length ? parts.join(" · ") : "Done. Your matches are on the right.";
+}
+
+function describeDiscovery(done: RunDone): string {
+  return done.code === 0
+    ? "Companies updated."
+    : "Discovery stopped — check the search key in .env.";
+}
+
+export function SearchRun() {
+  const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
+  const { run, status } = useRunStream();
+  const label = useRunStore((store) => store.label);
+  const kind = useRunStore((store) => store.kind);
+  const running = status === "running";
+  const hasProfile = Boolean(state.data?.profile);
+
+  return (
+    <>
+      <button
+        id="search"
+        type="button"
+        className="primary big"
+        disabled={!hasProfile || running}
+        onClick={() =>
+          run("/api/run?action=run", "Collecting postings…", describeRun)
+        }
+      >
+        {running ? (
+          <>
+            <span className="spinner" /> Searching…
+          </>
+        ) : (
+          "Find jobs"
+        )}
+      </button>
+      <p id="searchStatus" className={"note" + (kind ? " bad" : "")}>
+        {label}
+      </p>
+    </>
+  );
+}
+
+/** Bulk discovery needs a search provider; the single-URL path never does. */
+export function DiscoverRun() {
+  const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
+  const { run, status } = useRunStream();
+
+  if (!state.data?.discovery.configured) return null;
+
+  return (
+    <button
+      id="findCompanies"
+      type="button"
+      className="ghost"
+      disabled={status === "running"}
+      onClick={() =>
+        run(
+          "/api/run?action=discover-web&bands=1-20,21-100,101-500",
+          "Looking for companies…",
+          describeDiscovery,
+        )
+      }
+    >
+      Find more companies
+    </button>
+  );
+}

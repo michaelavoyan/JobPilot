@@ -3,7 +3,7 @@
 Execution plan for [`REACT.md`](./REACT.md). Architecture and rationale live
 there; this document is the sequence of changes, each able to merge on its own.
 
-> **Status:** R0–R2 are merged. R3 (the wizard) is in review. R0 changed
+> **Status:** R0–R4 are merged. R5 (the run stream) is in review. R0 changed
 > `AGENTS.md` and `DECISIONS.md`, as the plan required.
 
 ---

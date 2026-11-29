@@ -1,3 +1,4 @@
+import { SearchRun } from "../RunControls.tsx";
 import { CompaniesStep } from "./CompaniesStep.tsx";
 import { CvStep } from "./CvStep.tsx";
 import { FieldStep } from "./FieldStep.tsx";
@@ -16,6 +17,7 @@ export function Wizard() {
       <MarketStep />
       <CompaniesStep />
       <InterestsStep />
+      <SearchRun />
     </section>
   );
 }

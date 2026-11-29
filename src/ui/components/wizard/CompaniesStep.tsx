@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client.ts";
 import { useDiscoverCompany } from "../../hooks/useProfileMutations.ts";
 import { keys } from "../../state/queries.ts";
+import { DiscoverRun } from "../RunControls.tsx";
 
 export function CompaniesStep() {
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
@@ -53,7 +54,7 @@ export function CompaniesStep() {
       <p id="companiesNote" className={"note" + (!pending && !discover.isError && boards === 0 ? " warn" : "")}>
         {note}
       </p>
-      {/* Bulk discovery streams a run; it arrives with the run stream in R5. */}
+      <DiscoverRun />
     </div>
   );
 }
