@@ -247,6 +247,7 @@ written down in [`AGENTS.md`](./AGENTS.md) and enforced by `npm test`.
 | [`docs/AGENT.md`](./docs/AGENT.md) | what it would take to become an agent: outcomes, choices, autonomy |
 | [`docs/TRUNK.md`](./docs/TRUNK.md) | how changes reach `main`: short-lived branches, flags, expand/contract |
 | [`docs/SECRETS.md`](./docs/SECRETS.md) | what is a secret, where it is injected, how it is rotated |
+| [`docs/REACT.md`](./docs/REACT.md) | the proposed React migration: build, state, phases |
 | [`docs/DECISIONS.md`](./docs/DECISIONS.md) | why it is built this way, and what would reverse it |
 | [`docs/RELEASE.md`](./docs/RELEASE.md) | how a release is cut, and what each one contained |
 
