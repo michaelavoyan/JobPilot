@@ -109,7 +109,7 @@ Each release page carries the full notes:
 ## Before a release
 
 ```bash
-npm test             # typecheck + 408 tests
+npm test             # builds the page, type-checks, runs the suite
 npm run health       # scheduler, last run, backups, directory
 npm run screenshot   # refresh the README image from the real UI
 ```

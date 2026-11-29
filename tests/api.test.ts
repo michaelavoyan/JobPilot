@@ -97,6 +97,23 @@ const json = (body: unknown) => ({
   body: JSON.stringify(body),
 });
 
+test("the built page is served with its assets", async () => {
+  const page = await fetch(`${base}/`);
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get("content-type") ?? "", /text\/html/);
+  assert.equal(page.headers.get("cache-control"), "no-store");
+
+  const html = await page.text();
+  assert.match(html, /<div id="root">/);
+  const asset = html.match(/\/assets\/[^"]+\.js/)?.[0];
+  assert.ok(asset, "the page names a hashed script");
+
+  const script = await fetch(`${base}${asset}`);
+  assert.equal(script.status, 200);
+  assert.match(script.headers.get("content-type") ?? "", /javascript/);
+  assert.match(script.headers.get("cache-control") ?? "", /immutable/);
+});
+
 test("health answers", async () => {
   const res = await fetch(`${base}/api/health`);
   assert.equal(res.status, 200);

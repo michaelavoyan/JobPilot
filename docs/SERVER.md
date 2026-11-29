@@ -22,8 +22,8 @@ rules see [`../AGENTS.md`](../AGENTS.md).
             │ reads      │ spawns `cli.ts`
             ▼            ▼
     ┌────────────┐  ┌──────────────┐
-    │  src/ui    │  │    engine/   │
-    │ 3 files    │  │  the pipeline│
+    │  dist/ui   │  │    engine/   │
+    │  the built │  │  the pipeline│
     └────────────┘  └──────┬───────┘
                            ▼
                     ┌──────────────┐
@@ -42,8 +42,8 @@ runs the CLI — the same command a person would type.
   read-only                        writes                     stream
  ┌──────────────────────┐  ┌───────────────────────────┐  ┌────────────────┐
  │ GET /                │  │ POST /api/cv?name=<file>  │  │ GET /api/run   │
- │ GET /app.js          │  │ POST /api/market          │  │   ?action=…    │
- │ GET /style.css       │  │ POST /api/field           │  │                │
+ │ GET /assets/*        │  │ POST /api/market          │  │   ?action=…    │
+ │ GET /favicon…        │  │ POST /api/field           │  │                │
  │                      │  │ POST /api/interests       │  │ Server-Sent    │
  │ GET /api/state       │  │ POST /api/feedback        │  │ Events:        │
  │ GET /api/jobs        │  │ POST /api/undo            │  │   log          │
