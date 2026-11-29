@@ -32,8 +32,10 @@ import type {
   JobsResponse,
   MarketSummary,
   ProfileSummary,
+  RunSummary,
   StateResponse,
 } from "../shared/api.ts";
+import { summarizeReport, type RunReport } from "./run-summary.ts";
 import { detect } from "../engine/discover.ts";
 import { searchConfigured } from "../engine/discovery.ts";
 import { provider } from "../engine/score/llm.ts";
@@ -683,23 +685,13 @@ export function startServer(options: ServerOptions = {}) {
           }
 
           // Hand the funnel back to the page so the result is not a blank stare.
-          let summary: Record<string, unknown> | null = null;
+          let summary: RunSummary | null = null;
           try {
             const report = join(runsDir(), `${stamp}-${spec.args[0]}.json`);
             if (existsSync(report)) {
-              const parsed = JSON.parse(readFileSync(report, "utf8")) as {
-                detail?: Record<string, unknown>;
-                results?: { matches?: { score: number }[] };
-              };
-              const detail = parsed.detail ?? {};
-              summary = {
-                collected: detail.collected ?? null,
-                inserted: detail.inserted ?? null,
-                evaluated: detail.evaluated ?? null,
-                eligible: detail.eligible ?? null,
-                scored: detail.scored ?? null,
-                matches: parsed.results?.matches?.length ?? null,
-              };
+              summary = summarizeReport(
+                JSON.parse(readFileSync(report, "utf8")) as RunReport,
+              );
             }
           } catch {
             /* summary is optional */

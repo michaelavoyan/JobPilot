@@ -54,6 +54,16 @@ test("rescore adds the flag", () => {
   assert.deepEqual(spec.args, ["score", "--rescore"]);
 });
 
+test("discovery passes its bands through", () => {
+  const spec = buildRunSpec(q({ action: "discover-web", bands: "1-20,500+" }));
+  assert.deepEqual(spec.args, ["discover-web", "--bands", "1-20,500+"]);
+});
+
+test("discovery falls back to the default bands", () => {
+  const spec = buildRunSpec(q({ action: "discover-web" }));
+  assert.deepEqual(spec.args, ["discover-web", "--bands", "1-20,21-100"]);
+});
+
 test("profile requires a CV path", () => {
   assert.throws(() => buildRunSpec(q({ action: "profile" })), /CV path is required/);
 });

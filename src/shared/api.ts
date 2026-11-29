@@ -172,6 +172,11 @@ export interface RunSummary {
   eligible: number | null;
   scored: number | null;
   matches: number | null;
+  /** Discovery only: verified boards in the bands, and how many were stored. */
+  found: number | null;
+  stored: number | null;
+  /** Search errors; a non-zero count makes the run a failure. */
+  errors: number | null;
 }
 
 export interface RunDone {

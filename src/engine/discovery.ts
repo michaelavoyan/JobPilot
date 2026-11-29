@@ -208,6 +208,8 @@ export interface DiscoverOptions {
   bands: Band[];
   maxQueries?: number;
   maxBoards?: number;
+  /** Injected by tests; production uses the configured provider. */
+  searchFn?: (query: string) => Promise<string[]>;
 }
 
 export interface DiscoverResult {
@@ -230,10 +232,11 @@ export async function discoverCompanies(opts: DiscoverOptions): Promise<Discover
   const errors: string[] = [];
   const queries = buildQueries(opts.market, opts.cities).slice(0, opts.maxQueries ?? 40);
 
+  const find = opts.searchFn ?? search;
   const urls: string[] = [];
   for (const query of queries) {
     try {
-      urls.push(...(await search(query)));
+      urls.push(...(await find(query)));
     } catch (err) {
       errors.push(`${query}: ${(err as Error).message}`);
       break; // a provider outage should stop the run, not burn the quota
@@ -303,6 +306,23 @@ export async function discoverCompanies(opts: DiscoverOptions): Promise<Discover
     },
     errors,
   };
+}
+
+/** What the run report and the page need from a discovery result. */
+export function discoveryDetail(
+  result: Pick<DiscoverResult, "boards" | "errors">,
+  stored: number,
+): { found: number; stored: number; errors: number } {
+  return { found: result.boards.length, stored, errors: result.errors.length };
+}
+
+/**
+ * A provider outage is a failure, even when some boards were found first: the
+ * search did not finish, so the page must not report success.
+ */
+export function discoveryFailure(errors: string[]): string | null {
+  if (!errors.length) return null;
+  return `discovery stopped after ${errors.length} search error(s): ${errors[0]}`;
 }
 
 /** A remembered board, from the database, as a collectable company. */
