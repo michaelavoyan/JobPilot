@@ -175,6 +175,8 @@ export interface RunSummary {
   /** Discovery only: verified boards in the bands, and how many were stored. */
   found: number | null;
   stored: number | null;
+  /** Discovery only: how many boards the directory actually gained. */
+  added: number | null;
   /** Search errors; a non-zero count makes the run a failure. */
   errors: number | null;
 }

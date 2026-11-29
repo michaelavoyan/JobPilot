@@ -13,15 +13,18 @@ function stub(source: string): string {
   return `data:text/javascript,${encodeURIComponent(source)}`;
 }
 
-/**
- * Runs the real CLI against a temporary config, with fetch replaced before the
- * command starts. No network, no key, but the same code path the button uses.
- */
-function runDiscovery(fetchSource: string) {
+function tempConfig(): string {
   const dir = mkdtempSync(join(tmpdir(), "jp-discover-"));
   initConfig(dir, "il");
-  const session = `test-${randomUUID()}`;
+  return dir;
+}
 
+/**
+ * Runs the real CLI against a config, with fetch replaced before the command
+ * starts. No network, no key, but the same code path the button uses.
+ */
+function invoke(dir: string, fetchSource: string) {
+  const session = `test-${randomUUID()}`;
   const result = spawnSync(
     process.execPath,
     [
@@ -52,7 +55,6 @@ function runDiscovery(fetchSource: string) {
   const report = join(ROOT, "runs", `${session}-discover-web.json`);
   return {
     result,
-    dir,
     report,
     detail: () =>
       (
@@ -60,15 +62,12 @@ function runDiscovery(fetchSource: string) {
           detail: Record<string, number>;
         }
       ).detail,
-    cleanup: () => {
-      rmSync(dir, { recursive: true, force: true });
-      rmSync(report, { force: true });
-    },
   };
 }
 
 test("a provider failure exits non-zero and writes the error to the report", () => {
-  const run = runDiscovery("globalThis.fetch = async () => { throw new Error('offline'); };");
+  const dir = tempConfig();
+  const run = invoke(dir, "globalThis.fetch = async () => { throw new Error('offline'); };");
   try {
     assert.equal(run.result.status, 1, "a stopped search is a failed run");
     assert.match(String(run.result.stderr), /discovery stopped after 1 search error/);
@@ -78,19 +77,25 @@ test("a provider failure exits non-zero and writes the error to the report", () 
     assert.equal(detail.errors, 1);
     assert.equal(detail.found, 0);
     assert.equal(detail.stored, 0);
+    assert.equal(detail.added, 0);
   } finally {
-    run.cleanup();
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(run.report, { force: true });
   }
 });
 
 test("a search with no ATS board exits zero with found=0, not an error", () => {
-  const run = runDiscovery(`
+  const dir = tempConfig();
+  const run = invoke(
+    dir,
+    `
     globalThis.fetch = async () =>
       new Response(JSON.stringify({ organic: [{ link: "https://example.com/careers" }] }), {
         status: 200,
         headers: { "content-type": "application/json" },
       });
-  `);
+    `,
+  );
   try {
     assert.equal(run.result.status, 0, "nothing found is a finished search, not a failure");
     assert.match(String(run.result.stdout), /0 boards remembered/);
@@ -98,8 +103,54 @@ test("a search with no ATS board exits zero with found=0, not an error", () => {
     const detail = run.detail();
     assert.equal(detail.found, 0);
     assert.equal(detail.stored, 0);
+    assert.equal(detail.added, 0);
     assert.equal(detail.errors, 0);
   } finally {
-    run.cleanup();
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(run.report, { force: true });
+  }
+});
+
+test("re-finding a known board reports found but no directory growth", () => {
+  const dir = tempConfig();
+  const source = `
+    const ok = (body) =>
+      new Response(JSON.stringify(body), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    globalThis.fetch = async (url) => {
+      const target = String(url);
+      if (target.includes("google.serper.dev")) {
+        return ok({ organic: [{ link: "https://boards.greenhouse.io/acme" }] });
+      }
+      if (target.includes("boards-api.greenhouse.io")) {
+        return ok({ jobs: [{}, {}, {}] });
+      }
+      throw new Error("unexpected fetch: " + target);
+    };
+  `;
+
+  const first = invoke(dir, source);
+  try {
+    assert.equal(first.result.status, 0);
+    const one = first.detail();
+    assert.equal(one.found, 1, "one board was verified in the band");
+    assert.equal(one.stored, 1);
+    assert.equal(one.added, 1, "the first run grows the directory");
+
+    const second = invoke(dir, source);
+    try {
+      assert.equal(second.result.status, 0);
+      const two = second.detail();
+      assert.equal(two.found, 1, "the board is found again");
+      assert.equal(two.stored, 1, "it is upserted again");
+      assert.equal(two.added, 0, "but the directory did not grow");
+    } finally {
+      rmSync(second.report, { force: true });
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(first.report, { force: true });
   }
 });

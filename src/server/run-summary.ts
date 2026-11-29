@@ -27,6 +27,7 @@ export function summarizeReport(report: RunReport | null): RunSummary | null {
     matches: Array.isArray(report.results?.matches) ? report.results.matches.length : null,
     found: count(detail.found),
     stored: count(detail.stored),
+    added: count(detail.added),
     errors: count(detail.errors),
   };
 }

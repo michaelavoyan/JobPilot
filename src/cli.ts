@@ -158,6 +158,7 @@ async function main(): Promise<void> {
       for (const error of result.errors.slice(0, 5)) warn(error);
 
       const db = open();
+      const before = listBoards(db).length;
       const stored = upsertBoards(
         db,
         result.boards.map((board) => ({
@@ -173,11 +174,12 @@ async function main(): Promise<void> {
         `\n${result.stats.urls} URLs · ${result.stats.candidates} candidates · ` +
           `${result.stats.verified} verified · ${result.stats.inBands} in bands`,
       );
+      const added = listBoards(db).length - before;
       log(`${stored} boards remembered (${listBoards(db).length} in the directory)`);
       log(
         `report: ${writeRunReport(db, "discover-web", {
           ...result.stats,
-          ...discoveryDetail(result, stored),
+          ...discoveryDetail(result, stored, added),
         })}`,
       );
 
