@@ -312,8 +312,9 @@ export async function discoverCompanies(opts: DiscoverOptions): Promise<Discover
 export function discoveryDetail(
   result: Pick<DiscoverResult, "boards" | "errors">,
   stored: number,
-): { found: number; stored: number; errors: number } {
-  return { found: result.boards.length, stored, errors: result.errors.length };
+  added: number,
+): { found: number; stored: number; added: number; errors: number } {
+  return { found: result.boards.length, stored, added, errors: result.errors.length };
 }
 
 /**

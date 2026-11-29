@@ -147,9 +147,9 @@ test("search results with no ATS board are an empty discovery, not an error", as
   assert.equal(result.errors.length, 0);
 });
 
-test("a discovery report separates found from stored and carries the error count", () => {
-  const detail = discoveryDetail({ boards: [], errors: ["HTTP 401"] }, 0);
-  assert.deepEqual(detail, { found: 0, stored: 0, errors: 1 });
+test("a discovery report separates found, stored and added", () => {
+  const detail = discoveryDetail({ boards: [], errors: ["HTTP 401"] }, 0, 0);
+  assert.deepEqual(detail, { found: 0, stored: 0, added: 0, errors: 1 });
 });
 
 test("provider errors become a failure message, an empty list does not", () => {

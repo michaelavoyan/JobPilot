@@ -18,10 +18,27 @@ function describeRun(done: RunDone): string {
   return parts.length ? parts.join(" · ") : "Done. Your matches are on the right.";
 }
 
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
 function describeDiscovery(done: RunDone): string {
   if (done.code !== 0) return "Discovery stopped — check the search key in .env.";
-  // Zero is a real answer: the search worked and nothing new qualified.
-  if (done.summary?.found === 0) return "No new companies found.";
+
+  const added = done.summary?.added ?? null;
+  const found = done.summary?.found ?? null;
+
+  // What matters is whether the directory grew; re-finding known boards is not
+  // an update the user can see.
+  if (added === 0) {
+    return found && found > 0
+      ? `${plural(found, "company", "companies")} found, already in your directory.`
+      : "No new companies found.";
+  }
+  if (typeof added === "number" && added > 0) {
+    return `${plural(added, "company", "companies")} added.`;
+  }
+  if (found === 0) return "No new companies found.";
   return "Companies updated.";
 }
 

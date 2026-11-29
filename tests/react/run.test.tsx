@@ -156,10 +156,10 @@ test("discovery streams the bands, shows progress and refreshes the directory", 
 
   source.emit("done", {
     code: 0,
-    summary: { found: 2, stored: 2, errors: 0 },
+    summary: { found: 2, stored: 2, added: 2, errors: 0 },
   });
 
-  expect(await screen.findByText("Companies updated.")).toBeTruthy();
+  expect(await screen.findByText("2 companies added.")).toBeTruthy();
   await waitFor(() => expect(stateCalls()).toBeGreaterThan(before));
   expect(
     (screen.getByRole("button", { name: "Find more companies" }) as HTMLButtonElement).disabled,
@@ -175,11 +175,44 @@ test("discovery that finds nothing says so instead of claiming success", async (
   fireEvent.click(screen.getByRole("button", { name: "Find more companies" }));
   FakeEventSource.last!.emit("done", {
     code: 0,
-    summary: { found: 0, stored: 0, errors: 0 },
+    summary: { found: 0, stored: 0, added: 0, errors: 0 },
   });
 
   const status = await screen.findByText("No new companies found.");
   expect(status.className).not.toMatch(/bad/);
+});
+
+test("discovery that only re-finds known companies does not claim an update", async () => {
+  fakeServer({ state: { discovery: { configured: true } } });
+  installStreams();
+  renderWithClient(<App />);
+  await screen.findByText("Mobile Team Lead");
+
+  fireEvent.click(screen.getByRole("button", { name: "Find more companies" }));
+  FakeEventSource.last!.emit("done", {
+    code: 0,
+    summary: { found: 2, stored: 2, added: 0, errors: 0 },
+  });
+
+  expect(
+    await screen.findByText("2 companies found, already in your directory."),
+  ).toBeTruthy();
+  expect(screen.queryByText("Companies updated.")).toBeNull();
+});
+
+test("one added company is singular", async () => {
+  fakeServer({ state: { discovery: { configured: true } } });
+  installStreams();
+  renderWithClient(<App />);
+  await screen.findByText("Mobile Team Lead");
+
+  fireEvent.click(screen.getByRole("button", { name: "Find more companies" }));
+  FakeEventSource.last!.emit("done", {
+    code: 0,
+    summary: { found: 1, stored: 1, added: 1, errors: 0 },
+  });
+
+  expect(await screen.findByText("1 company added.")).toBeTruthy();
 });
 
 test("a discovery run without counts still says the directory was updated", async () => {
@@ -203,7 +236,7 @@ test("a discovery run that could not search is reported as a failure", async () 
   fireEvent.click(screen.getByRole("button", { name: "Find more companies" }));
   FakeEventSource.last!.emit("done", {
     code: 1,
-    summary: { found: 0, stored: 0, errors: 1 },
+    summary: { found: 0, stored: 0, added: 0, errors: 1 },
   });
 
   const status = await screen.findByText("Discovery stopped — check the search key in .env.");
