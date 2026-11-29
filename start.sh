@@ -37,13 +37,11 @@ if [ ! -d node_modules ]; then
   npm install --silent
 fi
 
-# The React page is opt-in while the migration runs. Build it when the flag is
-# on and the output is missing or older than the source.
-if [ "${UI_IMPL:-legacy}" = "react" ]; then
-  if [ ! -f dist/ui/index.html ] || [ -n "$(find src/ui src/shared -type f -newer dist/ui/index.html -print -quit 2>/dev/null)" ]; then
-    echo "Building UI…"
-    npm run build:ui
-  fi
+# The page is built, not checked in. Build it when the output is missing or
+# older than the source.
+if [ ! -f dist/ui/index.html ] || [ -n "$(find src/ui src/shared -type f -newer dist/ui/index.html -print -quit 2>/dev/null)" ]; then
+  echo "Building UI…"
+  npm run build:ui
 fi
 
 # Wait for the server to answer before opening the page, so the browser does

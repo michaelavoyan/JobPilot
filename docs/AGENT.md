@@ -139,7 +139,7 @@ cannot.
 
 | Component | File | Responsibility |
 |---|---|---|
-| outcome capture | `src/ui/app.js`, `src/server/server.ts` | change a decided posting's stage; existing `/api/feedback` already accepts every stage |
+| outcome capture | `src/ui/components/hidden/HiddenRow.tsx`, `src/server/server.ts` | change a decided posting's stage; existing `/api/feedback` already accepts every stage |
 | funnel projection | `src/engine/report.ts` | qualified applications, interview rate, cost per interview |
 | board yield | `src/engine/pipeline.ts`, `src/storage/db.ts` | write `board_yield` at the end of a run |
 | experiment assignment | `src/engine/score/rerank.ts` | stamp `scores.arm`; deterministic assignment by job id |

@@ -133,23 +133,15 @@ const CONTENT_TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
 };
 
-/**
- * The page is either the legacy plain files or the built React app. The flag is
- * temporary: it exists so both can run on trunk during the migration.
- */
-function uiRoot(): string {
-  return env("UI_IMPL") === "react"
-    ? join(ROOT, "dist", "ui")
-    : join(ROOT, "src", "ui-legacy");
-}
+/** The page is built by Vite; the source is never served directly. */
+const UI_ROOT = join(ROOT, "dist", "ui");
 
 async function serveStatic(pathname: string, res: ServerResponse): Promise<boolean> {
   const name = pathname === "/" ? "index.html" : pathname.slice(1);
   if (name.includes("..") || name.includes("\\")) return false;
 
-  const root = uiRoot();
-  const file = join(root, name);
-  if (!resolve(file).startsWith(resolve(root) + sep)) return false;
+  const file = join(UI_ROOT, name);
+  if (!resolve(file).startsWith(resolve(UI_ROOT) + sep)) return false;
   if (!existsSync(file)) return false;
 
   const body = await readFile(file);
@@ -211,8 +203,8 @@ export function startServer(options: ServerOptions = {}) {
   const port = options.port ?? 7788;
   const cfgDir = options.cfgDir;
 
-  if (env("UI_IMPL") === "react" && !existsSync(join(ROOT, "dist", "ui", "index.html"))) {
-    throw new Error("UI_IMPL=react but dist/ui is missing. Run: npm run build:ui");
+  if (!existsSync(join(UI_ROOT, "index.html"))) {
+    throw new Error("dist/ui is missing. Run: npm run build:ui");
   }
 
   const db: Db = open();

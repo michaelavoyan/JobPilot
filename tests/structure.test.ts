@@ -30,9 +30,7 @@ const pkg = (path: string): string => {
 
 test("the source is split into its packages plus the entry point", () => {
   const top = readdirSync(SRC).filter((entry) => statSync(join(SRC, entry)).isDirectory());
-  // ui-legacy is temporary: it exists while the React migration runs, and the
-  // test that it is still exactly three files is below.
-  assert.deepEqual(top.sort(), ["engine", "server", "shared", "storage", "ui", "ui-legacy"]);
+  assert.deepEqual(top.sort(), ["engine", "server", "shared", "storage", "ui"]);
   assert.ok(statSync(join(SRC, "cli.ts")).isFile(), "cli.ts sits at the root of src/");
 });
 
@@ -48,7 +46,7 @@ test("the React page holds only browser files", () => {
   const names = ui.map((f) => relative(join(SRC, "ui"), f));
   assert.ok(names.includes("index.html"), "the page has an entry document");
   assert.ok(names.includes("main.tsx"), "the page has a React entry point");
-  assert.ok(!names.includes("app.js"), "the legacy page has moved out of ui/");
+  assert.ok(!names.includes("app.js"), "the page is built from source, not hand-written");
 });
 
 test("storage never imports behaviour", () => {
@@ -74,15 +72,6 @@ test("engine never reaches the server or the page", () => {
   }
 });
 
-test("the legacy page is exactly the three files it always was", () => {
-  const legacy = files(join(SRC, "ui-legacy"));
-  assert.deepEqual(
-    legacy.map((f) => relative(join(SRC, "ui-legacy"), f)).sort(),
-    ["app.js", "index.html", "style.css"],
-    "ui-legacy is temporary and must not grow",
-  );
-});
-
 test("the React page imports no server or engine code", () => {
   const ui = files(join(SRC, "ui")).filter((f) => /\.(ts|tsx)$/.test(f));
   for (const file of ui) {
@@ -105,8 +94,11 @@ test("only the entry points import the server", () => {
 });
 
 test("tests mirror the source packages", () => {
-  const names = readdirSync(join(ROOT, "tests")).filter((f) => f.endsWith(".test.ts"));
-  assert.ok(names.includes("ui.test.ts"), "the page has its tests");
-  assert.ok(names.includes("api.test.ts"), "the api has its tests");
-  assert.ok(names.includes("structure.test.ts"), "the rules are enforced");
+  const nodeTests = readdirSync(join(ROOT, "tests")).filter((f) => f.endsWith(".test.ts"));
+  assert.ok(nodeTests.includes("api.test.ts"), "the api has its tests");
+  assert.ok(nodeTests.includes("structure.test.ts"), "the rules are enforced");
+  const pageTests = readdirSync(join(ROOT, "tests", "react")).filter((f) =>
+    f.endsWith(".test.tsx"),
+  );
+  assert.ok(pageTests.length > 0, "the page has its tests");
 });

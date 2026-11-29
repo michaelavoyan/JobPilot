@@ -18,6 +18,16 @@ test("a card shows the score, the company and the two decisions", async () => {
   expect(screen.getByText("1 match")).toBeTruthy();
 });
 
+test("a decision updates the match count", async () => {
+  fakeServer();
+  renderWithClient(<App />);
+  expect(await screen.findByText("1 match")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: /Skip/ }));
+
+  expect(await screen.findByText("No matches at 65 or above")).toBeTruthy();
+});
+
 test("the apply link opens safely in a new tab", async () => {
   fakeServer();
   renderWithClient(<App />);

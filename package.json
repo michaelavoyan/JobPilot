@@ -10,7 +10,7 @@
   "scripts": {
     "sources": "node src/cli.ts sources",
     "init": "node src/cli.ts init",
-    "ui": "node src/server/server.ts",
+    "ui": "npm run build:ui && node src/server/server.ts",
     "profile": "node src/cli.ts profile",
     "collect": "node src/cli.ts collect",
     "score": "node src/cli.ts score",
@@ -37,7 +37,8 @@
     "build:ui": "vite build",
     "dev:ui": "vite",
     "test:ui": "vitest run",
-    "dev": "node src/server/server.ts --port 7788"
+    "dev": "npm run build:ui && node src/server/server.ts --port 7788",
+    "pretest": "npm run build:ui"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",

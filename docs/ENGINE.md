@@ -159,7 +159,7 @@ A scanned PDF is refused rather than turned into an empty profile.
 ## 6. Packages
 
 ```
-src/ui ──HTTP──▶ src/server ──▶ src/engine ──▶ src/storage
+src/ui (built to dist/ui) ──HTTP──▶ src/server ──▶ src/engine ──▶ src/storage
                                       │             │
                                       └─────────────┴──▶ engine/types.ts
 ```

@@ -9,12 +9,11 @@ changes first, deliberately, in this file.
 src/
   cli.ts        command entry point — the only file at the root of src/
   ui/           the page: React + TypeScript, built by Vite
-  ui-legacy/    the plain files, temporary during the React migration
   shared/       DTOs used by the server and the page (types only)
   server/       the HTTP server and its API
   engine/       everything the agent decides
   storage/      SQLite and its queries
-tests/          mirror of the packages, one file per module
+tests/          the packages, one file per module; the page in tests/react
 templates/      config starting points, no personal data
 dist/           the built page, gitignored
 ```
@@ -24,11 +23,6 @@ dist/           the built page, gitignored
 **`ui/`** — React + TypeScript, built by Vite to `dist/ui`. It renders what the
 server returns and collects input; it holds no business logic. It may import
 **types** from `shared/` and nothing else — never server or engine code.
-
-`ui-legacy/` holds the previous plain page while the migration runs. It is
-temporary, must not grow, and is deleted when `UI_IMPL` is removed. The design
-and phases are in [`docs/REACT.md`](./docs/REACT.md) and
-[`docs/REACT-PLAN.md`](./docs/REACT-PLAN.md).
 
 **`server/`** — HTTP, SSE, static files, request validation. It may read config
 and call the engine. It must not contain domain rules: no filtering, no scoring,
@@ -81,7 +75,8 @@ suite.
 
 - Node code runs directly on Node: no build step, no bundler, no transpiler.
   The page is the exception: React + Vite, built to `dist/ui` and gitignored.
-  `./start.sh` builds it when `UI_IMPL=react` and the output is stale.
+  `./start.sh`, `npm test` and CI all build it; the server refuses to start
+  without it rather than serving a blank page.
 - Dependencies stay few. A new dependency needs a reason in the PR.
 - `config/`, `.env`, `runs/` and `out/` are gitignored. Nothing personal ships.
 - Every post starts at the directory in the database, never a file in the repo.

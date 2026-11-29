@@ -105,9 +105,10 @@ The API does not change. The origin guard, `no-store` headers and SSE stream
 stay exactly as they are; only the static root moves from `src/ui` to
 `dist/ui`.
 
-During migration the server takes `UI_IMPL=legacy|react` (default `legacy` until
-parity). That is the trunk-based way to do this: both implementations ship, the
-flag is removed at the end, and no long-lived branch is needed.
+During the migration the server took `UI_IMPL=legacy|react`, with `legacy` the
+default until parity. That was the trunk-based way to do it: both
+implementations shipped, the flag was removed at R6, and no long-lived branch
+was needed.
 
 ---
 
@@ -329,7 +330,7 @@ means a wrong import.
 
 ## 11. Migration phases
 
-Each phase merges to trunk behind `UI_IMPL`, so the app is usable throughout.
+Each phase merged to trunk behind `UI_IMPL`, so the app was usable throughout.
 
 | Phase | Deliverable | Effort |
 |---|---|---|
@@ -348,7 +349,7 @@ because it changes the architecture rules.
 
 ## 12. Acceptance
 
-The flag is removed only when all hold:
+The flag was removed when all held:
 
 - every case in `tests/ui.test.ts` has a React equivalent
 - the screenshot script produces the same screen from the built app
@@ -371,8 +372,8 @@ The flag is removed only when all hold:
 | server static changes break security | path guard and origin check stay; tests assert both |
 | users must build | `start.sh` builds; release notes say `npm install && npm run build:ui` |
 
-Rollback is one env var: `UI_IMPL=legacy`. After R6 there is no rollback but
-also no duplication.
+Before R6 rollback was one env var, `UI_IMPL=legacy`. After R6 there is no flag
+and no duplication; rollback is reverting the change.
 
 ---
 

@@ -3,8 +3,9 @@
 Execution plan for [`REACT.md`](./REACT.md). Architecture and rationale live
 there; this document is the sequence of changes, each able to merge on its own.
 
-> **Status:** R0–R4 are merged. R5 (the run stream) is in review. R0 changed
-> `AGENTS.md` and `DECISIONS.md`, as the plan required.
+> **Status:** R0–R6 are merged. `UI_IMPL`, `src/ui-legacy/` and `tests/ui.test.ts`
+> were removed at R6; the flag references below describe the migration, not the
+> current code. Kept as the record of how it was done.
 
 ---
 

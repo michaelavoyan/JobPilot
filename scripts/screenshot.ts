@@ -5,6 +5,7 @@
  * chromium`). Dev-only: nothing in the product imports it, and the suite never
  * runs it.
  */
+import { existsSync } from "node:fs";
 import { chromium } from "playwright";
 import { startServer } from "../src/server/server.ts";
 import { loadEnv } from "../src/engine/util.ts";
@@ -12,6 +13,10 @@ import { loadEnv } from "../src/engine/util.ts";
 const PORT = 7791;
 const MIN_SCORE = 58;
 const OUT = "docs/screenshot.png";
+
+if (!existsSync("dist/ui/index.html")) {
+  throw new Error("dist/ui is missing. Run: npm run build:ui");
+}
 
 loadEnv();
 const server = startServer({ port: PORT });
@@ -23,8 +28,11 @@ try {
     deviceScaleFactor: 1,
   });
 
+  const firstJobs = page.waitForResponse((r) => r.url().includes("/api/jobs"), {
+    timeout: 20_000,
+  });
   await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "domcontentloaded" });
-  await page.waitForResponse((r) => r.url().includes("/api/jobs"), { timeout: 20_000 });
+  await firstJobs;
 
   // Wait for the reload this change triggers, not for whatever the first
   // render left on screen.
@@ -33,7 +41,7 @@ try {
     { timeout: 20_000 },
   );
   await page.fill("#filterMin", String(MIN_SCORE));
-  await page.dispatchEvent("#filterMin", "change");
+  await page.press("#filterMin", "Enter");
   await reloaded;
   await page.waitForTimeout(300);
 
