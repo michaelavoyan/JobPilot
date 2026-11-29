@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import {
   boardToCompany,
   buildQueries,
+  discoverCompanies,
+  discoveryDetail,
+  discoveryFailure,
   displayName,
   inBands,
   parseAtsUrl,
@@ -107,4 +110,51 @@ test("queries cover every ATS for every city", () => {
   assert.equal(queries.length, 8);
   assert.ok(queries.some((q) => q === "jobs.lever.co Tel Aviv"));
   assert.ok(queries.some((q) => q === "comeet.com Herzliya"));
+});
+
+test("a search failure is reported and stops the run", async () => {
+  const result = await discoverCompanies({
+    market,
+    cities: ["Tel Aviv"],
+    bands: parseBands("1-20"),
+    maxQueries: 2,
+    searchFn: async () => {
+      throw new Error("HTTP 429");
+    },
+  });
+
+  assert.equal(result.boards.length, 0);
+  assert.equal(result.stats.urls, 0);
+  assert.equal(result.errors.length, 1);
+  assert.match(result.errors[0], /HTTP 429/);
+});
+
+test("search results with no ATS board are an empty discovery, not an error", async () => {
+  const result = await discoverCompanies({
+    market,
+    cities: ["Tel Aviv"],
+    bands: parseBands("1-20"),
+    maxQueries: 1,
+    searchFn: async () => [
+      "https://example.com/careers",
+      "https://www.linkedin.com/jobs/view/123",
+    ],
+  });
+
+  assert.equal(result.boards.length, 0);
+  assert.equal(result.stats.urls, 2);
+  assert.equal(result.stats.candidates, 0);
+  assert.equal(result.errors.length, 0);
+});
+
+test("a discovery report separates found from stored and carries the error count", () => {
+  const detail = discoveryDetail({ boards: [], errors: ["HTTP 401"] }, 0);
+  assert.deepEqual(detail, { found: 0, stored: 0, errors: 1 });
+});
+
+test("provider errors become a failure message, an empty list does not", () => {
+  assert.equal(discoveryFailure([]), null);
+  assert.match(discoveryFailure(["HTTP 401"]), /1 search error/);
+  assert.match(discoveryFailure(["HTTP 401"]), /HTTP 401/);
+  assert.match(discoveryFailure(["a", "b"]), /2 search error/);
 });

@@ -19,9 +19,10 @@ function describeRun(done: RunDone): string {
 }
 
 function describeDiscovery(done: RunDone): string {
-  return done.code === 0
-    ? "Companies updated."
-    : "Discovery stopped — check the search key in .env.";
+  if (done.code !== 0) return "Discovery stopped — check the search key in .env.";
+  // Zero is a real answer: the search worked and nothing new qualified.
+  if (done.summary?.found === 0) return "No new companies found.";
+  return "Companies updated.";
 }
 
 export function SearchRun() {

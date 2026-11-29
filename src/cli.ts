@@ -36,6 +36,8 @@ import { availableMarkets, initConfig } from "./engine/setup.ts";
 import {
   boardToCompany,
   discoverCompanies,
+  discoveryDetail,
+  discoveryFailure,
   marketCities,
   parseBands,
   searchConfigured,
@@ -172,7 +174,15 @@ async function main(): Promise<void> {
           `${result.stats.verified} verified · ${result.stats.inBands} in bands`,
       );
       log(`${stored} boards remembered (${listBoards(db).length} in the directory)`);
-      log(`report: ${writeRunReport(db, "discover-web", { ...result.stats, stored })}`);
+      log(
+        `report: ${writeRunReport(db, "discover-web", {
+          ...result.stats,
+          ...discoveryDetail(result, stored),
+        })}`,
+      );
+
+      const failure = discoveryFailure(result.errors);
+      if (failure) fail(failure);
       return;
     }
 
