@@ -28,9 +28,11 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - run: npm run build:ui
 
       # Runs the compiler first, then the suite.
       - run: npm test
+      - run: npm run test:ui
 
   # The current release line, so a change that only breaks on the newest Node
   # is visible before it reaches a user. Not a required check: the floor is the

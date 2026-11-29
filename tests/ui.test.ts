@@ -4,8 +4,16 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { JSDOM } from "jsdom";
 
-const html = readFileSync(resolve(import.meta.dirname, "..", "src", "ui", "index.html"), "utf8");
-const script = readFileSync(resolve(import.meta.dirname, "..", "src", "ui", "app.js"), "utf8");
+// The legacy page lives in ui-legacy while the React migration runs. This file
+// is deleted with it in R6.
+const html = readFileSync(
+  resolve(import.meta.dirname, "..", "src", "ui-legacy", "index.html"),
+  "utf8",
+);
+const script = readFileSync(
+  resolve(import.meta.dirname, "..", "src", "ui-legacy", "app.js"),
+  "utf8",
+);
 
 const baseState = {
   configDir: "/repo/config",

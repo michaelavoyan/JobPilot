@@ -28,21 +28,27 @@ const pkg = (path: string): string => {
   return rel.split("/")[0];
 };
 
-test("the source is split into the four packages plus the entry point", () => {
+test("the source is split into its packages plus the entry point", () => {
   const top = readdirSync(SRC).filter((entry) => statSync(join(SRC, entry)).isDirectory());
-  assert.deepEqual(top.sort(), ["engine", "server", "storage", "ui"]);
+  // ui-legacy is temporary: it exists while the React migration runs, and the
+  // test that it is still exactly three files is below.
+  assert.deepEqual(top.sort(), ["engine", "server", "shared", "storage", "ui", "ui-legacy"]);
   assert.ok(statSync(join(SRC, "cli.ts")).isFile(), "cli.ts sits at the root of src/");
 });
 
-test("ui holds only browser files", () => {
+test("the React page holds only browser files", () => {
   const ui = files(join(SRC, "ui"));
   for (const file of ui) {
-    assert.match(file, /\.(html|css|js)$/, `${relative(ROOT, file)} is not a browser file`);
+    assert.match(
+      file,
+      /\.(html|css|js|jsx|ts|tsx)$/,
+      `${relative(ROOT, file)} is not a browser file`,
+    );
   }
-  assert.deepEqual(
-    ui.map((f) => relative(join(SRC, "ui"), f)).sort(),
-    ["app.js", "index.html", "style.css"],
-  );
+  const names = ui.map((f) => relative(join(SRC, "ui"), f));
+  assert.ok(names.includes("index.html"), "the page has an entry document");
+  assert.ok(names.includes("main.tsx"), "the page has a React entry point");
+  assert.ok(!names.includes("app.js"), "the legacy page has moved out of ui/");
 });
 
 test("storage never imports behaviour", () => {
@@ -68,8 +74,25 @@ test("engine never reaches the server or the page", () => {
   }
 });
 
-test("the page contains no TypeScript", () => {
-  assert.equal(files(join(SRC, "ui")).filter((f) => f.endsWith(".ts")).length, 0);
+test("the legacy page is exactly the three files it always was", () => {
+  const legacy = files(join(SRC, "ui-legacy"));
+  assert.deepEqual(
+    legacy.map((f) => relative(join(SRC, "ui-legacy"), f)).sort(),
+    ["app.js", "index.html", "style.css"],
+    "ui-legacy is temporary and must not grow",
+  );
+});
+
+test("the React page imports no server or engine code", () => {
+  const ui = files(join(SRC, "ui")).filter((f) => /\.(ts|tsx)$/.test(f));
+  for (const file of ui) {
+    for (const spec of importsOf(file)) {
+      assert.ok(
+        spec.startsWith("ui/") || spec.startsWith("shared/"),
+        `${relative(ROOT, file)} imports ${spec}; the page may only use shared types`,
+      );
+    }
+  }
 });
 
 test("only the entry points import the server", () => {

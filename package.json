@@ -26,25 +26,40 @@
     "funnel": "node src/cli.ts funnel",
     "schedule": "node src/cli.ts schedule",
     "test": "npm run typecheck && node --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.ui.json",
     "learn": "node src/cli.ts learn",
     "screenshot": "node scripts/screenshot.ts",
     "discover-list": "node src/cli.ts discover-list",
     "health": "node src/cli.ts health",
     "backup": "node src/cli.ts backup",
     "agent": "node src/cli.ts agent",
-    "agent-status": "node src/cli.ts agent-status"
+    "agent-status": "node src/cli.ts agent-status",
+    "build:ui": "vite build",
+    "dev:ui": "vite",
+    "test:ui": "vitest run",
+    "dev": "node src/server/server.ts --port 7788"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.4",
     "fflate": "^0.8.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "unpdf": "^2.2.1",
-    "yaml": "^2.6.1"
+    "yaml": "^2.6.1",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
     "@types/node": "^26.6.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "jsdom": "^31.0.1",
     "playwright": "^1.65.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "license": "MIT",
   "repository": {
