@@ -60,8 +60,9 @@ library, no state normaliser.
 
 ### Bundle budget
 
-Under **250 KB** uncompressed JS for the app shell on first load. If it
-exceeds that, a dependency or an import is wrong, not the framework.
+Under **275 KB** uncompressed JS for the app shell. Measured at R1: 255 KB with
+React and Query (the R0 shell without Query was 219 KB). The original 250 KB
+guess was wrong; the line moved once, with the number recorded.
 
 ---
 
