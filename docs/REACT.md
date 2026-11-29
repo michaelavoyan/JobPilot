@@ -1,92 +1,87 @@
-# React migration — architecture
+# The React page — architecture and migration record
 
-> **Status:** proposed. Nothing is implemented. `AGENTS.md` says adding a
-> framework is an architecture change, not a refactor, so this document is the
-> prerequisite, not a head start.
+> **Status:** implemented. `src/ui` is the only page; `src/ui-legacy` and the
+> `UI_IMPL` flag were removed in the last phase. This replaces the earlier
+> design and execution documents with one record of what exists and why.
 
-The current page is three plain files — `index.html`, `style.css`, `app.js`
-(886 lines) — with no build step. It works. This design says what a React
-version buys, what it costs, and how to migrate without a flag day.
+The page used to be three plain files — `index.html`, `style.css` and an
+886-line `app.js` that manipulated the DOM by hand. It worked. It also grew
+streaming output, optimistic updates, a five-step wizard, a hidden-jobs panel
+and a learning review, which is a state machine written by hand. This document
+says what replaced it, what the replacement costs, and how the swap was done
+without a flag day.
 
 ---
 
-## 1. What changes, and why
+## 1. What changed
 
-| Today | After |
+| Before | After |
 |---|---|
 | plain files, no build | Vite build to `dist/ui` |
-| DOM manipulated by hand | React components |
-| data fetched ad hoc, refreshed by reloading | one query cache with explicit invalidation |
-| toast/run state kept in module variables | two small stores |
-| tests evaluate `app.js` in jsdom | Testing Library against components |
+| DOM built and patched by hand | React components |
+| data fetched ad hoc, refreshed by rewriting the page | one query cache with explicit invalidation |
+| toast and run state in module variables | two small Zustand stores |
+| tests evaluated `app.js` in jsdom | Testing Library against components |
 
-**Goal:** keep the product identical and make the UI maintainable at the point
-where `app.js` has become a state machine written by hand.
+**Goal:** the same product, made maintainable at the point where the page had
+become a hand-written state machine.
 
 **Non-goals:** a router, server-side rendering, a component library, theming,
 internationalisation, or moving business logic into the browser. The server
-stays authoritative; React only renders and collects input.
+stays authoritative; React renders and collects input.
 
 ---
 
-## 2. The architecture change
+## 2. Rules
 
-`AGENTS.md` currently says:
-
-> `ui/` — … It has no build step and no bundler: it is plain files loaded by
-> the browser. Adding a framework is an architecture change, not a refactor.
-
-This migration reverses that sentence. The replacement rule, to be written
-before the first React commit:
+Written into `AGENTS.md` before the first React commit:
 
 - `src/ui/` is a React + TypeScript app built by Vite to `dist/ui/`.
-- `dist/` is gitignored. `./start.sh` builds when the output is missing or
-  older than `src/ui/`.
-- `src/ui/` may import **types** from `src/shared/` and nothing else. It never
-  imports server or engine code.
-- The server serves `dist/ui/`; it still holds no domain rules.
+- `dist/` is gitignored. `./start.sh`, `npm test` and CI build it; the server
+  refuses to start without it instead of serving a blank page.
+- `src/ui/` may import its own files and **types** from `src/shared/`; never
+  server or engine code.
+- The server serves `dist/ui/` and still holds no domain rules.
+- One screen, so no router.
 
-`DECISIONS.md` 12 (“No build step”) is marked reversed, with the condition that
-made it wrong: the page grew into a state machine with streaming, optimistic
-updates, six wizards steps and a review panel.
+`DECISIONS.md` 12 (“No build step”) now applies to Node code only; decision 26
+records the page's build and what would reverse it.
 
 ---
 
-## 3. Target structure
+## 3. Structure
 
 ```
 src/
-  shared/
-    api.ts                 request/response DTOs, types only
+  shared/api.ts            request/response DTOs, imported by both sides
   ui/
-    index.html
-    main.tsx               QueryClient + stores + <App/>
+    index.html             Vite entry
+    main.tsx               QueryClient + <App/>
     App.tsx
-    api/
-      client.ts            typed fetch wrappers, one place
+    api/client.ts          the only place that calls fetch
     state/
-      queries.ts           keys, options, invalidation sets
-      run.ts               Zustand: the SSE run
-      toast.ts             Zustand: one toast with optional undo
+      queries.ts           keys, defaults, invalidation set
+      filter.ts            the min score both panels agree on
+      run.ts               the live run
+      toast.ts             one toast with optional Undo
     hooks/
-      useRunStream.ts
-      useJobs.ts
-      useFeedback.ts
-      useLearning.ts
+      useFeedback.ts       optimistic decision, rollback, Undo
+      useDecisions.ts      hidden rows, restore, stage change
+      useLearning.ts       learning read and constraint writes
+      useProfileMutations.ts  CV, field, market, interests, company
+      useRunStream.ts      EventSource lifecycle
     components/
       Header.tsx
-      wizard/ (CvStep, FieldStep, MarketStep, CompaniesStep, InterestsStep)
-      matches/ (Matches, JobCard, EmptyState)
-      hidden/ (HiddenPanel, HiddenRow)
-      learning/ (LearningPanel, ConstraintRow)
       Toast.tsx
-    styles.css             the current file, unchanged at first
+      RunControls.tsx      Find jobs, Find more companies
+      wizard/              Cv, Field, Market, Companies, Interests
+      matches/             Matches, JobCard
+      hidden/              HiddenPanel, HiddenRow
+      learning/            LearningPanel, ConstraintRow
+    styles.css             the stylesheet, unchanged
 dist/ui/                   build output, gitignored
 vite.config.ts
 ```
-
-No router: the product is one screen. Deep links would add a dependency and a
-state problem the app does not have.
 
 ---
 
@@ -95,292 +90,217 @@ state problem the app does not have.
 ```
 development                         production (local)
 ────────────                        ──────────────────
-vite dev :5173                      ./start.sh
-  proxy /api → :7788                  npm run build:ui
-  HMR for components                  node src/server/server.ts :7788
-                                      serves dist/ui + /api
+npm run dev       :7788             ./start.sh
+npm run dev:ui    :5173               builds dist/ui when stale
+  proxy /api → :7788                  serves dist/ui + /api
+  HMR for components
 ```
 
-The API does not change. The origin guard, `no-store` headers and SSE stream
-stay exactly as they are; only the static root moves from `src/ui` to
+The API did not change: same routes, shapes, status codes, `no-store` headers,
+origin guard and SSE contract. Only the static root moved, from `src/ui` to
 `dist/ui`.
-
-During the migration the server took `UI_IMPL=legacy|react`, with `legacy` the
-default until parity. That was the trunk-based way to do it: both
-implementations shipped, the flag was removed at R6, and no long-lived branch
-was needed.
 
 ---
 
 ## 5. State management
 
-The important decision is **which state belongs to whom**. Four kinds:
+The decision is **which state belongs to whom**:
 
 | Kind | Owner | Tool |
 |---|---|---|
-| server data (jobs, decisions, learning, state) | the database | **TanStack Query** |
-| a live run (SSE) | the session | **Zustand** |
-| transient UI (toast, currently open panel) | the component tree | Zustand for the toast, local state otherwise |
+| server data (jobs, decisions, learning, state) | the database | TanStack Query |
+| a live run (SSE) | the session | Zustand |
+| the toast | the session | Zustand, one toast by design |
+| the minimum score | the view | Zustand, shared by results and learning |
 | form input not yet saved | the component | `useState` |
 
 No state is duplicated: the browser caches what the server returns and
 invalidates it after a mutation. The server stays the source of truth.
 
-### 5.1 Server state — TanStack Query
+### 5.1 Queries
 
 ```ts
-export const keys = {
-  state: ["state"] as const,
-  jobs: (min: number) => ["jobs", min] as const,
-  decisions: ["decisions"] as const,
-  learning: ["learning"] as const,
-};
+keys = {
+  state: ["state"],
+  jobs: (min) => ["jobs", min],
+  decisions: ["decisions"],
+  learning: ["learning"],
+}
 ```
 
-| Query | Endpoint | Options |
-|---|---|---|
-| `state` | `/api/state` | `refetchInterval: 20_000` (replaces the timer) |
-| `jobs(min)` | `/api/jobs?min=` | `staleTime: 0`, `placeholderData: keepPrevious` |
-| `decisions` | `/api/decisions` | `staleTime: 0` |
-| `learning` | `/api/learning` | `enabled: labels > 0` |
+Defaults: `staleTime: 0` (the API sends `no-store`), `gcTime: 5 min`,
+`retry: 1`, `refetchOnWindowFocus: true`. `state` also polls every 20 seconds,
+replacing the old `setInterval`; `jobs` keeps the previous page while a new
+threshold loads.
 
-Defaults: `staleTime: 0`, `gcTime: 5 * 60_000`, `retry: 1`,
-`refetchOnWindowFocus: true`. The server sends `cache-control: no-store`, so a
-cache that survives a minute would be a lie.
+### 5.2 Invalidation
 
-### 5.2 Mutations and invalidation
+One helper, `invalidateAfterDecision`, names what a decision touches: `jobs`,
+`decisions`, `learning`, `state`.
 
-| Mutation | Endpoint | Invalidates |
-|---|---|---|
-| feedback (applied / skipped / stage) | `POST /api/feedback` | `jobs`, `decisions`, `learning`, `state` |
-| undo one | `POST /api/undo {jobId}` | same |
-| undo all | `POST /api/undo {all:true}` | same |
-| constraint confirm / reject | `POST /api/learning/constraint` | `learning` |
-| interests / field / market | `POST /api/{interests,field,market}` | `state` |
-| add company / discover | `POST /api/discover` | `state`, `jobs` |
-| CV upload | `POST /api/cv` | `state` |
+| Mutation | Invalidates |
+|---|---|
+| feedback, undo, restore all, finished run | all four |
+| constraint confirm / reject | `learning` |
+| CV, field, market, interests | `state` |
+| add company | `state`, `jobs` |
 
-The invalidation sets live in `state/queries.ts`, not scattered through
-components — one place to review when a route changes.
+**Optimistic feedback only.** A decision removes the card and prepends the
+hidden row before the server answers, offers Undo in the toast, and restores
+the snapshot with the server's message on failure. Restoring, interests and
+constraints are fast local writes; a spinner is cheaper than a rollback path
+that is rarely exercised.
 
-**Optimistic feedback.** A decision hides the card immediately:
-
-1. remove the job from `jobs(min)` and prepend it to `decisions`
-2. show the toast with Undo
-3. on error, restore the snapshot, drop the toast, show the failure message
-
-The snapshot is the previous query data; no manual bookkeeping. Undo is the
-same mutation in reverse.
-
-**No optimistic updates elsewhere.** Restoring, interests and constraints are
-fast local writes; a spinner is cheaper than a rollback path that is rarely
-exercised.
-
-### 5.3 Session state — Zustand
-
-Two tiny stores, not one big one:
+### 5.3 Stores
 
 ```ts
-// run.ts — written by the SSE hook, read by the button and status line
+// run.ts
 { status: "idle" | "running" | "failed",
-  label: string,
-  summary: RunSummary | null,
-  start(action, label), log(line), finish(summary), fail(message) }
+  label, summary, kind,
+  start(label), log(line), finish(message, summary, bad), fail(message) }
 
-// toast.ts — one toast by design
-{ toast: { message, undo?: () => void, kind?: "bad" } | null,
-  show(toast), dismiss() }
+// toast.ts
+{ toast: { message, undo?, note?, kind? } | null, show(toast), dismiss() }
+
+// filter.ts
+{ min: number, setMin(min) }
 ```
 
-Selectors (`useRunStore(s => s.status)`) keep a log line from re-rendering the
-job list. Zustand is chosen over Context because the run writes a status update
-per SSE event, and Context would re-render every consumer on each one. It is
-chosen over Redux because there is no time travel, no middleware and no shared
-domain state to justify the boilerplate.
+Selectors keep an SSE log line from re-rendering the job list. Context was
+rejected because every event would re-render every consumer; Redux because
+there is no time travel, middleware or shared domain state to justify it.
 
-### 5.4 Component state
-
-Local `useState` for: minimum score, hidden search text, company URL field,
-interest input, CV upload progress. These never need to survive a remount and
-never need to be read elsewhere.
-
-The minimum score is the one candidate for the URL (`?min=75`), so a reload
-keeps it. That is a `useSearchParams`-style helper without a router; optional
-and deferred.
-
-### 5.5 The run stream
+### 5.4 The run stream
 
 ```
-useRunStream()
-  start(action, label)
-    → run.start()
-    → EventSource(`/api/run?action=…`)
-      log  → run.log
-      done → close, run.finish(summary)
-             invalidate jobs, state, decisions, learning
-  error → close, run.fail, toast
+useRunStream().run(url, label, describe)
+  → EventSource
+    log  → last non-empty line becomes the status
+    done → close, finish(describe(done), summary, code !== 0)
+           invalidate jobs, decisions, learning, state
+    error → close, report "Connection lost — try again."
   unmount → close
 ```
 
-EventSource is not a query: it has a lifecycle, a single consumer and no cache.
-Keeping it in a hook that writes to the run store is simpler than modelling it
-as a retrying query.
+The stream is not a query: it has a lifecycle, one consumer and no cache.
 
-### 5.6 Why this combination
+### 5.5 Dependencies
 
-| Alternative | Why not |
-|---|---|
-| Redux Toolkit | one screen, four queries, two stores; the boilerplate buys nothing here |
-| Context only | SSE log updates re-render the tree; selectors solve that for free |
-| Query only | run lifecycle and toast are not server state |
-| Zustand only | hand-written cache, invalidation and dedupe — rebuilding Query badly |
-
-Dependencies added: `react`, `react-dom`, `@tanstack/react-query`, `zustand`.
-That is the whole runtime budget; everything else is dev-only.
+Runtime: `react`, `react-dom`, `@tanstack/react-query`, `zustand`. Everything
+else is dev-only (Vite, Vitest, Testing Library, Playwright, types).
 
 ---
 
-## 6. Shared types
-
-`src/shared/api.ts` holds the DTOs the server already returns:
-
-```ts
-export interface Job { id; company; title; url; locations; remote; score;
-                       track; reasons; flags }
-export interface StateResponse { profile; market; stats; boards; fields; … }
-export interface LearningResponse { applied; skipped; enoughLabels; tracks;
-                                    preferences; constraints; shadow }
-```
-
-Server and UI both import them; the structure test allows `ui → shared` for
-types only and `server → shared` normally. This removes the current situation
-where the UI trusts shapes that no type checks.
-
----
-
-## 7. Components
+## 6. Components
 
 ```
 App
-├─ Header (title, CV subtitle, status pills)
-├─ Wizard
-│  ├─ CvStep            upload, status, preserved-preferences note
-│  ├─ FieldStep         one supported field, locked
-│  ├─ MarketStep        country select
-│  ├─ CompaniesStep     URL + Add, directory size, discover-web button
-│  └─ InterestsStep     chips, comma input, backspace, blur
-├─ Matches
-│  ├─ MatchesHeader     min score, hidden count, refresh
-│  ├─ JobCard[]         score, company, location, reasons, flags, actions
-│  └─ EmptyState        no companies / no matches / server down
-├─ HiddenPanel          search, stage select, restore, restore all
-├─ LearningPanel        counts, bar + Use it, comparison, constraints
-└─ Toast                one, with optional Undo / note
+├─ Header                 title, CV file name, status pill
+├─ main
+│  ├─ Wizard
+│  │  ├─ CvStep           upload, drag-and-drop, read status
+│  │  ├─ FieldStep        the one supported field, locked
+│  │  ├─ MarketStep       country, currency and period
+│  │  ├─ CompaniesStep    URL + Add, directory size
+│  │  ├─ InterestsStep    chips: comma, Enter, blur, backspace
+│  │  └─ SearchRun        Find jobs, live status, funnel
+│  └─ Matches
+│     ├─ min score, refresh, match hint
+│     ├─ JobCard[]        score, location, reasons, flags, actions
+│     ├─ HiddenPanel → HiddenRow[]   search, stage, restore
+│     └─ LearningPanel → ConstraintRow[]
+└─ Toast                  one, with Undo and an optional skip note
 ```
 
-Each component receives data and callbacks; only containers call hooks. The
-presentational components are the ones worth snapshot tests.
+The learning panel sits in the results column. State is read by containers and
+passed down; presentational components receive data and callbacks.
 
 ---
 
-## 8. Styling
+## 7. Styling
 
-`style.css` is copied unchanged into the React app. No CSS-in-JS, no Tailwind,
-no component library: the current stylesheet is 200 lines and already defines
-the design system. Class names stay, so a visual diff is meaningful during
-migration.
-
-Later, CSS Modules are a reasonable step if collisions appear; not now.
+`src/ui/styles.css` is the previous stylesheet, unchanged: about 200 lines with
+the design tokens and class names. No CSS-in-JS, Tailwind or component library.
+CSS Modules are a reasonable later step if collisions appear; not now.
 
 ---
 
-## 9. Testing
+## 8. Testing
 
 | Layer | Runner | Notes |
 |---|---|---|
-| engine, server, storage | `node:test` (unchanged) | offline |
-| components and hooks | **Vitest + Testing Library** | jsdom, fetch stubbed at `api/client.ts` |
-| end-to-end screenshot | Playwright (existing script) | points at the built app |
+| engine, server, storage | `node:test` | offline; 370 tests |
+| components and hooks | Vitest + Testing Library | jsdom; fetch stubbed at `api/client.ts`; 51 tests in 8 files |
+| screenshot | Playwright | points at the built page |
 
-`npm test` keeps running the compiler and the Node suite; `npm run test:ui`
-runs Vitest. CI runs both in the required job.
-
-The existing `tests/ui.test.ts` is a parity checklist, not a throwaway: every
-behaviour it asserts gets a React equivalent before the legacy page is deleted.
+The legacy suite was a parity checklist: every one of its 40 assertions was
+replaced before `tests/ui.test.ts` was deleted. `npm test` builds the page,
+type-checks and runs the Node suite; `npm run test:ui` runs the page's tests.
 
 ---
 
-## 10. Build, CI/CD
+## 9. Build and CI
 
-- `npm run build:ui` → `dist/ui` (Vite).
-- `start.sh` builds if `dist/ui` is missing or older than `src/ui`.
-- `.gitignore` adds `dist/`.
-- CI required job: `npm ci && npm run build:ui && npm test && npm run test:ui`.
-- Release workflow unchanged: source release; the user's install builds.
-- Screenshot workflow: build first, then capture.
-- Size job ignores `dist/` (not committed).
+- `npm run build:ui` → `dist/ui`.
+- `npm test` builds first (`pretest`), because the API tests start the real
+  server and assert the built page and its hashed asset.
+- `start.sh` builds when `dist/ui` is missing or older than `src/ui` or
+  `src/shared`.
+- Required CI job: `npm ci && npm run build:ui && npm test && npm run test:ui`.
+- Releases are source releases; the install builds. `dist/` is not committed.
+- The size job ignores `dist/`.
 
-Bundle budget: **300 KB** uncompressed. Measured: 219 KB (React only), 255 KB
-(R1, Query), 265 KB (R2), 272 KB (R3), 275.5 KB (R4, learning panel). The first
-two estimates were guesses and were corrected twice, each time with the number
-recorded. Growth since R1 is application code, not dependencies. Far above 300
-means a wrong import.
-
----
-
-## 11. Migration phases
-
-Each phase merged to trunk behind `UI_IMPL`, so the app was usable throughout.
-
-| Phase | Deliverable | Effort |
-|---|---|---|
-| **R0** | AGENTS/DECISIONS change, Vite scaffold, build, server flag, CI build | 1 d |
-| **R1** | providers, typed client, `shared/api.ts`, query keys | 1 d |
-| **R2** | Matches + JobCard + feedback/undo + toast + hidden panel | 2 d |
-| **R3** | Wizard: CV, field, market, companies, interests | 1–2 d |
-| **R4** | Learning panel: gates, constraints, Use it | 1 d |
-| **R5** | Run stream hook and status | 1 d |
-| **R6** | parity tests, delete `app.js`, remove flag, screenshot, docs | 1 d |
-
-**~8–10 working days.** R2 is the value; R0 is the only irreversible step
-because it changes the architecture rules.
+Bundle budget: **300 KB** uncompressed; the final build is about 278 KB
+(86 KB gzip). Measured along the way: 219 KB (React), 255 (Query), 265, 272,
+275.5, 278. The estimate was corrected twice, each time with the number
+recorded. Growth after R1 is application code, not dependencies.
 
 ---
 
-## 12. Acceptance
+## 10. The migration
 
-The flag was removed when all held:
+Every phase merged to trunk; both pages shipped behind `UI_IMPL=legacy|react`
+until the last one, so `main` stayed usable and releasable throughout.
 
-- every case in `tests/ui.test.ts` has a React equivalent
-- the screenshot script produces the same screen from the built app
-- `UI_IMPL` has no remaining references
-- `src/ui/app.js` and `src/ui/index.html` are deleted
-- no API route, response shape or security guard changed
-- CI builds the UI in the required job
-- `./start.sh` works on a clean clone
-
----
-
-## 13. Risks and rollback
-
-| Risk | Mitigation |
+| Phase | Landed |
 |---|---|
-| build step reverses a deliberate decision | recorded as its own decision, with the condition that changed |
-| dual implementations drift | flag defaults to legacy; parity tests must pass before switching |
-| bundle or dependency creep | four runtime dependencies, budget stated, review on each addition |
-| tests rewritten in a hurry | parity list from the existing suite, not from memory |
-| server static changes break security | path guard and origin check stay; tests assert both |
-| users must build | `start.sh` builds; release notes say `npm install && npm run build:ui` |
+| **R0** | Vite, React, the flag, two static roots, shared package, CI build; legacy unchanged and still default |
+| **R1** | DTOs, typed client, query cache, header; server payloads annotated with the shared types |
+| **R2** | matches, job cards, optimistic decisions with Undo, hidden panel; bundle 265 KB |
+| **R3** | the five wizard steps; profile writes share one mutation key |
+| **R4** | learning panel: gates, Use it, comparison, constraints; shared min-score store |
+| **R5** | SSE run stream, Find jobs, Find more companies |
+| **R6** | parity, flag removed, legacy page and its tests deleted, screenshot regenerated |
 
-Before R6 rollback was one env var, `UI_IMPL=legacy`. After R6 there is no flag
-and no duplication; rollback is reverting the change.
+Two defects were found by running the built page rather than by the suite:
+
+1. **A posting scored in two tracks came back twice.** `scores` is keyed by
+   posting and track; `topScored` returned both rows and `countScored` counted
+   rows, so the same card appeared twice and the hint disagreed with the list.
+   Fixed to one row per posting (best track) and a count of postings, with a
+   store test. The legacy page had the same bug; React's duplicate keys made it
+   visible.
+2. **A JSX text escape rendered literally** (`\u201c` in a constraint note).
+   Fixed with the characters themselves; the component test had used a regex
+   that matched either way.
+
+The last verification was a real run in Chromium against a copy of the
+database, with scoring off: the stream went from the start label to the funnel,
+the button came back, and no console errors appeared.
 
 ---
 
-## 14. Out of scope
+## 11. Out of scope
 
-- router, multi-page navigation
+- router or multi-page navigation
 - SSR or a hosted deployment
 - moving scoring, filtering or any decision into the browser
 - a design-system rewrite
 - replacing the server API with GraphQL or tRPC
+
+---
+
+## 12. Rollback
+
+There is no flag any more. Rollback is reverting the change; the API, database
+and configuration were never part of it.

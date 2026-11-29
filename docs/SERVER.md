@@ -43,21 +43,21 @@ runs the CLI — the same command a person would type.
  ┌──────────────────────┐  ┌───────────────────────────┐  ┌────────────────┐
  │ GET /                │  │ POST /api/cv?name=<file>  │  │ GET /api/run   │
  │ GET /assets/*        │  │ POST /api/market          │  │   ?action=…    │
- │ GET /favicon…        │  │ POST /api/field           │  │                │
- │                      │  │ POST /api/interests       │  │ Server-Sent    │
- │ GET /api/state       │  │ POST /api/feedback        │  │ Events:        │
- │ GET /api/jobs        │  │ POST /api/undo            │  │   log          │
- │ GET /api/health      │  │ POST /api/discover        │  │   done         │
- │ GET /api/decisions   │  │ POST /api/learning/       │  │                │
- │ GET /api/learning    │  │        constraint         │  │                │
+ │                      │  │ POST /api/field           │  │                │
+ │ GET /api/state       │  │ POST /api/interests       │  │ Server-Sent    │
+ │ GET /api/jobs        │  │ POST /api/feedback        │  │ Events:        │
+ │ GET /api/health      │  │ POST /api/undo            │  │   log          │
+ │ GET /api/decisions   │  │ POST /api/discover        │  │   done         │
+ │ GET /api/learning    │  │ POST /api/learning/       │  │                │
+ │                      │  │        constraint         │  │                │
  └──────────────────────┘  └───────────────────────────┘  └────────────────┘
         │                             │                          │
         ▼                             ▼                          ▼
    read with queries          validate, then write         spawn + stream
 ```
 
-Fourteen API endpoints, plus three static files. Writes are only ever in
-response to an explicit user action.
+Fourteen API endpoints, plus the built page and its hashed assets. Writes are
+only ever in response to an explicit user action.
 
 `POST /api/undo` takes either `{ "jobId": "…" }` or `{ "all": true }`; the
 second clears every decision in one transaction and returns the count.
