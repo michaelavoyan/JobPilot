@@ -3,8 +3,8 @@
 Execution plan for [`REACT.md`](./REACT.md). Architecture and rationale live
 there; this document is the sequence of changes, each able to merge on its own.
 
-> **Status:** not started. R0 changes `AGENTS.md` and `DECISIONS.md`; nothing
-> here is a refactor under the current rules.
+> **Status:** R0 and R1 are merged. R2 (matches, feedback, hidden) is in review.
+> R0 changed `AGENTS.md` and `DECISIONS.md`, as the plan required.
 
 ---
 

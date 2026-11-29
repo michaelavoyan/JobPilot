@@ -15,6 +15,7 @@ import {
   upsertBoards,
   funnelCounts,
   topScored,
+  countScored,
   recordDecision,
 } from "../src/storage/db.ts";
 import type { Job } from "../src/engine/types.ts";
@@ -105,6 +106,26 @@ test("topScored respects threshold and excludes decided jobs", () => {
   assert.equal(topScored(db, 65, 10).length, 1);
   recordDecision(db, "job1", "skipped");
   assert.equal(topScored(db, 65, 10).length, 0);
+});
+
+test("a posting scored in two tracks appears once, under its best score", () => {
+  const db = open(":memory:");
+  upsertJobs(db, [makeJob({ id: "job1" })]);
+  saveScores(
+    db,
+    [
+      { jobId: "job1", track: "b_senior_em", score: 70, reasons: ["first"], flags: [] },
+      { jobId: "job1", track: "b_em", score: 90, reasons: ["best"], flags: [] },
+    ],
+    "m",
+    "h",
+  );
+
+  const rows = topScored(db, 0, 10);
+  assert.equal(rows.length, 1, "one posting, one card");
+  assert.equal(rows[0].score, 90, "the best track is the one shown");
+  assert.equal(rows[0].track, "b_em");
+  assert.equal(countScored(db, 0), 1, "the count is postings, not score rows");
 });
 
 test("recordDecision advances a stage in place", () => {

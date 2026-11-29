@@ -198,3 +198,8 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
 .hidden-tools input { flex: 1; min-width: 0; }
 .hidden-tools button { white-space: nowrap; }
 .hidden-empty { color: var(--muted); font-size: 13px; padding: 6px 0; }
+
+
+/* Temporary while the migration runs: the results section is alone on the page
+   until the wizard arrives in R3. Remove with the class. */
+main.only-results { grid-template-columns: minmax(0, 860px); justify-content: center; }

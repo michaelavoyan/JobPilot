@@ -519,9 +519,11 @@ export function dropScores(db: Db, pairs: { jobId: string; track: string }[]): v
 
 /** How many scored postings meet a threshold, ignoring the display limit. */
 export function countScored(db: Db, minScore: number): number {
+  // A posting can be scored once per track; the page shows one card per
+  // posting, so the count is postings, not score rows.
   const row = db
     .prepare(
-      `SELECT COUNT(*) AS n FROM scores s
+      `SELECT COUNT(DISTINCT s.job_id) AS n FROM scores s
        JOIN jobs j ON j.id = s.job_id
        LEFT JOIN decisions d ON d.job_id = s.job_id
        WHERE s.score >= ? AND d.job_id IS NULL AND j.active = 1`,
@@ -963,14 +965,24 @@ export function recordAttempts(db: Db, names: string[], outcome = "probed"): num
   return names.length;
 }
 
-export function topScored(db: Db, minScore: number, limit: number): ScoredJob[] {  const rows = db
+export function topScored(db: Db, minScore: number, limit: number): ScoredJob[] {
+  // One row per posting: a job scored in two tracks keeps its best score. Two
+  // rows for one id would render the same card twice and make a decision
+  // ambiguous.
+  const rows = db
     .prepare(
       `SELECT s.track, s.score, s.reasons, s.flags, j.*
-       FROM scores s
-       JOIN jobs j ON j.id = s.job_id
-       LEFT JOIN decisions d ON d.job_id = s.job_id
+       FROM jobs j
+       JOIN scores s ON s.job_id = j.id
+       LEFT JOIN decisions d ON d.job_id = j.id
        WHERE s.score >= ? AND d.job_id IS NULL AND j.active = 1
-       ORDER BY s.score DESC
+         AND s.rowid = (
+           SELECT s2.rowid FROM scores s2
+           WHERE s2.job_id = j.id
+           ORDER BY s2.score DESC, s2.rowid ASC
+           LIMIT 1
+         )
+       ORDER BY s.score DESC, j.id
        LIMIT ?`,
     )
     .all(minScore, limit) as Row[];
