@@ -60,9 +60,10 @@ library, no state normaliser.
 
 ### Bundle budget
 
-Under **275 KB** uncompressed JS for the app shell. Measured at R1: 255 KB with
-React and Query (the R0 shell without Query was 219 KB). The original 250 KB
-guess was wrong; the line moved once, with the number recorded.
+Under **300 KB** uncompressed JS for the app shell. Measured: 219 KB (React),
+255 KB (R1), 265 KB (R2), 272 KB (R3), 275.5 KB (R4). The estimate moved twice,
+each time with the measurement recorded; the growth since R1 is application
+code, not a new dependency.
 
 ---
 

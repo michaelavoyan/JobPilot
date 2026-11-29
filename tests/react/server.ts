@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import type {
   Decision,
+  LearningResponse,
   ScoredJob,
   Stage,
   StateResponse,
@@ -34,6 +35,7 @@ interface Options {
   decisions?: Decision[];
   boards?: number;
   interests?: string[];
+  learning?: LearningResponse;
   failJobs?: boolean;
   failFeedback?: boolean;
   failCv?: boolean;
@@ -45,6 +47,17 @@ function json(body: unknown, status = 200): Response {
     headers: { "content-type": "application/json" },
   });
 }
+
+export const emptyLearning: LearningResponse = {
+  applied: 0,
+  skipped: 0,
+  enoughLabels: false,
+  tracks: [],
+  suggestedMinScore: null,
+  preferences: [],
+  constraints: [],
+  shadow: null,
+};
 
 function bodyOf(init?: RequestInit): Record<string, unknown> {
   try {
@@ -69,6 +82,7 @@ export function fakeServer(options: Options = {}) {
       boards: options.boards ?? stateFixture.boards,
       interests: options.interests ?? stateFixture.interests,
     } as StateResponse,
+    learning: options.learning ?? emptyLearning,
     failJobs: options.failJobs ?? false,
     failFeedback: options.failFeedback ?? false,
     failCv: options.failCv ?? false,
@@ -94,6 +108,21 @@ export function fakeServer(options: Options = {}) {
       }
 
       if (url.includes("/api/decisions")) return json({ decisions: server.decisions });
+
+      if (url.includes("/api/learning/constraint")) {
+        const body = bodyOf(init) as { id?: string; status?: "confirmed" | "rejected" };
+        server.learning = {
+          ...server.learning,
+          constraints: server.learning.constraints.map((constraint) =>
+            constraint.id === body.id && body.status
+              ? { ...constraint, status: body.status }
+              : constraint,
+          ),
+        };
+        return json({ ok: true });
+      }
+
+      if (url.includes("/api/learning")) return json(server.learning);
 
       if (url.includes("/api/cv")) {
         if (server.cvGate) await server.cvGate;

@@ -1,5 +1,6 @@
 import { afterEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
+import { useFilterStore } from "../../src/ui/state/filter.ts";
 import { useToastStore } from "../../src/ui/state/toast.ts";
 
 afterEach(() => {
@@ -7,4 +8,5 @@ afterEach(() => {
   vi.unstubAllGlobals();
   // The toast store outlives a render; a leftover message would leak forward.
   useToastStore.getState().dismiss();
+  useFilterStore.getState().setMin(65);
 });
