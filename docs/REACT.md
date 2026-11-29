@@ -319,8 +319,10 @@ behaviour it asserts gets a React equivalent before the legacy page is deleted.
 - Screenshot workflow: build first, then capture.
 - Size job ignores `dist/` (not committed).
 
-Bundle expectation: under 250 KB uncompressed for this screen; React and Query
-are the bulk. If it lands far above, something is wrong, not merely modern.
+Bundle budget: **275 KB** uncompressed. The first build without Query was
+219 KB; adding Query at R1 measured 255 KB, so the original 250 KB estimate was
+wrong and is recorded as such. Gzip is about 79 KB. Far above 275 means a wrong
+import, not a modern framework.
 
 ---
 

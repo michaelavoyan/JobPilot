@@ -28,6 +28,12 @@ import {
   type Db,
 } from "../storage/db.ts";
 import { FIELDS, loadMarket, loadProfile, loadTracks } from "../engine/config.ts";
+import type {
+  JobsResponse,
+  MarketSummary,
+  ProfileSummary,
+  StateResponse,
+} from "../shared/api.ts";
 import { detect } from "../engine/discover.ts";
 import { searchConfigured } from "../engine/discovery.ts";
 import { provider } from "../engine/score/llm.ts";
@@ -249,7 +255,7 @@ export function startServer(options: ServerOptions = {}) {
       if (await serveStatic(pathname, res)) return;
 
       if (pathname === "/api/state" && req.method === "GET") {
-        let profile: Record<string, unknown> | null = null;
+        let profile: ProfileSummary | null = null;
         let profileError: string | null = null;
         try {
           const p = loadProfile();
@@ -270,7 +276,7 @@ export function startServer(options: ServerOptions = {}) {
           profileError = (err as Error).message;
         }
 
-        let market: Record<string, unknown> | null = null;
+        let market: MarketSummary | null = null;
         try {
           const m = loadMarket();
           market = { country: m.country, currency: m.currency, period: m.comp_period };
@@ -278,7 +284,7 @@ export function startServer(options: ServerOptions = {}) {
           market = null;
         }
 
-        json(res, 200, {
+        const payload = {
           configDir: configDir(),
           llm: { configured: Boolean(provider()), model: env("LLM_MODEL") ?? null },
           profile,
@@ -300,7 +306,8 @@ export function startServer(options: ServerOptions = {}) {
             .filter((f) => /^market\..+\.yaml$/.test(f))
             .map((f) => f.slice(7, -5)),
           running: Boolean(running),
-        });
+        } satisfies StateResponse;
+        json(res, 200, payload);
         return;
       }
 
@@ -439,11 +446,12 @@ export function startServer(options: ServerOptions = {}) {
           Number.isFinite(min) ? Math.min(100, Math.max(0, min)) : 65,
           Number.isFinite(limit) ? Math.min(100, Math.max(1, limit)) : 30,
         );
-        json(res, 200, {
+        const payload = {
           jobs: rows,
           total: countScored(db, Number.isFinite(min) ? Math.min(100, Math.max(0, min)) : 65),
           postings: stats(db).active,
-        });
+        } satisfies JobsResponse;
+        json(res, 200, payload);
         return;
       }
 

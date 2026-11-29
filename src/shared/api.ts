@@ -1,9 +1,181 @@
 /**
  * DTOs shared by the server and the React page.
  *
- * Filled in R1; created here so the structure test can name the package before
- * anything imports it.
+ * These describe wire shapes, not domain behaviour. The server annotates the
+ * payloads it builds with them, so a route that drifts fails the typecheck
+ * instead of surprising the page.
  */
-export interface ApiErrorBody {
-  error?: string;
+
+export type Stage =
+  | "shortlisted"
+  | "applied"
+  | "screening"
+  | "interview"
+  | "offer"
+  | "rejected"
+  | "skipped";
+
+export interface CompFloor {
+  amount?: number;
+  currency?: string;
+  period?: string;
+  raw?: string;
+}
+
+export interface ProfileSummary {
+  cvFile: string | null;
+  field: string;
+  headline: string;
+  years: number;
+  managementYears: number;
+  stack: number;
+  domains: number;
+  compFloor: CompFloor | null;
+  locations: number;
+  tracks: { key: string; label: string }[];
+}
+
+export interface MarketSummary {
+  country: string;
+  currency: string;
+  period: string;
+}
+
+export interface Stats {
+  jobs: number;
+  active: number;
+  scored: number;
+  decisions: number;
+  rejects: number;
+}
+
+export interface RejectCount {
+  reason: string;
+  n: number;
+}
+
+export interface FieldInfo {
+  id: string;
+  label: string;
+}
+
+export interface StateResponse {
+  configDir: string;
+  llm: { configured: boolean; model: string | null };
+  profile: ProfileSummary | null;
+  profileError: string | null;
+  market: MarketSummary | null;
+  interests: string[];
+  stats: Stats;
+  rejects: RejectCount[];
+  fields: FieldInfo[];
+  boards: number;
+  discovery: { configured: boolean };
+  markets: string[];
+  running: boolean;
+}
+
+export interface Job {
+  id: string;
+  source: string;
+  company: string;
+  title: string;
+  url: string;
+  locations: string[];
+  remote: boolean;
+  description?: string;
+  postedAt?: string;
+  lang: string;
+  country: string;
+}
+
+export interface ScoredJob extends Job {
+  track: string;
+  score: number;
+  reasons: string[];
+  flags: string[];
+}
+
+export interface JobsResponse {
+  jobs: ScoredJob[];
+  total: number;
+  postings: number;
+}
+
+export interface Decision {
+  jobId: string;
+  label: Stage;
+  company: string;
+  title: string;
+  at: string;
+}
+
+export interface DecisionsResponse {
+  decisions: Decision[];
+}
+
+export interface TrackCalibration {
+  track: string;
+  applied: number;
+  skipped: number;
+  appliedMedian?: number;
+  skippedMedian?: number;
+}
+
+export interface Preference {
+  term: string;
+  applied: number;
+  skipped: number;
+  appliedRate: number;
+  baselineRate: number;
+}
+
+export interface ConstraintView {
+  id: string;
+  kind: string;
+  value: string | null;
+  note: string;
+  status: "proposed" | "confirmed" | "rejected";
+  text: string;
+}
+
+export interface ShadowView {
+  n: number;
+  labelled: number;
+  meanDelta: number;
+  agreement: number;
+  needed: number;
+  solidAt: number;
+  comparison: {
+    aucLearned: number | null;
+    aucBaseline: number | null;
+    interval: { low: number; high: number } | null;
+    precision: { k: number; learned: number; baseline: number } | null;
+  } | null;
+}
+
+export interface LearningResponse {
+  applied: number;
+  skipped: number;
+  enoughLabels: boolean;
+  tracks: TrackCalibration[];
+  suggestedMinScore: number | null;
+  preferences: Preference[];
+  constraints: ConstraintView[];
+  shadow: ShadowView | null;
+}
+
+export interface RunSummary {
+  collected: number | null;
+  inserted: number | null;
+  evaluated: number | null;
+  eligible: number | null;
+  scored: number | null;
+  matches: number | null;
+}
+
+export interface RunDone {
+  code: number | null;
+  transcript?: string;
+  summary?: RunSummary | null;
 }
