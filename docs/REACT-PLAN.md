@@ -3,8 +3,8 @@
 Execution plan for [`REACT.md`](./REACT.md). Architecture and rationale live
 there; this document is the sequence of changes, each able to merge on its own.
 
-> **Status:** R0 and R1 are merged. R2 (matches, feedback, hidden) is in review.
-> R0 changed `AGENTS.md` and `DECISIONS.md`, as the plan required.
+> **Status:** R0–R2 are merged. R3 (the wizard) is in review. R0 changed
+> `AGENTS.md` and `DECISIONS.md`, as the plan required.
 
 ---
 
@@ -299,10 +299,11 @@ failure notices have React equivalents and pass; count updates after a decision.
 
 - CV upload: spinner, file name, preserved preferences note
 - field locked to the one supported field; market list from `/api/state`
-- companies: URL + Add, directory count, empty explanation, discover button
-  only when a search provider exists
+- companies: URL + Add, directory count, empty explanation
 - interests: comma turns text into a chip immediately; cap and dedupe kept
-- the 10 legacy wizard tests have equivalents
+- the legacy wizard tests have equivalents. The run controls (Find jobs, Find
+  more companies) arrive in R5; a button that cannot run anything yet would be
+  worse than one that shows up with its behaviour.
 
 ### R4 — learning (1 day)
 
@@ -352,6 +353,8 @@ function useRunStream() {
 **Acceptance**
 
 - Find jobs streams, disables the button, reports the funnel summary on done
+- Find more companies appears only when a search provider exists
+- with no profile the search button is disabled and says why
 - a second run is refused by the server’s `409`, surfaced as a message
 - closing the page closes the stream (the server already kills the child)
 

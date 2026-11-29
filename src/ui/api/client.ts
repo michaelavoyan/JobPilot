@@ -1,7 +1,12 @@
 import type {
+  CvResponse,
   DecisionsResponse,
+  DiscoverResponse,
+  FieldResponse,
+  InterestsResponse,
   JobsResponse,
   LearningResponse,
+  MarketResponse,
   Stage,
   StateResponse,
 } from "../../shared/api.ts";
@@ -29,20 +34,22 @@ async function messageOf(res: Response): Promise<string> {
   return text.slice(0, 300);
 }
 
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
   if (!res.ok) throw new ApiError(res.status, await messageOf(res));
   return (await res.json()) as T;
 }
 
-async function postJson<T>(url: string, body: unknown): Promise<T> {
-  const res = await fetch(url, {
+function getJson<T>(url: string): Promise<T> {
+  return request<T>(url);
+}
+
+function postJson<T>(url: string, body: unknown): Promise<T> {
+  return request<T>(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new ApiError(res.status, await messageOf(res));
-  return (await res.json()) as T;
 }
 
 export const api = {
@@ -61,4 +68,22 @@ export const api = {
   undo: (jobId: string) => postJson("/api/undo", { jobId }),
 
   undoAll: () => postJson("/api/undo", { all: true }),
+
+  uploadCv: (file: File): Promise<CvResponse> =>
+    request<CvResponse>(`/api/cv?name=${encodeURIComponent(file.name)}`, {
+      method: "POST",
+      body: file,
+    }),
+
+  setField: (field: string): Promise<FieldResponse> =>
+    postJson("/api/field", { field }),
+
+  setMarket: (market: string): Promise<MarketResponse> =>
+    postJson("/api/market", { market }),
+
+  setInterests: (interests: string[]): Promise<InterestsResponse> =>
+    postJson("/api/interests", { interests }),
+
+  discover: (url: string): Promise<DiscoverResponse> =>
+    postJson("/api/discover", { url }),
 };

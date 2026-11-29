@@ -3,6 +3,7 @@ import type {
   Decision,
   ScoredJob,
   Stage,
+  StateResponse,
 } from "../../src/shared/api.ts";
 import { stateFixture } from "./helpers.tsx";
 
@@ -32,8 +33,10 @@ interface Options {
   jobs?: ScoredJob[];
   decisions?: Decision[];
   boards?: number;
+  interests?: string[];
   failJobs?: boolean;
   failFeedback?: boolean;
+  failCv?: boolean;
 }
 
 function json(body: unknown, status = 200): Response {
@@ -43,18 +46,33 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+function bodyOf(init?: RequestInit): Record<string, unknown> {
+  try {
+    return JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
+}
+
 /**
  * A stand-in for the API that keeps the state a real one would: decisions hide
- * postings, undo puts them back, and the threshold filters the list. Tests can
- * flip the failure switches mid-run.
+ * postings, undo puts them back, a profile write changes what /api/state
+ * returns, and the threshold filters the list. Tests flip failure switches or
+ * hold the CV response mid-run.
  */
 export function fakeServer(options: Options = {}) {
   const server = {
     jobs: options.jobs ?? [jobFixture],
     decisions: options.decisions ?? [],
-    boards: options.boards ?? 28,
+    state: {
+      ...stateFixture,
+      boards: options.boards ?? stateFixture.boards,
+      interests: options.interests ?? stateFixture.interests,
+    } as StateResponse,
     failJobs: options.failJobs ?? false,
     failFeedback: options.failFeedback ?? false,
+    failCv: options.failCv ?? false,
+    cvGate: null as Promise<void> | null,
     calls: [] as Call[],
   };
 
@@ -65,7 +83,7 @@ export function fakeServer(options: Options = {}) {
       const method = init?.method ?? "GET";
       server.calls.push({ url, method, body: init?.body ? String(init.body) : undefined });
 
-      if (url.includes("/api/state")) return json({ ...stateFixture, boards: server.boards });
+      if (url.includes("/api/state")) return json(server.state);
 
       if (url.includes("/api/jobs")) {
         if (server.failJobs) throw new Error("offline");
@@ -76,6 +94,63 @@ export function fakeServer(options: Options = {}) {
       }
 
       if (url.includes("/api/decisions")) return json({ decisions: server.decisions });
+
+      if (url.includes("/api/cv")) {
+        if (server.cvGate) await server.cvGate;
+        if (server.failCv) return json({ error: "could not read that file" }, 400);
+        const name = new URL(url, "http://localhost").searchParams.get("name") ?? "cv.pdf";
+        server.state = {
+          ...server.state,
+          profile: server.state.profile
+            ? { ...server.state.profile, cvFile: name, years: 19, managementYears: 9 }
+            : null,
+        };
+        return json({
+          profile: {
+            name: "",
+            headline: "",
+            years: 19,
+            managementYears: 9,
+            domains: [],
+            stack: [],
+          },
+          characters: 1000,
+        });
+      }
+
+      if (url.includes("/api/field")) {
+        const field = String(bodyOf(init).field ?? "");
+        server.state = {
+          ...server.state,
+          profile: server.state.profile ? { ...server.state.profile, field } : null,
+        };
+        return json({ field });
+      }
+
+      if (url.includes("/api/market")) {
+        const market = String(bodyOf(init).market ?? "");
+        const currency = market === "il" ? "ILS" : "USD";
+        server.state = {
+          ...server.state,
+          market: { country: market.toUpperCase(), currency, period: "month" },
+        };
+        return json({ market: server.state.market });
+      }
+
+      if (url.includes("/api/interests")) {
+        const interests = (bodyOf(init).interests ?? []) as string[];
+        server.state = { ...server.state, interests };
+        return json({ interests });
+      }
+
+      if (url.includes("/api/discover")) {
+        const target = String(bodyOf(init).url ?? "");
+        if (!/^https?:\/\//i.test(target)) {
+          return json({ error: "a careers page URL is required" }, 400);
+        }
+        server.state = { ...server.state, boards: server.state.boards + 1 };
+        return json({ company: { name: "Acme", source: "lever" }, boards: server.state.boards, note: null });
+      }
 
       if (url.includes("/api/feedback")) {
         if (server.failFeedback) return json({ error: "no" }, 500);

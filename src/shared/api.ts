@@ -179,3 +179,35 @@ export interface RunDone {
   transcript?: string;
   summary?: RunSummary | null;
 }
+
+/* ---------- profile changes ---------- */
+
+export interface CvResponse {
+  profile: {
+    name: string;
+    headline: string;
+    years: number;
+    managementYears: number;
+    domains: string[];
+    stack: string[];
+  };
+  characters: number;
+}
+
+export interface FieldResponse {
+  field: string;
+}
+
+export interface MarketResponse {
+  market: MarketSummary;
+}
+
+export interface InterestsResponse {
+  interests: string[];
+}
+
+export interface DiscoverResponse {
+  company: { name: string; source: string };
+  boards: number;
+  note: string | null;
+}
