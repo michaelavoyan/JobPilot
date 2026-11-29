@@ -36,6 +36,7 @@ interface Options {
   boards?: number;
   interests?: string[];
   learning?: LearningResponse;
+  state?: Partial<StateResponse>;
   failJobs?: boolean;
   failFeedback?: boolean;
   failCv?: boolean;
@@ -81,6 +82,7 @@ export function fakeServer(options: Options = {}) {
       ...stateFixture,
       boards: options.boards ?? stateFixture.boards,
       interests: options.interests ?? stateFixture.interests,
+      ...options.state,
     } as StateResponse,
     learning: options.learning ?? emptyLearning,
     failJobs: options.failJobs ?? false,
