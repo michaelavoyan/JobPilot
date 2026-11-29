@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client.ts";
+import { useFilterStore } from "../../state/filter.ts";
 import { keys } from "../../state/queries.ts";
 import { HiddenPanel } from "../hidden/HiddenPanel.tsx";
+import { LearningPanel } from "../learning/LearningPanel.tsx";
 import { JobCard } from "./JobCard.tsx";
 
 /** 0 is a valid threshold, so a default must never swallow it. */
@@ -13,8 +15,10 @@ function normalise(raw: string): number {
 }
 
 export function Matches() {
-  const [draft, setDraft] = useState("65");
-  const [min, setMin] = useState(65);
+  const min = useFilterStore((state) => state.min);
+  const setMin = useFilterStore((state) => state.setMin);
+  const [draft, setDraft] = useState(String(min));
+  useEffect(() => setDraft(String(min)), [min]);
 
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
   const jobs = useQuery({
@@ -83,6 +87,7 @@ export function Matches() {
       </div>
 
       <HiddenPanel />
+      <LearningPanel />
     </section>
   );
 }

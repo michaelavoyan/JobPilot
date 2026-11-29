@@ -319,10 +319,11 @@ behaviour it asserts gets a React equivalent before the legacy page is deleted.
 - Screenshot workflow: build first, then capture.
 - Size job ignores `dist/` (not committed).
 
-Bundle budget: **275 KB** uncompressed. The first build without Query was
-219 KB; adding Query at R1 measured 255 KB, so the original 250 KB estimate was
-wrong and is recorded as such. Gzip is about 79 KB. Far above 275 means a wrong
-import, not a modern framework.
+Bundle budget: **300 KB** uncompressed. Measured: 219 KB (React only), 255 KB
+(R1, Query), 265 KB (R2), 272 KB (R3), 275.5 KB (R4, learning panel). The first
+two estimates were guesses and were corrected twice, each time with the number
+recorded. Growth since R1 is application code, not dependencies. Far above 300
+means a wrong import.
 
 ---
 
