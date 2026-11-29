@@ -15,6 +15,9 @@ test("the required check runs the declared floor and cannot write", () => {
   assert.ok(wf.jobs["test-next"], "the newer line is watched");
   assert.ok(wf.jobs.audit, "dependency advisories are visible");
   assert.ok(wf.jobs.size, "PR size is reported on the summary");
+  const runs = (wf.jobs.test.steps as { run?: string }[]).map((s) => s.run ?? "").join("\n");
+  assert.match(runs, /build:ui/, "the required job builds the page");
+  assert.match(runs, /test:ui/, "and runs its tests");
 });
 
 test("a large pull request is reported, never blocked", () => {

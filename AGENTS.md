@@ -8,20 +8,27 @@ changes first, deliberately, in this file.
 ```
 src/
   cli.ts        command entry point — the only file at the root of src/
-  ui/           the page: index.html, style.css, app.js
+  ui/           the page: React + TypeScript, built by Vite
+  ui-legacy/    the plain files, temporary during the React migration
+  shared/       DTOs used by the server and the page (types only)
   server/       the HTTP server and its API
   engine/       everything the agent decides
   storage/      SQLite and its queries
-tests/          mirror of the four packages, one file per module
+tests/          mirror of the packages, one file per module
 templates/      config starting points, no personal data
+dist/           the built page, gitignored
 ```
 
 ## Responsibilities
 
-**`ui/`** — markup, styling and browser behaviour only. It talks to the server
-over HTTP and holds no business logic. It has no build step and no bundler: it
-is plain files loaded by the browser. Adding a framework is an architecture
-change, not a refactor.
+**`ui/`** — React + TypeScript, built by Vite to `dist/ui`. It renders what the
+server returns and collects input; it holds no business logic. It may import
+**types** from `shared/` and nothing else — never server or engine code.
+
+`ui-legacy/` holds the previous plain page while the migration runs. It is
+temporary, must not grow, and is deleted when `UI_IMPL` is removed. The design
+and phases are in [`docs/REACT.md`](./docs/REACT.md) and
+[`docs/REACT-PLAN.md`](./docs/REACT-PLAN.md).
 
 **`server/`** — HTTP, SSE, static files, request validation. It may read config
 and call the engine. It must not contain domain rules: no filtering, no scoring,
@@ -40,8 +47,10 @@ and prints results.
 
 ```
 ui  ──HTTP──▶  server  ──▶  engine  ──▶  storage
-                              │            │
-                              └────────────┴──▶  engine/types.ts
+ │                │            │            │
+ │ types only     └────────────┴──▶  engine/types.ts
+ ▼
+shared  ◀── types ──  server
 ```
 
 - `engine/` may import `storage/` and `engine/types.ts` freely.
@@ -62,13 +71,16 @@ suite.
 | A new filter rule | `engine/filter/rules.ts` |
 | A new field (beyond hi-tech) | `engine/fields.ts`, one entry |
 | A new scoring rule or prompt change | `engine/score/` |
-| A new screen or control | `src/ui/` and, if it needs data, a route in `src/server/` |
+| A new screen or control | `src/ui/components/` and, if it needs data, a route in `src/server/` |
+| A request or response shape | `src/shared/api.ts`, imported by both sides |
 | A new table or query | `src/storage/db.ts` |
 | A new command | `src/cli.ts` plus a script in `package.json` |
 
 ## Conventions
 
-- TypeScript runs directly on Node; no build step, no bundler, no transpiler.
+- Node code runs directly on Node: no build step, no bundler, no transpiler.
+  The page is the exception: React + Vite, built to `dist/ui` and gitignored.
+  `./start.sh` builds it when `UI_IMPL=react` and the output is stale.
 - Dependencies stay few. A new dependency needs a reason in the PR.
 - `config/`, `.env`, `runs/` and `out/` are gitignored. Nothing personal ships.
 - Every post starts at the directory in the database, never a file in the repo.
