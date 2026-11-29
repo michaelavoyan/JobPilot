@@ -100,9 +100,14 @@ secrets** and it must run on `workflow_dispatch` or `main` only — never on
 | `v0.1.0` | 2026-11-21 | first complete release: CV → filter → score → digest, 32 boards, CI, screenshot |
 | `v0.1.1` | 2026-11-21 | cross-site refusal, per-batch learned provenance, eval sample gate, stage semantics, silent-failure fixes |
 | `v0.2.0` | 2026-11-24 | keyless discovery, in-run discovery, sample averaging, decision log, shadow rotation, scheduler and digest fixes |
+| `v0.3.0` | 2026-11-25 | daily agent planner with a reason per action, stage outcomes, board yield ledger and retirement, holdout evaluation |
+| `v0.4.0` | 2026-11-26 | search discovery in the daily plan (Serper), prune and revive boards, bounded queries, learned-count fixes |
 
 Each release page carries the full notes:
 <https://github.com/michaelavoyan/JobPilot/releases>
+
+`v0.5.0` is written in [`releases/v0.5.0.md`](./releases/v0.5.0.md) and
+publishes when its tag is pushed.
 
 ---
 
