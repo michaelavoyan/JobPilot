@@ -1,0 +1,91 @@
+import { useState, type DragEvent, type ChangeEvent, type ReactNode } from "react";
+import { useIsMutating, useQuery } from "@tanstack/react-query";
+import { api } from "../../api/client.ts";
+import { useCvUpload } from "../../hooks/useProfileMutations.ts";
+import { keys } from "../../state/queries.ts";
+
+const ACCEPT = ".pdf,.docx,.md,.markdown";
+
+export function CvStep() {
+  const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
+  const upload = useCvUpload();
+  const busy = useIsMutating({ mutationKey: ["profile"] }) > 0;
+  const [over, setOver] = useState(false);
+
+  const profile = state.data?.profile;
+  const dropTitle = upload.isPending
+    ? "Reading your CV…"
+    : profile
+      ? (profile.cvFile ?? "CV loaded")
+      : "Drop your CV here, or click to choose";
+
+  const send = (file: File | undefined) => {
+    if (!file || upload.isPending) return;
+    upload.mutate(file);
+  };
+
+  const onDrop = (event: DragEvent) => {
+    event.preventDefault();
+    setOver(false);
+    send(event.dataTransfer.files[0]);
+  };
+
+  const onChoose = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // Let the same file be chosen again after a failed read.
+    event.target.value = "";
+    send(file);
+  };
+
+  let status: ReactNode = null;
+  if (upload.isPending) {
+    status = (
+      <>
+        <span className="spinner" /> <span className="note-text">{upload.variables?.name}</span>
+      </>
+    );
+  } else if (upload.isError) {
+    status = (upload.error as Error).message || "could not read that file";
+  } else if (upload.data) {
+    status = `CV read · ${upload.data.profile.years} years, ${upload.data.profile.managementYears} in management`;
+  } else if (profile) {
+    status = `${profile.years} years experience · ${profile.managementYears} in management · ${profile.stack} technologies`;
+  }
+
+  return (
+    <div className="step">
+      <h2>Your CV</h2>
+      <label
+        id="drop"
+        className={`drop${profile ? " done" : ""}${over ? " over" : ""}${upload.isPending ? " busy" : ""}`}
+        htmlFor="cv"
+        onDragEnter={(event) => {
+          event.preventDefault();
+          setOver(true);
+        }}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={(event) => {
+          event.preventDefault();
+          setOver(false);
+        }}
+        onDrop={onDrop}
+      >
+        <input
+          id="cv"
+          type="file"
+          accept={ACCEPT}
+          disabled={busy}
+          onChange={onChoose}
+        />
+        <strong id="dropTitle">{dropTitle}</strong>
+        <span className="muted">PDF, DOCX or Markdown</span>
+      </label>
+      <p id="cvStatus" className={"note" + (upload.isError ? " bad" : "")}>
+        {status}
+      </p>
+    </div>
+  );
+}

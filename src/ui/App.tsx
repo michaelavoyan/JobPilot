@@ -1,13 +1,14 @@
 import { Header } from "./components/Header.tsx";
 import { Matches } from "./components/matches/Matches.tsx";
 import { Toast } from "./components/Toast.tsx";
+import { Wizard } from "./components/wizard/Wizard.tsx";
 
 export default function App() {
   return (
     <>
       <Header />
-      {/* Temporary until the wizard lands in R3: the results are the only column. */}
-      <main className="only-results">
+      <main>
+        <Wizard />
         <Matches />
       </main>
       <Toast />
