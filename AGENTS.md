@@ -57,7 +57,8 @@ shared  ◀── types ──  server
 - `storage/` may import `engine/types.ts` and `engine/util.ts` only. It must not
   import enrich, filter, score or anything else with behaviour.
 - `server/` may import `engine/` and `storage/`.
-- `ui/` imports nothing: it is not module code.
+- `ui/` imports only its own files and types from `shared/`; it is never server
+  or engine code.
 - Nothing imports `server/` or `ui/` except the entry points.
 
 `tests/structure.test.ts` enforces this mechanically. A violation fails the

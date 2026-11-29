@@ -19,6 +19,13 @@ export const afterDecision = [
 /** What a run changes. */
 export const afterRun = afterDecision;
 
+/** Marks everything a decision touches as stale. One call, one list. */
+export function invalidateAfterDecision(queryClient: QueryClient): void {
+  for (const key of afterDecision) {
+    void queryClient.invalidateQueries({ queryKey: key });
+  }
+}
+
 export function createQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
