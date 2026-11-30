@@ -165,6 +165,9 @@ export interface LearningResponse {
   shadow: ShadowView | null;
 }
 
+/** Why a search stopped; the page turns this into one sentence. */
+export type SearchFailure = "key" | "rate-limit" | "network" | "other";
+
 export interface RunSummary {
   collected: number | null;
   inserted: number | null;
@@ -179,6 +182,8 @@ export interface RunSummary {
   added: number | null;
   /** Search errors; a non-zero count makes the run a failure. */
   errors: number | null;
+  /** The class of search failure, when the run stopped. */
+  failure: SearchFailure | null;
 }
 
 export interface RunDone {

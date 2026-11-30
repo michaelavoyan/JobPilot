@@ -202,6 +202,24 @@ async function comeetToken(slug: string, uid: string): Promise<string | undefine
   }
 }
 
+export type SearchFailureKind = "key" | "rate-limit" | "network" | "other";
+
+/**
+ * Classifies the first provider error by what the user can do about it.
+ * Status codes are the reliable signal; the message patterns cover a fetch
+ * that never got a response.
+ */
+export function searchFailureKind(errors: string[]): SearchFailureKind | null {
+  if (!errors.length) return null;
+  const text = errors.join(" ").toLowerCase();
+  const status = Number(text.match(/http (\d{3})/)?.[1] ?? 0);
+  if (status === 401 || status === 403) return "key";
+  if (status === 429) return "rate-limit";
+  if (status >= 500) return "network";
+  if (/fetch failed|timed? ?out|econn|enotfound|aborted/.test(text)) return "network";
+  return "other";
+}
+
 export interface DiscoverOptions {
   market: Market;
   cities: string[];
@@ -313,8 +331,20 @@ export function discoveryDetail(
   result: Pick<DiscoverResult, "boards" | "errors">,
   stored: number,
   added: number,
-): { found: number; stored: number; added: number; errors: number } {
-  return { found: result.boards.length, stored, added, errors: result.errors.length };
+): {
+  found: number;
+  stored: number;
+  added: number;
+  errors: number;
+  failure: SearchFailureKind | null;
+} {
+  return {
+    found: result.boards.length,
+    stored,
+    added,
+    errors: result.errors.length,
+    failure: searchFailureKind(result.errors),
+  };
 }
 
 /**

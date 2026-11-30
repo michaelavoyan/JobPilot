@@ -67,17 +67,18 @@ function invoke(dir: string, fetchSource: string) {
 
 test("a provider failure exits non-zero and writes the error to the report", () => {
   const dir = tempConfig();
-  const run = invoke(dir, "globalThis.fetch = async () => { throw new Error('offline'); };");
+  const run = invoke(dir, "globalThis.fetch = async () => { throw new Error('fetch failed'); };");
   try {
     assert.equal(run.result.status, 1, "a stopped search is a failed run");
     assert.match(String(run.result.stderr), /discovery stopped after 1 search error/);
-    assert.match(String(run.result.stderr), /offline/);
+    assert.match(String(run.result.stderr), /fetch failed/);
 
     const detail = run.detail();
     assert.equal(detail.errors, 1);
     assert.equal(detail.found, 0);
     assert.equal(detail.stored, 0);
     assert.equal(detail.added, 0);
+    assert.equal(detail.failure, "network", "a dead connection is not blamed on the key");
   } finally {
     rmSync(dir, { recursive: true, force: true });
     rmSync(run.report, { force: true });
@@ -105,6 +106,7 @@ test("a search with no ATS board exits zero with found=0, not an error", () => {
     assert.equal(detail.stored, 0);
     assert.equal(detail.added, 0);
     assert.equal(detail.errors, 0);
+    assert.equal(detail.failure, null);
   } finally {
     rmSync(dir, { recursive: true, force: true });
     rmSync(run.report, { force: true });
@@ -138,6 +140,7 @@ test("re-finding a known board reports found but no directory growth", () => {
     assert.equal(one.found, 1, "one board was verified in the band");
     assert.equal(one.stored, 1);
     assert.equal(one.added, 1, "the first run grows the directory");
+    assert.equal(one.failure, null);
 
     const second = invoke(dir, source);
     try {
