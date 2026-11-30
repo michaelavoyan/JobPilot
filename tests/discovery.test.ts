@@ -10,6 +10,7 @@ import {
   inBands,
   parseAtsUrl,
   parseBands,
+  searchFailureKind,
 } from "../src/engine/discovery.ts";
 import type { Market } from "../src/engine/config.ts";
 
@@ -149,7 +150,13 @@ test("search results with no ATS board are an empty discovery, not an error", as
 
 test("a discovery report separates found, stored and added", () => {
   const detail = discoveryDetail({ boards: [], errors: ["HTTP 401"] }, 0, 0);
-  assert.deepEqual(detail, { found: 0, stored: 0, added: 0, errors: 1 });
+  assert.deepEqual(detail, {
+    found: 0,
+    stored: 0,
+    added: 0,
+    errors: 1,
+    failure: "key",
+  });
 });
 
 test("provider errors become a failure message, an empty list does not", () => {
@@ -157,4 +164,15 @@ test("provider errors become a failure message, an empty list does not", () => {
   assert.match(discoveryFailure(["HTTP 401"]), /1 search error/);
   assert.match(discoveryFailure(["HTTP 401"]), /HTTP 401/);
   assert.match(discoveryFailure(["a", "b"]), /2 search error/);
+});
+
+test("search failures are classified by what the user can do", () => {
+  assert.equal(searchFailureKind([]), null);
+  assert.equal(searchFailureKind(["q: serper HTTP 401: bad key"]), "key");
+  assert.equal(searchFailureKind(["q: HTTP 403 Forbidden"]), "key");
+  assert.equal(searchFailureKind(["q: serper HTTP 429: slow down"]), "rate-limit");
+  assert.equal(searchFailureKind(["q: HTTP 502 Bad Gateway"]), "network");
+  assert.equal(searchFailureKind(["q: fetch failed"]), "network");
+  assert.equal(searchFailureKind(["q: The operation was aborted due to timeout"]), "network");
+  assert.equal(searchFailureKind(["q: something unexpected"]), "other");
 });

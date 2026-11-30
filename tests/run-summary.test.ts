@@ -19,6 +19,7 @@ test("a pipeline report becomes the funnel", () => {
     stored: null,
     added: null,
     errors: null,
+    failure: null,
   });
 });
 
@@ -40,19 +41,21 @@ test("a discovery report keeps a zero instead of losing it to a fallback", () =>
   assert.equal(summary?.stored, 0);
   assert.equal(summary?.added, 0);
   assert.equal(summary?.errors, 0);
+  assert.equal(summary?.failure, null);
   assert.equal(summary?.collected, null, "a field the report lacks is null, not zero");
   assert.equal(summary?.matches, null);
 });
 
 test("a discovery report with found boards carries the counts", () => {
   const summary = summarizeReport({
-    detail: { found: 7, stored: 5, added: 2, errors: 1 },
+    detail: { found: 7, stored: 5, added: 2, errors: 1, failure: "rate-limit" },
   });
 
   assert.equal(summary?.found, 7);
   assert.equal(summary?.stored, 5);
   assert.equal(summary?.added, 2);
   assert.equal(summary?.errors, 1, "search errors reach the page");
+  assert.equal(summary?.failure, "rate-limit", "the class of failure reaches the page");
 });
 
 test("malformed fields are null rather than passed through", () => {
@@ -66,6 +69,11 @@ test("malformed fields are null rather than passed through", () => {
   assert.equal(summary?.found, null);
   assert.equal(summary?.added, null);
   assert.equal(summary?.matches, null);
+});
+
+test("an unknown failure class is not passed through", () => {
+  const summary = summarizeReport({ detail: { failure: "cosmic-rays" } });
+  assert.equal(summary?.failure, null);
 });
 
 test("a run without a report has no summary", () => {

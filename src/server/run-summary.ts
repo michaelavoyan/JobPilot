@@ -1,4 +1,4 @@
-import type { RunSummary } from "../shared/api.ts";
+import type { RunSummary, SearchFailure } from "../shared/api.ts";
 
 export interface RunReport {
   detail?: Record<string, unknown>;
@@ -7,6 +7,14 @@ export interface RunReport {
 
 function count(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+const FAILURES = new Set<SearchFailure>(["key", "rate-limit", "network", "other"]);
+
+function failure(value: unknown): SearchFailure | null {
+  return typeof value === "string" && FAILURES.has(value as SearchFailure)
+    ? (value as SearchFailure)
+    : null;
 }
 
 /**
@@ -29,5 +37,6 @@ export function summarizeReport(report: RunReport | null): RunSummary | null {
     stored: count(detail.stored),
     added: count(detail.added),
     errors: count(detail.errors),
+    failure: failure(detail.failure),
   };
 }

@@ -236,14 +236,56 @@ test("a discovery run that could not search is reported as a failure", async () 
   fireEvent.click(screen.getByRole("button", { name: "Find more companies" }));
   FakeEventSource.last!.emit("done", {
     code: 1,
-    summary: { found: 0, stored: 0, added: 0, errors: 1 },
+    summary: { found: 0, stored: 0, added: 0, errors: 1, failure: "key" },
   });
 
-  const status = await screen.findByText("Discovery stopped — check the search key in .env.");
+  const status = await screen.findByText(
+    "Discovery stopped — the search key was rejected. Check it in .env.",
+  );
   expect(status.className).toMatch(/bad/);
   expect(
     (screen.getByRole("button", { name: "Find more companies" }) as HTMLButtonElement).disabled,
   ).toBe(false);
+});
+
+for (const [failure, message] of [
+  ["rate-limit", "Discovery stopped — the search provider is rate limiting. Try again later."],
+  ["network", "Discovery stopped — the search provider did not answer. Try again."],
+  ["other", "Discovery stopped — the search did not finish. Try again."],
+] as const) {
+  test(`a ${failure} failure says what happened, not that the key is wrong`, async () => {
+    fakeServer({ state: { discovery: { configured: true } } });
+    installStreams();
+    renderWithClient(<App />);
+    await screen.findByText("Mobile Team Lead");
+
+    fireEvent.click(screen.getByRole("button", { name: "Find more companies" }));
+    FakeEventSource.last!.emit("done", {
+      code: 1,
+      summary: { found: 0, stored: 0, added: 0, errors: 1, failure },
+    });
+
+    expect(await screen.findByText(message)).toBeTruthy();
+    expect(screen.queryByText(/search key/)).toBeNull();
+  });
+}
+
+test("a failure without a class does not invent a cause", async () => {
+  fakeServer({ state: { discovery: { configured: true } } });
+  installStreams();
+  renderWithClient(<App />);
+  await screen.findByText("Mobile Team Lead");
+
+  fireEvent.click(screen.getByRole("button", { name: "Find more companies" }));
+  FakeEventSource.last!.emit("done", {
+    code: 1,
+    summary: { found: 0, stored: 0, added: 0, errors: 1 },
+  });
+
+  expect(
+    await screen.findByText("Discovery stopped — the search did not finish. Try again."),
+  ).toBeTruthy();
+  expect(screen.queryByText(/search key/)).toBeNull();
 });
 
 test("a lost connection during discovery puts both buttons back", async () => {
