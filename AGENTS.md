@@ -9,6 +9,7 @@ changes first, deliberately, in this file.
 src/
   cli.ts        command entry point — the only file at the root of src/
   ui/           the page: React + TypeScript, built by Vite
+  web/          the local-first site: worker backend, browser storage
   shared/       DTOs used by the server and the page (types only)
   server/       the HTTP server and its API
   engine/       everything the agent decides
@@ -21,8 +22,14 @@ dist/           the built page, gitignored
 ## Responsibilities
 
 **`ui/`** — React + TypeScript, built by Vite to `dist/ui`. It renders what the
-server returns and collects input; it holds no business logic. It may import
+backend returns and collects input; it holds no business logic. It may import
 **types** from `shared/` and nothing else — never server or engine code.
+
+**`web/`** — the local-first site. A worker hosts the engine against browser
+storage and answers the same `/api/*` routes; `bridge.ts` maps `fetch` and
+`EventSource` to it. It may import the engine, storage, UI and shared code, and
+never the server. The site has no server-side storage: SQLite lives in OPFS,
+config in IndexedDB.
 
 **`server/`** — HTTP, SSE, static files, request validation. It may read config
 and call the engine. It must not contain domain rules: no filtering, no scoring,

@@ -18,6 +18,7 @@ test("the required check runs the declared floor and cannot write", () => {
   const runs = (wf.jobs.test.steps as { run?: string }[]).map((s) => s.run ?? "").join("\n");
   assert.match(runs, /build:ui/, "the required job builds the page");
   assert.match(runs, /test:ui/, "and runs its tests");
+  assert.match(runs, /build:web/, "the required job builds the local-first site");
 });
 
 test("a large pull request is reported, never blocked", () => {

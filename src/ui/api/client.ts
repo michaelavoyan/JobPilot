@@ -7,6 +7,7 @@ import type {
   JobsResponse,
   LearningResponse,
   MarketResponse,
+  SettingsView,
   Stage,
   StateResponse,
 } from "../../shared/api.ts";
@@ -89,4 +90,27 @@ export const api = {
 
   setConstraint: (id: string, status: "confirmed" | "rejected") =>
     postJson("/api/learning/constraint", { id, status }),
+
+  getSettings: (): Promise<SettingsView> => getJson("/api/settings"),
+
+  saveSettings: (settings: {
+    provider?: string;
+    llmKey?: string;
+    model?: string;
+    searchProvider?: string;
+    searchKey?: string;
+    googleCx?: string;
+  }): Promise<SettingsView> => postJson("/api/settings", settings),
+
+  exportData: async (): Promise<Blob> => {
+    const res = await fetch("/api/export");
+    if (!res.ok) throw new ApiError(res.status, await messageOf(res));
+    return res.blob();
+  },
+
+  importData: async (file: File): Promise<{ ok: true }> => {
+    const res = await fetch("/api/import", { method: "POST", body: file });
+    if (!res.ok) throw new ApiError(res.status, await messageOf(res));
+    return (await res.json()) as { ok: true };
+  },
 };

@@ -192,6 +192,17 @@ export interface RunDone {
   summary?: RunSummary | null;
 }
 
+/* ---------- local settings ---------- */
+
+export interface SettingsView {
+  provider: "anthropic" | "opencode" | "deepseek" | "openai" | null;
+  model: string | null;
+  searchProvider: "serper" | "google" | null;
+  hasLlmKey: boolean;
+  hasSearchKey: boolean;
+  googleCx: string | null;
+}
+
 /* ---------- profile changes ---------- */
 
 export interface CvResponse {

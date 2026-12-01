@@ -159,6 +159,9 @@ async function anthropic(
         "content-type": "application/json",
         "x-api-key": env("ANTHROPIC_API_KEY")!,
         "anthropic-version": "2023-06-01",
+        // Anthropic blocks browser-origin calls unless the client opts in. The
+        // key belongs to the person using the page and never touches a server.
+        "anthropic-dangerous-direct-browser-access": "true",
       },
       body: JSON.stringify({
         model,

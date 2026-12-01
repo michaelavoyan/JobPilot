@@ -67,7 +67,7 @@ main {
 .drop.done { border-style: solid; border-color: #1f6f3a; }
 .muted { color: var(--muted); font-size: 12px; }
 
-input[type="text"], input[type="search"], input[type="number"], select {
+input[type="text"], input[type="password"], input[type="search"], input[type="number"], select {
   width: 100%; background: var(--bg); border: 1px solid var(--border);
   color: var(--text); border-radius: 9px; padding: 9px 11px; font: inherit;
 }
@@ -199,3 +199,12 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
 .hidden-tools button { white-space: nowrap; }
 .hidden-empty { color: var(--muted); font-size: 13px; padding: 6px 0; }
 
+.settings summary {
+  cursor: pointer; color: var(--muted); font-size: 13px;
+  text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px;
+}
+.settings input, .settings select { margin-top: 8px; }
+.settings .inline { margin-top: 8px; }
+.settings .inline .tiny-label { white-space: nowrap; }
+.settings .inline select { flex: 1; min-width: 0; }
+.settings button { margin-top: 10px; }

@@ -31,7 +31,7 @@ export function Header() {
       <div className="pills" id="pills">
         {data && !data.llm.configured && (
           <span className="pill bad">
-            <b>Scoring is off</b> — add an API key to .env
+            <b>Scoring is off</b> — add an API key in Settings
           </span>
         )}
         {state.isError && (

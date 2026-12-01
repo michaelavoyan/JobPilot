@@ -4,6 +4,7 @@ import { CvStep } from "./CvStep.tsx";
 import { FieldStep } from "./FieldStep.tsx";
 import { InterestsStep } from "./InterestsStep.tsx";
 import { MarketStep } from "./MarketStep.tsx";
+import { SettingsPanel } from "../SettingsPanel.tsx";
 
 /**
  * The five things a search needs, in the order a person decides them.
@@ -17,6 +18,7 @@ export function Wizard() {
       <MarketStep />
       <CompaniesStep />
       <InterestsStep />
+      <SettingsPanel />
       <SearchRun />
     </section>
   );

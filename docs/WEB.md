@@ -1,0 +1,67 @@
+# The local-first site
+
+The page is a static site. There is no server, no account and no database
+outside the browser. Everything the product knows lives in the browser profile
+that opened it.
+
+## Run it
+
+```bash
+npm install
+npm run dev:web      # http://127.0.0.1:5174
+npm run build:web    # dist/web
+npm run preview:web  # serve the build with the required headers
+```
+
+The dev and preview servers set `Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: require-corp`. SQLite's OPFS filesystem needs
+that isolation. On a static host, copy `src/web/public/_headers` (Netlify,
+Cloudflare Pages) or set the same two headers; a host that cannot set them
+cannot run this build.
+
+## Where the data lives
+
+| Data | Place |
+|---|---|
+| jobs, scores, decisions, boards, constraints | SQLite in OPFS (`/config/jobs.db`) |
+| profile, market, tracks | YAML files in a virtual filesystem mirrored to IndexedDB |
+| settings and API keys | `/config/settings.json`, IndexedDB |
+| runs, digests, reports | virtual files; visible only through export |
+| backups | not files: **Export data** produces a zip |
+
+`navigator.storage.persist()` is requested at boot, but browsers may still
+evict. **Export before clearing site data.** The export contains the database
+and the YAML config; it deliberately excludes API keys.
+
+## What runs where
+
+The React UI is unchanged. A worker hosts the engine and answers the same
+`/api/*` routes the old server did, so the page code did not need a second
+implementation. The browser's `fetch` and `EventSource` are bridged to that
+worker in `src/web/bridge.ts`.
+
+## Providers
+
+The page calls providers directly, with the user's own keys:
+
+- Greenhouse, Lever, Ashby, Comeet, RemoteOK: CORS allowed
+- Serper, Google CSE: CORS allowed
+- OpenAI, Anthropic, DeepSeek: CORS allowed; Anthropic needs its
+  direct-browser header, which the client sends
+
+Adzuna and Brave do not allow browser origins and are not available in this
+build. There is no relay, so no request passes through a JobPilot server.
+
+## What is gone, on purpose
+
+- the daily scheduler and the agent: a closed tab runs nothing
+- the CLI: the page is the interface
+- server-side backups: export is the backup
+
+## Limits
+
+- clearing site data deletes everything
+- browser quota and eviction vary; keep an export
+- API keys are readable by any script on the origin; the site loads no
+  third-party scripts, but an XSS would expose them
+- no cross-device sync

@@ -104,7 +104,7 @@ export function repairMojibake(input: string): string {
   }
 
   try {
-    const repaired = Buffer.from(Uint8Array.from(bytes)).toString("utf8");
+    const repaired = new TextDecoder().decode(Uint8Array.from(bytes));
     return repaired.includes("\uFFFD") ? input : repaired;
   } catch {
     return input;

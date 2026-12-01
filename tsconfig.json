@@ -20,6 +20,8 @@
     "scripts"
   ],
   "exclude": [
-    "src/ui"
+    "src/ui",
+    "src/web",
+    "scripts/web-smoke.ts"
   ]
 }

@@ -1,0 +1,147 @@
+/**
+ * End-to-end check of the local-first site: real browser, real worker, real
+ * OPFS database, with only the external providers stubbed.
+ *
+ * Needs `npm run build:web` and Playwright's Chromium. Run: npm run test:web
+ */
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { chromium } from "playwright";
+
+const PORT = 5180;
+const BASE = `http://127.0.0.1:${PORT}`;
+
+if (!existsSync("dist/web/index.html")) {
+  throw new Error("dist/web is missing. Run: npm run build:web");
+}
+
+const server = spawn(
+  process.execPath,
+  ["node_modules/vite/bin/vite.js", "preview", "--config", "vite.web.config.ts", "--port", String(PORT), "--strictPort"],
+  { stdio: "ignore" },
+);
+
+async function waitForServer(): Promise<void> {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    try {
+      const response = await fetch(BASE);
+      if (response.ok) return;
+    } catch {
+      /* not listening yet */
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  throw new Error("the preview server did not start");
+}
+
+const PROFILE = {
+  name: "Jane Doe",
+  headline: "Engineering leader",
+  experience: { total_years: 19, management_years: 9 },
+  domains: ["platform"],
+  stack: ["TypeScript"],
+  previous_titles: [],
+  ai_practice: [],
+  people_management: [],
+  languages: { English: "fluent" },
+  citizenship: [],
+};
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+const pageErrors: string[] = [];
+page.on("pageerror", (error) => pageErrors.push(String(error)));
+
+try {
+  await waitForServer();
+
+  await page.route("https://api.deepseek.com/**", async (route) => {
+    const body = route.request().postData() ?? "";
+    const content = body.includes("Extract the profile")
+      ? JSON.stringify(PROFILE)
+      : JSON.stringify({
+          results: [
+            { i: 0, scores: { b_senior_em: { score: 84, reasons: ["platform fit"], flags: [] } } },
+          ],
+        });
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        choices: [{ message: { content } }],
+        usage: { prompt_tokens: 100, completion_tokens: 50 },
+        model: "deepseek-chat",
+      }),
+    });
+  });
+
+  await page.route("https://remoteok.com/api", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([
+        { legal: "notice" },
+        {
+          position: "Engineering Manager",
+          company: "Acme",
+          location: "Remote",
+          url: "https://example.com/1",
+          description: "Platform engineering leadership role. TypeScript.",
+          date: "2026-11-30",
+        },
+      ]),
+    });
+  });
+
+  await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#provider");
+
+  await page.selectOption("#provider", "deepseek");
+  await page.fill('input[aria-label="Model"]', "deepseek-chat");
+  await page.fill('input[aria-label="AI key"]', "test-key");
+  await page.getByRole("button", { name: "Save settings" }).click();
+
+  await page.setInputFiles("#cv", {
+    name: "jane.md",
+    mimeType: "text/markdown",
+    buffer: Buffer.from("# Jane Doe\n\nEngineering leader with 19 years in platform teams. ".repeat(5)),
+  });
+  await page.waitForFunction(
+    () => document.querySelector("#subtitle")?.textContent?.includes("jane.md"),
+    { timeout: 30_000 },
+  );
+
+  await page.click("#search");
+  await page.waitForFunction(
+    () =>
+      /1 collected · 1 checked · 1 passed the filters · 1 scored/.test(
+        document.querySelector("#searchStatus")?.textContent ?? "",
+      ),
+    { timeout: 90_000 },
+  );
+
+  await page.waitForSelector(".job", { timeout: 20_000 });
+  const cards = await page.locator(".job").count();
+  if (cards !== 1) throw new Error(`expected one match, saw ${cards}`);
+  const score = (await page.locator(".job .score").first().textContent())?.trim();
+  if (score !== "84") throw new Error(`expected score 84, saw ${score}`);
+
+  await page.locator(".job button.skipped").first().click();
+  await page.waitForSelector("[role=status]");
+  await page.waitForFunction(
+    () => document.querySelector("#hiddenSummary")?.textContent === "1 hidden",
+    { timeout: 10_000 },
+  );
+
+  await page.waitForTimeout(800);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#hiddenSummary");
+  const hidden = (await page.locator("#hiddenSummary").textContent())?.trim();
+  if (hidden !== "1 hidden") throw new Error(`the decision did not survive a reload: ${hidden}`);
+
+  if (pageErrors.length) throw new Error(`page errors: ${pageErrors.join(" | ")}`);
+  console.log("web: settings, CV, run, decision and reload are green");
+} finally {
+  await browser.close();
+  server.kill("SIGTERM");
+}

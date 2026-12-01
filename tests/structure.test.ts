@@ -30,7 +30,7 @@ const pkg = (path: string): string => {
 
 test("the source is split into its packages plus the entry point", () => {
   const top = readdirSync(SRC).filter((entry) => statSync(join(SRC, entry)).isDirectory());
-  assert.deepEqual(top.sort(), ["engine", "server", "shared", "storage", "ui"]);
+  assert.deepEqual(top.sort(), ["engine", "server", "shared", "storage", "ui", "web"]);
   assert.ok(statSync(join(SRC, "cli.ts")).isFile(), "cli.ts sits at the root of src/");
 });
 
@@ -79,6 +79,23 @@ test("the React page imports no server or engine code", () => {
       assert.ok(
         spec.startsWith("ui/") || spec.startsWith("shared/"),
         `${relative(ROOT, file)} imports ${spec}; the page may only use shared types`,
+      );
+    }
+  }
+});
+
+test("the web app may use the engine and storage, never the server", () => {
+  const web = files(join(SRC, "web")).filter((file) => /\.(ts|tsx)$/.test(file));
+  for (const file of web) {
+    for (const spec of importsOf(file)) {
+      assert.ok(
+        !spec.startsWith("server/"),
+        `${relative(ROOT, file)} imports ${spec}; the site has no server`,
+      );
+      assert.ok(
+        /^(web|ui|shared|engine|storage|templates)\//.test(spec) ||
+          spec.startsWith("../templates/"),
+        `${relative(ROOT, file)} imports ${spec}; the site may use its own code and the engine`,
       );
     }
   }
