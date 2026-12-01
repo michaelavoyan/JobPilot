@@ -52,6 +52,13 @@ The page calls providers directly, with the user's own keys:
 Adzuna and Brave do not allow browser origins and are not available in this
 build. There is no relay, so no request passes through a JobPilot server.
 
+## Moving an existing installation
+
+Zip the contents of `config/` — `jobs.db`, `profile.yaml`, `market.yaml`,
+`tracks.yaml` — and use **Import data** in Settings. The import replaces the
+browser database and config; API keys are not included and must be entered
+again.
+
 ## What is gone, on purpose
 
 - the daily scheduler and the agent: a closed tab runs nothing

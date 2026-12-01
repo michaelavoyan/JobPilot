@@ -142,33 +142,47 @@ threshold on its own — `npm run learn` tells you what it would suggest.
 
 ---
 
-## The local-first site
-
-`npm run dev:web` starts a static build that keeps every byte in the browser:
-SQLite in OPFS, config in IndexedDB, keys in the page. There is no server and
-no account. See [`docs/WEB.md`](./docs/WEB.md).
-
 ## Getting started
 
-You need Node.js 24 or newer, and one AI key — DeepSeek, Anthropic, OpenAI or
-OpenCode Go.
+### The site
+
+The product is a static site that keeps every byte in the browser: SQLite in
+OPFS, config in IndexedDB, keys in the page. There is no server and no account.
 
 ```bash
 git clone https://github.com/michaelavoyan/JobPilot.git
 cd JobPilot
 npm install
-npm run init -- --market il
-cp .env.example .env    # paste your AI key here
-./start.sh
+npm run dev:web      # http://127.0.0.1:5174
 ```
 
 Then, on the page:
 
-1. **Drop your CV** — PDF, Word or Markdown.
-2. **Choose your country.**
-3. **Press Find jobs.**
+1. **Add your model key** in Settings. It stays in the browser.
+2. **Drop your CV** — PDF, Word or Markdown.
+3. **Choose your country.**
+4. **Press Find jobs.**
 
-That is the whole setup.
+To publish it, run `npm run build:web` and serve `dist/web` from a host that
+can set `Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: require-corp`; `src/web/public/_headers` does
+that for Netlify and Cloudflare Pages. The full picture, including export and
+import, is in [`docs/WEB.md`](./docs/WEB.md).
+
+To migrate an existing installation, zip the contents of `config/` — `jobs.db`,
+`profile.yaml`, `market.yaml`, `tracks.yaml` — and use **Import data** in
+Settings. API keys are not in the export and must be entered again.
+
+### The local server (optional)
+
+The repository still contains the Node server, CLI, scheduler and agent for
+power users and for the engine's tests. They are not part of the site.
+
+```bash
+npm run init -- --market il
+cp .env.example .env    # paste your AI key here
+./start.sh
+```
 
 ### Make it run by itself
 
