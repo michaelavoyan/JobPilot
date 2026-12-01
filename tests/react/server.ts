@@ -111,6 +111,17 @@ export function fakeServer(options: Options = {}) {
 
       if (url.includes("/api/decisions")) return json({ decisions: server.decisions });
 
+      if (url.includes("/api/settings")) {
+        return json({
+          provider: null,
+          model: null,
+          searchProvider: null,
+          hasLlmKey: false,
+          hasSearchKey: false,
+          googleCx: null,
+        });
+      }
+
       if (url.includes("/api/learning/constraint")) {
         const body = bodyOf(init) as { id?: string; status?: "confirmed" | "rejected" };
         server.learning = {

@@ -12,6 +12,18 @@ export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..")
  */
 let activeConfigDir = resolve(ROOT, "config");
 
+/**
+ * The environment object. Node uses `process.env`; the browser worker uses its
+ * own object because a bundler rewrites `process.env` at build time.
+ */
+export function envObject(): Record<string, string | undefined> {
+  const global = globalThis as unknown as {
+    __jobpilotEnv?: Record<string, string | undefined>;
+    process: { env: Record<string, string | undefined> };
+  };
+  return global.__jobpilotEnv ?? global.process["env"];
+}
+
 export function setConfigDir(dir: string): void {
   activeConfigDir = resolve(process.cwd(), dir);
 }
@@ -50,12 +62,13 @@ export function loadEnv(path = resolve(ROOT, ".env")): void {
     ) {
       value = value.slice(1, -1);
     }
-    if (process.env[key] === undefined) process.env[key] = value;
+    const env = envObject();
+    if (env[key] === undefined) env[key] = value;
   }
 }
 
 export function env(name: string, fallback?: string): string | undefined {
-  const v = process.env[name];
+  const v = envObject()[name];
   return v === undefined || v === "" ? fallback : v;
 }
 
@@ -66,12 +79,28 @@ export function numEnv(name: string, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
+type Sink = (msg: string) => void;
+
+let logSink: Sink | null = null;
+let warnSink: Sink | null = null;
+
+/** A host (the browser worker) can collect output instead of the console. */
+export function setLogSink(sink: Sink | null): void {
+  logSink = sink;
+}
+
+export function setWarnSink(sink: Sink | null): void {
+  warnSink = sink;
+}
+
 export function log(msg: string): void {
-  console.log(msg);
+  if (logSink) logSink(msg);
+  else console.log(msg);
 }
 
 export function warn(msg: string): void {
-  console.error("  ! " + msg);
+  if (warnSink) warnSink("  ! " + msg);
+  else console.error("  ! " + msg);
 }
 
 export function fail(msg: string): never {

@@ -1,0 +1,5 @@
+# SQLite in OPFS needs cross-origin isolation. Static hosts that read _headers
+# (Netlify, Cloudflare Pages) apply this; others must set the same headers.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp

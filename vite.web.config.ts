@@ -1,0 +1,45 @@
+import { resolve } from "node:path";
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+/**
+ * The local-first web build. The page runs the engine in a worker and keeps
+ * every byte in the browser; there is no server.
+ */
+export default defineConfig({
+  root: "src/web",
+  plugins: [react()],
+  resolve: {
+    alias: {
+      "node:sqlite": resolve("src/web/shims/sqlite.ts"),
+      "node:fs": resolve("src/web/shims/fs.ts"),
+      "node:path": resolve("node_modules/path-browserify/index.js"),
+      "node:crypto": resolve("src/web/shims/crypto.ts"),
+      "node:os": resolve("src/web/shims/os.ts"),
+      "node:url": resolve("src/web/shims/url.ts"),
+      "node:child_process": resolve("src/web/shims/child_process.ts"),
+    },
+  },
+  build: {
+    outDir: "../../dist/web",
+    emptyOutDir: true,
+    sourcemap: true,
+    target: "es2022",
+  },
+  worker: { format: "es" },
+  optimizeDeps: { exclude: ["@sqlite.org/sqlite-wasm"] },
+  server: {
+    port: 5174,
+    headers: {
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Embedder-Policy": "require-corp",
+    },
+  },
+  preview: {
+    port: 5174,
+    headers: {
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Embedder-Policy": "require-corp",
+    },
+  },
+});

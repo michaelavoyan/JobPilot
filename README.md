@@ -142,6 +142,12 @@ threshold on its own — `npm run learn` tells you what it would suggest.
 
 ---
 
+## The local-first site
+
+`npm run dev:web` starts a static build that keeps every byte in the browser:
+SQLite in OPFS, config in IndexedDB, keys in the page. There is no server and
+no account. See [`docs/WEB.md`](./docs/WEB.md).
+
 ## Getting started
 
 You need Node.js 24 or newer, and one AI key — DeepSeek, Anthropic, OpenAI or
@@ -247,12 +253,14 @@ the rules written down in [`AGENTS.md`](./AGENTS.md) and enforced by `npm test`.
 | [`docs/AGENT.md`](./docs/AGENT.md) | what it would take to become an agent: outcomes, choices, autonomy |
 | [`docs/TRUNK.md`](./docs/TRUNK.md) | how changes reach `main`: short-lived branches, flags, expand/contract |
 | [`docs/SECRETS.md`](./docs/SECRETS.md) | what is a secret, where it is injected, how it is rotated |
+| [`docs/WEB.md`](./docs/WEB.md) | the local-first site: storage, providers, hosting, limits |
 | [`docs/REACT.md`](./docs/REACT.md) | the React page: build, state, and how it was migrated |
 | [`docs/DECISIONS.md`](./docs/DECISIONS.md) | why it is built this way, and what would reverse it |
 | [`docs/RELEASE.md`](./docs/RELEASE.md) | how a release is cut, and what each one contained |
 
 `npm test` builds the page, type-checks and runs the suite; `npm run typecheck`
-runs only the compiler, and `npm run test:ui` runs the page's tests alone.
+runs only the compiler, `npm run test:ui` runs the page's tests, and
+`npm run test:web` drives the local-first site in a real browser.
 
 ---
 

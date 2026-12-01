@@ -3,7 +3,7 @@
   "version": "0.5.2",
   "private": true,
   "type": "module",
-  "description": "JobPilot — personal job-search agent: ingest postings, filter, score against a profile, emit a digest.",
+  "description": "JobPilot \u2014 personal job-search agent: ingest postings, filter, score against a profile, emit a digest.",
   "engines": {
     "node": ">=24"
   },
@@ -26,7 +26,7 @@
     "funnel": "node src/cli.ts funnel",
     "schedule": "node src/cli.ts schedule",
     "test": "npm run typecheck && node --test tests/*.test.ts",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.ui.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.ui.json && tsc -p tsconfig.web.json",
     "learn": "node src/cli.ts learn",
     "screenshot": "node scripts/screenshot.ts",
     "discover-list": "node src/cli.ts discover-list",
@@ -38,11 +38,18 @@
     "dev:ui": "vite",
     "test:ui": "vitest run",
     "dev": "npm run build:ui && node src/server/server.ts --port 7788",
-    "pretest": "npm run build:ui"
+    "pretest": "npm run build:ui",
+    "dev:web": "vite --config vite.web.config.ts",
+    "build:web": "vite build --config vite.web.config.ts",
+    "preview:web": "vite preview --config vite.web.config.ts",
+    "test:web": "node scripts/web-smoke.ts"
   },
   "dependencies": {
+    "@noble/hashes": "^2.4.0",
+    "@sqlite.org/sqlite-wasm": "^3.54.1-build1",
     "@tanstack/react-query": "^5.108.4",
     "fflate": "^0.8.3",
+    "path-browserify": "^1.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "unpdf": "^2.2.1",

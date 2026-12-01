@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import type { Db } from "../storage/db.ts";
 import { funnelCounts, rejectSummary, scoreDistribution, stats, topScored } from "../storage/db.ts";
 import { loadMarket, loadProfile, loadTracks } from "./config.ts";
-import { numEnv, ROOT } from "./util.ts";
+import { envObject, numEnv, ROOT } from "./util.ts";
 
 export function runsDir(): string {
   return resolve(ROOT, "runs");
@@ -32,7 +32,8 @@ export function writeRunReport(
 
   mkdirSync(dir, { recursive: true });
   const stamp =
-    process.env.JOBPILOT_SESSION ?? now.toISOString().replace(/[:.]/g, "-").slice(0, 19);
+    envObject().JOBPILOT_SESSION ??
+    now.toISOString().replace(/[:.]/g, "-").slice(0, 19);
   const file = resolve(dir, `${stamp}-${action}.json`);
   writeFileSync(file, JSON.stringify(report, null, 2) + "\n", "utf8");
   return file;
