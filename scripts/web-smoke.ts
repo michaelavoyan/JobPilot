@@ -15,14 +15,27 @@ if (!existsSync("dist/web/index.html")) {
   throw new Error("dist/web is missing. Run: npm run build:web");
 }
 
+let serverOutput = "";
 const server = spawn(
   process.execPath,
-  ["node_modules/vite/bin/vite.js", "preview", "--config", "vite.web.config.ts", "--port", String(PORT), "--strictPort"],
-  { stdio: "ignore" },
+  [
+    "node_modules/vite/bin/vite.js",
+    "preview",
+    "--config",
+    "vite.web.config.ts",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    String(PORT),
+    "--strictPort",
+  ],
+  { stdio: ["ignore", "pipe", "pipe"] },
 );
+server.stdout?.on("data", (chunk: Buffer) => (serverOutput += chunk.toString()));
+server.stderr?.on("data", (chunk: Buffer) => (serverOutput += chunk.toString()));
 
 async function waitForServer(): Promise<void> {
-  for (let attempt = 0; attempt < 100; attempt++) {
+  for (let attempt = 0; attempt < 150; attempt++) {
     try {
       const response = await fetch(BASE);
       if (response.ok) return;
@@ -31,7 +44,7 @@ async function waitForServer(): Promise<void> {
     }
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
-  throw new Error("the preview server did not start");
+  throw new Error(`the preview server did not start: ${serverOutput.slice(0, 500)}`);
 }
 
 const PROFILE = {
