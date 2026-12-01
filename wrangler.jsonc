@@ -3,6 +3,12 @@
   // name in Cloudflare differs, change `name` to match it.
   "name": "jobpilot",
   "compatibility_date": "2026-12-01",
+  // `wrangler deploy` runs this before uploading the assets. Workers Builds'
+  // own build command is still the dashboard's, but this keeps a deploy
+  // self-contained when that field is empty.
+  "build": {
+    "command": "npm run build:web"
+  },
   "assets": {
     "directory": "./dist/web",
     "not_found_handling": "single-page-application"
