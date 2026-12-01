@@ -1,0 +1,10 @@
+{
+  // Workers Builds deploys the static site from this directory. If the project
+  // name in Cloudflare differs, change `name` to match it.
+  "name": "jobpilot",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/web",
+    "not_found_handling": "single-page-application"
+  }
+}

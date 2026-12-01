@@ -42,7 +42,8 @@
     "dev:web": "vite --config vite.web.config.ts",
     "build:web": "vite build --config vite.web.config.ts",
     "preview:web": "vite preview --config vite.web.config.ts",
-    "test:web": "node scripts/web-smoke.ts"
+    "test:web": "node scripts/web-smoke.ts",
+    "build": "npm run build:web"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",
