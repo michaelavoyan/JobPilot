@@ -68,15 +68,17 @@ page.on("pageerror", (error) => pageErrors.push(String(error)));
 try {
   await waitForServer();
 
-  await page.route("https://api.deepseek.com/**", async (route) => {
-    const body = route.request().postData() ?? "";
-    const content = body.includes("Extract the profile")
+  const contentFor = (body: string) =>
+    body.includes("Extract the profile")
       ? JSON.stringify(PROFILE)
       : JSON.stringify({
           results: [
             { i: 0, scores: { b_senior_em: { score: 84, reasons: ["platform fit"], flags: [] } } },
           ],
         });
+
+  await page.route("https://api.deepseek.com/**", async (route) => {
+    const content = contentFor(route.request().postData() ?? "");
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -85,6 +87,28 @@ try {
         usage: { prompt_tokens: 100, completion_tokens: 50 },
         model: "deepseek-chat",
       }),
+    });
+  });
+
+  // Owner mode calls the Worker proxy; Vite preview has none, so answer it.
+  await page.route("**/api/llm", async (route) => {
+    const content = contentFor(route.request().postData() ?? "");
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        text: content,
+        model: "owner-model",
+        tokensIn: 100,
+        tokensOut: 50,
+      }),
+    });
+  });
+  await page.route("**/api/search", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ urls: [] }),
     });
   });
 
@@ -109,14 +133,15 @@ try {
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await page.waitForSelector('[role="dialog"]');
   await page.getByRole("button", { name: "Skip" }).click();
-  await page.waitForSelector("#provider");
-
-  await page.selectOption("#provider", "deepseek");
-  await page.fill('input[aria-label="Model"]', "deepseek-chat");
-  await page.press('input[aria-label="Model"]', "Tab");
-  await page.fill('input[aria-label="AI key"]', "test-key");
-  await page.press('input[aria-label="AI key"]', "Tab");
-  await page.waitForSelector(".settings-status");
+  // Per-user mode has Settings; owner mode hides it and calls the proxy.
+  if (await page.locator("details.settings").count()) {
+    await page.selectOption("#provider", "deepseek");
+    await page.fill('input[aria-label="Model"]', "deepseek-chat");
+    await page.press('input[aria-label="Model"]', "Tab");
+    await page.fill('input[aria-label="AI key"]', "test-key");
+    await page.press('input[aria-label="AI key"]', "Tab");
+    await page.waitForSelector(".settings-status");
+  }
 
   await page.setInputFiles("#cv", {
     name: "jane.md",
