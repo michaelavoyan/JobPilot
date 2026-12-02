@@ -21,6 +21,27 @@ test("the required check runs the declared floor and cannot write", () => {
   assert.match(runs, /build:web/, "the required job builds the local-first site");
 });
 
+test("deployment is main-only and gated by the suite", () => {
+  const wf = read(".github/workflows/deploy.yml");
+  assert.deepEqual(Object.keys(wf.on).sort(), ["push", "workflow_dispatch"]);
+  assert.deepEqual(wf.on.push.branches, ["main"]);
+  assert.deepEqual(wf.permissions, { contents: "read" });
+  assert.equal(wf.concurrency.group, "deploy-production");
+  assert.equal(wf.concurrency["cancel-in-progress"], false, "deploys never overlap");
+
+  const steps = wf.jobs.deploy.steps as { run?: string; env?: Record<string, string> }[];
+  const runs = steps.map((s) => s.run ?? "").join("\n");
+  assert.match(runs, /npm test/, "the suite runs before a deploy");
+  assert.match(runs, /test:ui/);
+  assert.match(runs, /build:web/, "the site is built");
+  assert.match(runs, /wrangler@4\.\d+\.\d+ deploy/, "a pinned Wrangler deploys");
+
+  const env = JSON.stringify(steps);
+  assert.match(env, /secrets\.CLOUDFLARE_API_TOKEN/);
+  assert.match(env, /secrets\.CLOUDFLARE_ACCOUNT_ID/);
+  assert.doesNotMatch(JSON.stringify(wf), /pull_request/, "a fork must never reach the token");
+});
+
 test("a large pull request is reported, never blocked", () => {
   const wf = read(".github/workflows/test.yml");
   const runs = (wf.jobs.size.steps as { run?: string }[]).map((s) => s.run ?? "").join("\n");

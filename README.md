@@ -268,6 +268,7 @@ the rules written down in [`AGENTS.md`](./AGENTS.md) and enforced by `npm test`.
 | [`docs/TRUNK.md`](./docs/TRUNK.md) | how changes reach `main`: short-lived branches, flags, expand/contract |
 | [`docs/SECRETS.md`](./docs/SECRETS.md) | what is a secret, where it is injected, how it is rotated |
 | [`docs/WEB.md`](./docs/WEB.md) | the local-first site: storage, providers, hosting, limits |
+| [`docs/DEPLOY.md`](./docs/DEPLOY.md) | automated deployment: token, secrets, workflow, rollback |
 | [`docs/REACT.md`](./docs/REACT.md) | the React page: build, state, and how it was migrated |
 | [`docs/DECISIONS.md`](./docs/DECISIONS.md) | why it is built this way, and what would reverse it |
 | [`docs/RELEASE.md`](./docs/RELEASE.md) | how a release is cut, and what each one contained |
