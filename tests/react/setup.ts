@@ -1,8 +1,14 @@
-import { afterEach, vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { useFilterStore } from "../../src/ui/state/filter.ts";
 import { useRunStore } from "../../src/ui/state/run.ts";
 import { useToastStore } from "../../src/ui/state/toast.ts";
+
+beforeEach(() => {
+  // Existing UI tests are not about the first-open wizard; the onboarding
+  // tests clear this themselves.
+  localStorage.setItem("jobpilot.onboarded.v1", "1");
+});
 
 afterEach(() => {
   cleanup();
