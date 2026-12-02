@@ -181,8 +181,9 @@ try {
   }
   await page.selectOption("#provider", "deepseek");
   await page.fill('input[aria-label="Model"]', "deepseek-chat");
+  await page.press('input[aria-label="Model"]', "Tab");
   await page.fill('input[aria-label="AI key"]', "demo-key");
-  await page.getByRole("button", { name: "Save settings" }).click();
+  await page.press('input[aria-label="AI key"]', "Tab");
   await page.waitForTimeout(700);
   if ((await settings.getAttribute("open")) !== null) {
     await settings.locator("summary").click();

@@ -60,3 +60,52 @@ test("a .env file fills the settings and saves them", async () => {
   });
   expect(await screen.findByText(/Imported DEEPSEEK_API_KEY, LLM_MODEL, SERPER_API_KEY/)).toBeTruthy();
 });
+
+test("a field saves when it loses focus, with no save button", async () => {
+  const posted: Record<string, unknown>[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (!url.includes("/api/settings")) throw new Error(`unexpected fetch ${url}`);
+      if (init?.method === "POST") {
+        const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+        posted.push(body);
+        return respond({
+          provider: body.provider ?? null,
+          model: body.model ?? null,
+          searchProvider: body.searchProvider ?? null,
+          hasLlmKey: Boolean(body.llmKey),
+          hasSearchKey: Boolean(body.searchKey),
+          googleCx: body.googleCx ?? null,
+        });
+      }
+      return respond({
+        provider: "deepseek",
+        model: "existing-model",
+        searchProvider: null,
+        hasLlmKey: false,
+        hasSearchKey: false,
+        googleCx: null,
+      });
+    }),
+  );
+
+  renderWithClient(<SettingsPanel />);
+  const loaded = screen.getByLabelText("Model") as HTMLInputElement;
+  await waitFor(() => expect(loaded.value).toBe("existing-model"));
+  expect(screen.queryByRole("button", { name: "Save settings" })).toBeNull();
+
+  const model = screen.getByLabelText("Model");
+  fireEvent.change(model, { target: { value: "deepseek-chat" } });
+  fireEvent.blur(model);
+  await waitFor(() => expect(posted.length).toBe(1));
+  expect(posted[0]).toMatchObject({ model: "deepseek-chat" });
+
+  const key = screen.getByLabelText("AI key");
+  fireEvent.change(key, { target: { value: "sk-test" } });
+  fireEvent.blur(key);
+  await waitFor(() => expect(posted.length).toBe(2));
+  expect(posted[1]).toMatchObject({ llmKey: "sk-test" });
+  await waitFor(() => expect((key as HTMLInputElement).value).toBe(""));
+});

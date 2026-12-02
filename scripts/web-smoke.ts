@@ -113,8 +113,10 @@ try {
 
   await page.selectOption("#provider", "deepseek");
   await page.fill('input[aria-label="Model"]', "deepseek-chat");
+  await page.press('input[aria-label="Model"]', "Tab");
   await page.fill('input[aria-label="AI key"]', "test-key");
-  await page.getByRole("button", { name: "Save settings" }).click();
+  await page.press('input[aria-label="AI key"]', "Tab");
+  await page.waitForSelector(".settings-status");
 
   await page.setInputFiles("#cv", {
     name: "jane.md",
