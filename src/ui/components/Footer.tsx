@@ -16,11 +16,14 @@ function LinkedInIcon() {
   );
 }
 
-export function Footer() {
+export function Footer({ version }: { version?: string }) {
   const openOnboarding = useOnboardingStore((store) => store.open);
   return (
     <footer className="site-footer">
-      <span>© {new Date().getFullYear()} Michael Avoyan</span>
+      <span>
+        © {new Date().getFullYear()} Michael Avoyan
+        {version ? ` · v${version}` : ""}
+      </span>
       <div className="links">
         <button type="button" className="footer-link" onClick={openOnboarding}>
           Show welcome

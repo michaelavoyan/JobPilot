@@ -5,7 +5,13 @@ import { Matches } from "./components/matches/Matches.tsx";
 import { Toast } from "./components/Toast.tsx";
 import { Wizard } from "./components/wizard/Wizard.tsx";
 
-export default function App({ settingsOn = true }: { settingsOn?: boolean }) {
+export default function App({
+  settingsOn = true,
+  version,
+}: {
+  settingsOn?: boolean;
+  version?: string;
+}) {
   return (
     <>
       <Header />
@@ -13,7 +19,7 @@ export default function App({ settingsOn = true }: { settingsOn?: boolean }) {
         <Wizard settingsOn={settingsOn} />
         <Matches />
       </main>
-      <Footer />
+      <Footer version={version} />
       <OnboardingGate />
       <Toast />
     </>

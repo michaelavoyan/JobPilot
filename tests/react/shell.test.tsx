@@ -19,6 +19,12 @@ test("the footer names the author and links out", async () => {
   expect(linkedin.querySelector("svg")).toBeTruthy();
 });
 
+test("the footer shows the version when the build provides one", async () => {
+  fakeServer();
+  renderWithClient(<App version="9.9.9" />);
+  expect(await screen.findByText(/v9\.9\.9/)).toBeTruthy();
+});
+
 test("the React shell renders", async () => {
   fakeServer();
   renderWithClient(<App />);
