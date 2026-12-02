@@ -74,7 +74,7 @@ src/
       useRunStream.ts      EventSource lifecycle
     components/
       Header.tsx
-      Footer.tsx           copyright and profile links
+      Footer.tsx           copyright, profile icons, replay welcome
       SettingsPanel.tsx    keys, .env import, export/import
       Toast.tsx
       RunControls.tsx      Find jobs, Find more companies
@@ -235,7 +235,7 @@ CSS Modules are a reasonable later step if collisions appear; not now.
 | Layer | Runner | Notes |
 |---|---|---|
 | engine, server, storage | `node:test` | offline; 388 tests |
-| components and hooks | Vitest + Testing Library | jsdom; fetch stubbed at `api/client.ts`; 72 tests in 11 files |
+| components and hooks | Vitest + Testing Library | jsdom; fetch stubbed at `api/client.ts`; 73 tests in 11 files |
 | screenshot | Playwright | points at the built page |
 
 The legacy suite was a parity checklist: every one of its 40 assertions was

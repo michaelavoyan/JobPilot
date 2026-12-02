@@ -1,3 +1,5 @@
+import { useOnboardingStore } from "../state/onboarding.ts";
+
 function GitHubIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -15,10 +17,14 @@ function LinkedInIcon() {
 }
 
 export function Footer() {
+  const openOnboarding = useOnboardingStore((store) => store.open);
   return (
     <footer className="site-footer">
       <span>© {new Date().getFullYear()} Michael Avoyan</span>
       <div className="links">
+        <button type="button" className="footer-link" onClick={openOnboarding}>
+          Show welcome
+        </button>
         <a
           href="https://github.com/michaelavoyan"
           target="_blank"

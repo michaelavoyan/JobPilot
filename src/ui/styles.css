@@ -217,11 +217,15 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
   color: var(--muted); font-size: 12px;
 }
 .site-footer .links { display: flex; gap: 14px; }
-.site-footer a {
-  display: inline-flex; color: var(--muted); text-decoration: none;
-  transition: color .15s;
+.site-footer a, .site-footer button {
+  display: inline-flex; align-items: center; color: var(--muted);
+  text-decoration: none; transition: color .15s;
 }
-.site-footer a:hover { color: var(--text); }
+.site-footer button {
+  background: none; border: 0; font: inherit; cursor: pointer; padding: 0;
+}
+.site-footer a:hover, .site-footer button:hover { color: var(--text); }
+.footer-link { font-size: 12px; }
 .site-footer svg { width: 18px; height: 18px; fill: currentColor; display: block; }
 
 .onboarding-backdrop {

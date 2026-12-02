@@ -163,6 +163,8 @@ npm run dev:web      # http://127.0.0.1:5174
 
 Then, on the page:
 
+The welcome wizard appears once; **Show welcome** in the footer brings it back.
+
 1. **Add your model key** in Settings. It stays in the browser.
 2. **Drop your CV** — PDF, Word or Markdown.
 3. **Choose your country.**

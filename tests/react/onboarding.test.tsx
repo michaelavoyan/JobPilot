@@ -65,6 +65,19 @@ test("an installation with a profile still sees it once", async () => {
   expect(localStorage.getItem("jobpilot.onboarded.v1")).toBe("1");
 });
 
+test("the footer can bring it back after it was dismissed", async () => {
+  fakeServer();
+  renderWithClient(<App />);
+  await screen.findByText("Mobile Team Lead");
+  expect(screen.queryByRole("dialog")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Show welcome" }));
+  expect(await screen.findByRole("dialog")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
 test("the flag keeps it away on the next load", async () => {
   fakeServer();
   renderWithClient(<App />);
