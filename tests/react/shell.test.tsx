@@ -17,6 +17,9 @@ test("the footer names the author and links out", async () => {
   const linkedin = screen.getByRole("link", { name: "LinkedIn" });
   expect(linkedin.getAttribute("href")).toBe("https://www.linkedin.com/in/michael-avoyan/");
   expect(linkedin.querySelector("svg")).toBeTruthy();
+  const medium = screen.getByRole("link", { name: "Medium" });
+  expect(medium.getAttribute("href")).toBe("https://medium.com/@michael.avoyan");
+  expect(medium.querySelector("svg")).toBeTruthy();
 });
 
 test("the footer shows the version when the build provides one", async () => {
