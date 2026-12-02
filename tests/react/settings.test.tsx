@@ -1,0 +1,62 @@
+import { expect, test, vi } from "vitest";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { SettingsPanel } from "../../src/ui/components/SettingsPanel.tsx";
+import { renderWithClient } from "./helpers.tsx";
+
+function respond(body: unknown) {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+test("a .env file fills the settings and saves them", async () => {
+  const posted: Record<string, unknown>[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (!url.includes("/api/settings")) throw new Error(`unexpected fetch ${url}`);
+      if (init?.method === "POST") {
+        const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+        posted.push(body);
+        return respond({
+          provider: body.provider ?? null,
+          model: body.model ?? null,
+          searchProvider: body.searchProvider ?? null,
+          hasLlmKey: Boolean(body.llmKey),
+          hasSearchKey: Boolean(body.searchKey),
+          googleCx: body.googleCx ?? null,
+        });
+      }
+      return respond({
+        provider: null,
+        model: null,
+        searchProvider: null,
+        hasLlmKey: false,
+        hasSearchKey: false,
+        googleCx: null,
+      });
+    }),
+  );
+
+  renderWithClient(<SettingsPanel />);
+  await screen.findByLabelText("Model");
+
+  const content = "LLM_MODEL=deepseek-chat\nDEEPSEEK_API_KEY=sk-test\nSERPER_API_KEY=serper-test\n";
+  const file = new File([content], ".env", { type: "text/plain" });
+  Object.defineProperty(file, "text", { value: async () => content });
+
+  const input = document.querySelector('input[accept*=".env"]') as HTMLInputElement;
+  fireEvent.change(input, { target: { files: [file] } });
+
+  await waitFor(() => expect(posted.length).toBe(1));
+  expect(posted[0]).toMatchObject({
+    provider: "deepseek",
+    llmKey: "sk-test",
+    model: "deepseek-chat",
+    searchProvider: "serper",
+    searchKey: "serper-test",
+  });
+  expect(await screen.findByText(/Imported DEEPSEEK_API_KEY, LLM_MODEL, SERPER_API_KEY/)).toBeTruthy();
+});
