@@ -42,6 +42,9 @@ test("deployment is a version tag, not every merge", () => {
   const env = JSON.stringify(steps);
   assert.match(env, /secrets\.CLOUDFLARE_API_TOKEN/);
   assert.match(env, /secrets\.CLOUDFLARE_ACCOUNT_ID/);
+  assert.match(env, /secrets\.OPENCODE_API_KEY/, "owner model key is synced from GitHub");
+  assert.match(env, /secrets\.SERPER_API_KEY/, "owner search key is synced from GitHub");
+  assert.match(runs, /secret put/, "the Worker secrets are updated by the deploy");
   assert.doesNotMatch(JSON.stringify(wf), /pull_request/, "a fork must never reach the token");
 });
 

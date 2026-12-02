@@ -56,3 +56,36 @@ jobs:
             exit 0
           fi
           npx --yes wrangler@4.170.0 deploy
+
+      - name: Sync owner keys to the Worker
+        env:
+          IS_SETTINGS_ON: ${{ secrets.IS_SETTINGS_ON }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OWNER_LLM_PROVIDER: ${{ vars.OWNER_LLM_PROVIDER }}
+          OWNER_LLM_MODEL: ${{ vars.LLM_MODEL }}
+          OWNER_LLM_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OWNER_SEARCH_PROVIDER: ${{ vars.OWNER_SEARCH_PROVIDER }}
+          OWNER_SEARCH_KEY: ${{ secrets.SERPER_API_KEY }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          if [ "$IS_SETTINGS_ON" != "false" ]; then
+            echo "Per-user mode; owner secrets are not used."
+            exit 0
+          fi
+
+          sync() {
+            name="$1"
+            value="$2"
+            if [ -z "$value" ]; then
+              echo "::warning title=Missing owner value::$name is empty; skipped."
+              return 0
+            fi
+            printf '%s' "$value" | npx --yes wrangler@4.170.0 secret put "$name"
+          }
+
+          sync OWNER_LLM_PROVIDER "$OWNER_LLM_PROVIDER"
+          sync OWNER_LLM_MODEL "$OWNER_LLM_MODEL"
+          sync OWNER_LLM_KEY "$OWNER_LLM_KEY"
+          sync OWNER_SEARCH_PROVIDER "$OWNER_SEARCH_PROVIDER"
+          sync OWNER_SEARCH_KEY "$OWNER_SEARCH_KEY"
