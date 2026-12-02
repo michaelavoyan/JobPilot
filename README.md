@@ -13,6 +13,11 @@ No searching. No scrolling. No LinkedIn.
 
 ![JobPilot](docs/screenshot.png)
 
+> **Status: early prototype.** JobPilot is an initial version, built for one
+> person and a hi-tech job search. It is deliberately narrow today. The design
+> anticipates expanding to more countries, locations, job fields and sources;
+> the interface, scoring and behaviour may change as that happens.
+
 ---
 
 ## What it does
