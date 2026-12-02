@@ -52,7 +52,8 @@ nobody reads. Two places carry it:
 
 - a line under the CV drop zone: the CV stays in the browser, and reading it
   sends the text to the model provider;
-- **Privacy** in the footer, which opens a dialog: what is stored locally, the
+- **Privacy** in the footer, which opens the **Privacy notice** dialog: what is
+  stored locally, the
   two outbound calls and when they happen, that clearing site data deletes
   everything, and — when the build is in owner mode — that the site supplies the
   keys through a proxy and pays for the requests.

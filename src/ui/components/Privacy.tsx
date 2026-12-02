@@ -29,7 +29,7 @@ export function PrivacyDialog({
         aria-labelledby="privacy-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 id="privacy-title">Your data</h2>
+        <h2 id="privacy-title">Privacy notice</h2>
         <div className="onboarding-body">
           <p>
             Your CV, jobs, decisions and any key you enter stay in this browser.

@@ -31,11 +31,11 @@ test("the footer opens the privacy notice", async () => {
 
   await screen.findByText(/Michael Avoyan/);
   fireEvent.click(footerPrivacy());
-  expect(screen.getByRole("heading", { name: "Your data" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Privacy notice" })).toBeTruthy();
   expect(screen.getByText(/Two things leave/)).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: "Close" }));
-  expect(screen.queryByRole("heading", { name: "Your data" })).toBeNull();
+  expect(screen.queryByRole("heading", { name: "Privacy notice" })).toBeNull();
 });
 
 test("only owner mode says the site pays for the keys", async () => {
