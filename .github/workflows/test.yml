@@ -73,6 +73,8 @@ jobs:
           IS_SETTINGS_ON: ${{ secrets.IS_SETTINGS_ON }}
       - run: npx playwright install --with-deps chromium
       - run: npm run test:web
+        env:
+          IS_SETTINGS_ON: ${{ secrets.IS_SETTINGS_ON }}
 
   # Trunk-based guidance, not a gate: a change that cannot be reviewed in one
   # sitting is usually two changes. Reported on the PR summary; never blocks.
