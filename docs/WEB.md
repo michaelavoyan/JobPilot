@@ -52,6 +52,12 @@ The React UI is unchanged. A worker hosts the engine and answers the same
 implementation. The browser's `fetch` and `EventSource` are bridged to that
 worker in `src/web/bridge.ts`.
 
+## Settings
+
+Settings saves when a field loses focus; there is no Save button. Selects save
+on change. The note under the fields says **Saving…** then **Saved**. Keys are
+cleared from the field after they are stored.
+
 ## Providers
 
 The page calls providers directly, with the user's own keys:
