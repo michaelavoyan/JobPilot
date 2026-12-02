@@ -91,22 +91,13 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   );
 }
 
-/**
- * Shows the wizard once. An installation that already has a profile or jobs is
- * treated as onboarded, so upgrading does not put a modal in front of it.
- */
+/** Shows once per browser, whether or not an installation already has data. */
 export function OnboardingGate() {
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
   const [done, setDone] = useState(alreadyOnboarded);
 
-  useEffect(() => {
-    if (done || !state.data) return;
-    if (state.data.profile || state.data.stats.jobs > 0) {
-      markOnboarded();
-      setDone(true);
-    }
-  }, [state.data, done]);
-
+  // Wait for the backend before deciding, so a loaded installation does not
+  // flash the dialog while the first request is in flight.
   if (done || !state.data) return null;
   return (
     <Onboarding

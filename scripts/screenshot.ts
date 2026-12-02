@@ -164,6 +164,8 @@ page.on("dialog", (dialog) => dialog.accept());
 try {
   await waitForServer();
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector('[role="dialog"]');
+  await page.getByRole("button", { name: "Skip" }).click();
   await page.waitForSelector("details.settings");
 
   await page.setInputFiles('input[accept*="zip"]', zipPath);

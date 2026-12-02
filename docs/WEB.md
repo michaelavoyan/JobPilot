@@ -22,6 +22,14 @@ that isolation. On a static host, copy `src/web/public/_headers` (Netlify,
 Cloudflare Pages) or set the same two headers; a host that cannot set them
 cannot run this build.
 
+## First open
+
+A three-step wizard explains the product, the setup actions and where the data
+lives. It is shown once per browser, including on an existing installation,
+and writes `jobpilot.onboarded.v1` to localStorage when finished or skipped.
+Clearing site data brings it back. `./start.sh` (the optional Node page) uses
+the same gate.
+
 ## Where the data lives
 
 | Data | Place |

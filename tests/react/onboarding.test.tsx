@@ -37,6 +37,7 @@ test("skip leaves it for good", () => {
 });
 
 test("a new installation sees it, and skipping writes the flag", async () => {
+  localStorage.removeItem("jobpilot.onboarded.v1");
   fakeServer({
     jobs: [],
     state: {
@@ -53,11 +54,21 @@ test("a new installation sees it, and skipping writes the flag", async () => {
   expect(localStorage.getItem("jobpilot.onboarded.v1")).toBe("1");
 });
 
-test("an installation with a profile is already onboarded", async () => {
+test("an installation with a profile still sees it once", async () => {
+  localStorage.removeItem("jobpilot.onboarded.v1");
+  fakeServer();
+  renderWithClient(<App />);
+
+  expect(await screen.findByRole("dialog")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(localStorage.getItem("jobpilot.onboarded.v1")).toBe("1");
+});
+
+test("the flag keeps it away on the next load", async () => {
   fakeServer();
   renderWithClient(<App />);
 
   expect(await screen.findByText("Mobile Team Lead")).toBeTruthy();
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(localStorage.getItem("jobpilot.onboarded.v1")).toBe("1");
 });
