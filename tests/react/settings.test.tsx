@@ -47,7 +47,7 @@ test("a .env file fills the settings and saves them", async () => {
   const file = new File([content], ".env", { type: "text/plain" });
   Object.defineProperty(file, "text", { value: async () => content });
 
-  const input = document.querySelector('input[accept*=".env"]') as HTMLInputElement;
+  const input = screen.getByLabelText("Import .env file") as HTMLInputElement;
   fireEvent.change(input, { target: { files: [file] } });
 
   await waitFor(() => expect(posted.length).toBe(1));
