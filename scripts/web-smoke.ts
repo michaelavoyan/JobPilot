@@ -107,6 +107,8 @@ try {
   });
 
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector('[role="dialog"]');
+  await page.getByRole("button", { name: "Skip" }).click();
   await page.waitForSelector("#provider");
 
   await page.selectOption("#provider", "deepseek");
