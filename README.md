@@ -123,22 +123,23 @@ sorting and the model reads only what survives. The reason is in
 
 ## It learns from your decisions
 
-Mark jobs **Applied** or **Skipped**, and the agent uses your decisions as
+Mark jobs **Applied** or **Skipped**, and the page uses your decisions as
 calibration evidence: it works out where your bar actually sits and shows the
 model a few of your own postings as worked examples.
 
 It starts at **five applied and ten skipped**. Below that a handful of clicks is
-noise, so the scorer runs on your profile alone — `npm run learn` says how many
-more it needs. The more you label, the closer the scores get to your judgement.
+noise, so the scorer runs on your profile alone — the Learning panel says how
+many more it needs. The more you label, the closer the scores get to your
+judgement.
 
 If you write a note when you skip something — "too far", "no more adtech" — the
-agent reads it and proposes a rule. Nothing changes until you confirm it, and
+page reads it and proposes a rule. Nothing changes until you confirm it, and
 every confirmed rule stays visible so you can remove it.
 
 It does not invent a preference you never expressed, and it never moves your
-threshold on its own — `npm run learn` tells you what it would suggest.
+threshold on its own — the panel offers the suggestion with **Use it**.
 
-<img src="docs/learning.png" width="720" alt="The learning section: decision counts, where the bar sits, and the measured comparison" />
+<img src="docs/learning.png" width="720" alt="The Learning panel: decision counts, where the bar sits, and proposed or confirmed constraints" />
 
 ---
 
