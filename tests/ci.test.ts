@@ -19,6 +19,7 @@ test("the required check runs the declared floor and cannot write", () => {
   assert.match(runs, /build:ui/, "the required job builds the page");
   assert.match(runs, /test:ui/, "and runs its tests");
   assert.match(runs, /build:web/, "the required job builds the local-first site");
+  assert.match(JSON.stringify(wf.jobs.test.steps), /IS_SETTINGS_ON/, "the flag is required");
 });
 
 test("deployment is a version tag, not every merge", () => {
