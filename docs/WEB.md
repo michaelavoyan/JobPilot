@@ -45,6 +45,21 @@ the same gate.
 evict. **Export before clearing site data.** The export contains the database
 and the YAML config; it deliberately excludes API keys.
 
+## Privacy notice
+
+The page says where the data goes rather than asking for consent to a document
+nobody reads. Two places carry it:
+
+- a line under the CV drop zone: the CV stays in the browser, and reading it
+  sends the text to the model provider;
+- **Privacy** in the footer, which opens a dialog: what is stored locally, the
+  two outbound calls and when they happen, that clearing site data deletes
+  everything, and — when the build is in owner mode — that the site supplies the
+  keys through a proxy and pays for the requests.
+
+The dialog lives in `src/ui/components/Privacy.tsx`; the owner-mode sentence is
+rendered only when `settingsOn` is false.
+
 ## What runs where
 
 The React UI is unchanged. A worker hosts the engine and answers the same
@@ -61,7 +76,10 @@ cleared from the field after they are stored.
 
 ## Providers
 
-The page calls providers directly, with the user's own keys:
+In per-user mode the page calls providers directly, with the user's own keys.
+In owner mode (`IS_SETTINGS_ON=false`) model and search calls go to `/api/llm`
+and `/api/search` on the Cloudflare Worker, which adds the owner key; see
+[`PROXY.md`](./PROXY.md). The provider list is the same:
 
 - Greenhouse, Lever, Ashby, Comeet, RemoteOK: CORS allowed
 - Serper, Google CSE: CORS allowed
@@ -69,7 +87,8 @@ The page calls providers directly, with the user's own keys:
   direct-browser header, which the client sends
 
 Adzuna and Brave do not allow browser origins and are not available in this
-build. There is no relay, so no request passes through a JobPilot server.
+build. There is no JobPilot application server; in owner mode the only relay is
+the Worker proxy, which forwards and does not store.
 
 ## Importing a `.env`
 

@@ -226,7 +226,20 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
   text-decoration: none; transition: color .15s;
 }
 .site-footer a:hover { color: var(--text); }
+.site-footer .footer-button {
+  background: none; border: 0; padding: 0; font: inherit; cursor: pointer;
+  color: var(--muted); transition: color .15s;
+}
+.site-footer .footer-button:hover { color: var(--text); }
 .site-footer svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+
+.text-button {
+  background: none; border: 0; padding: 0; font: inherit; cursor: pointer;
+  color: var(--muted); text-decoration: underline; text-underline-offset: 2px;
+}
+.text-button:hover { color: var(--text); }
+.privacy-note { margin-top: 6px; }
+.privacy { max-width: 520px; }
 
 .onboarding-backdrop {
   position: fixed; inset: 0; z-index: 50;

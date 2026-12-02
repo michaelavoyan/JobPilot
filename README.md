@@ -277,6 +277,10 @@ owner mode the Cloudflare Worker proxies those requests so the key stays in a
 Worker secret; it does not store them. Export is the backup; clearing site data
 deletes the rest.
 
+The same statement is in the page: a line under the CV upload, and a **Privacy**
+control in the footer that opens the full notice. No checkbox, no account and no
+terms to accept; the notice says what leaves and when.
+
 ---
 
 ## What it will not do

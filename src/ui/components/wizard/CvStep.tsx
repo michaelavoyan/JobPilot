@@ -2,6 +2,7 @@ import { useState, type DragEvent, type ChangeEvent, type ReactNode } from "reac
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client.ts";
 import { useCvUpload } from "../../hooks/useProfileMutations.ts";
+import { usePrivacyStore } from "../../state/privacy.ts";
 import { keys } from "../../state/queries.ts";
 
 const ACCEPT = ".pdf,.docx,.md,.markdown";
@@ -10,6 +11,7 @@ export function CvStep() {
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
   const upload = useCvUpload();
   const busy = useIsMutating({ mutationKey: ["profile"] }) > 0;
+  const openPrivacy = usePrivacyStore((store) => store.open);
   const [over, setOver] = useState(false);
 
   const profile = state.data?.profile;
@@ -85,6 +87,13 @@ export function CvStep() {
       </label>
       <p id="cvStatus" className={"note" + (upload.isError ? " bad" : "")}>
         {status}
+      </p>
+      <p className="note privacy-note">
+        Your CV stays in this browser. Reading it sends the text to the model
+        provider.{" "}
+        <button type="button" className="text-button" onClick={openPrivacy}>
+          Privacy
+        </button>
       </p>
     </div>
   );

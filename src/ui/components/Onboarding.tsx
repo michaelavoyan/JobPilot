@@ -31,7 +31,7 @@ const STEPS = [
     body: (
       <>
         <p>Your CV, jobs, decisions and keys are stored locally. There is no account and no JobPilot server.</p>
-        <p>Clearing site data deletes them, so use <strong>Export data</strong> in Settings for a backup. Job text goes only to the model provider you configure.</p>
+        <p>Clearing site data deletes them, so use <strong>Export data</strong> in Settings for a backup. Your CV and job text go only to the model provider that reads them.</p>
       </>
     ),
   },

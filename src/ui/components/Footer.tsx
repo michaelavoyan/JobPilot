@@ -1,3 +1,5 @@
+import { usePrivacyStore } from "../state/privacy.ts";
+
 function GitHubIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -23,6 +25,7 @@ function LinkedInIcon() {
 }
 
 export function Footer({ version }: { version?: string }) {
+  const openPrivacy = usePrivacyStore((store) => store.open);
   return (
     <footer className="site-footer">
       <span>
@@ -30,6 +33,9 @@ export function Footer({ version }: { version?: string }) {
         {version ? ` · v${version}` : ""}
       </span>
       <div className="links">
+        <button type="button" className="footer-button" onClick={openPrivacy}>
+          Privacy
+        </button>
         <a
           href="https://github.com/michaelavoyan"
           target="_blank"

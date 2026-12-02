@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import App from "../../src/ui/App.tsx";
 import { renderWithClient } from "./helpers.tsx";
 import { fakeServer } from "./server.ts";
@@ -20,6 +20,43 @@ test("the footer names the author and links out", async () => {
   const medium = screen.getByRole("link", { name: "Medium" });
   expect(medium.getAttribute("href")).toBe("https://medium.com/@michael.avoyan");
   expect(medium.querySelector("svg")).toBeTruthy();
+});
+
+const footerPrivacy = () =>
+  within(screen.getByRole("contentinfo")).getByRole("button", { name: "Privacy" });
+
+test("the footer opens the privacy notice", async () => {
+  fakeServer();
+  renderWithClient(<App />);
+
+  await screen.findByText(/Michael Avoyan/);
+  fireEvent.click(footerPrivacy());
+  expect(screen.getByRole("heading", { name: "Your data" })).toBeTruthy();
+  expect(screen.getByText(/Two things leave/)).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(screen.queryByRole("heading", { name: "Your data" })).toBeNull();
+});
+
+test("only owner mode says the site pays for the keys", async () => {
+  fakeServer();
+  renderWithClient(<App settingsOn={false} />);
+
+  await screen.findByText(/Michael Avoyan/);
+  fireEvent.click(footerPrivacy());
+  expect(screen.getByText(/billed to its owner/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+});
+
+test("per-user mode leaves the owner sentence out", async () => {
+  fakeServer();
+  renderWithClient(<App />);
+
+  await screen.findByText(/Michael Avoyan/);
+  fireEvent.click(footerPrivacy());
+  expect(screen.queryByText(/billed to its owner/)).toBeNull();
+  expect(screen.getByText(/any key you enter stay in this browser/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
 });
 
 test("the footer shows the version when the build provides one", async () => {
