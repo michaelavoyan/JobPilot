@@ -11,6 +11,7 @@ test("the wizard walks through its three steps and finishes", () => {
 
   expect(screen.getByRole("heading", { name: "A short list, not a job board" })).toBeTruthy();
   expect(screen.getByText("1 of 3")).toBeTruthy();
+  expect(screen.getByText(/A cutting-edge AI engine/)).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: "Next" }));
   expect(screen.getByRole("heading", { name: "Set up in a few minutes" })).toBeTruthy();
@@ -24,6 +25,7 @@ test("the wizard walks through its three steps and finishes", () => {
   expect(
     screen.getByRole("heading", { name: "Everything stays in this browser" }),
   ).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
 
   fireEvent.click(screen.getByRole("button", { name: "Start using JobPilot" }));
   expect(done).toHaveBeenCalledTimes(1);

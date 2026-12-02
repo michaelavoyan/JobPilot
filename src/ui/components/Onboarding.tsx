@@ -10,7 +10,7 @@ const STEPS = [
     title: "A short list, not a job board",
     body: (
       <>
-        <p>JobPilot reads your CV, checks the public careers pages of companies you choose, and drops the wrong level, place and field.</p>
+        <p><strong>A cutting-edge AI engine</strong> reads your CV, checks the public careers pages of companies you choose, and drops the wrong level, place and field.</p>
         <p>The postings that survive are scored against your background, with a reason you can read. You decide what to apply to.</p>
       </>
     ),
@@ -65,9 +65,11 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
             {index + 1} of {STEPS.length}
           </span>
           <div className="inline">
-            <button type="button" className="ghost" onClick={onDone}>
-              Skip
-            </button>
+            {!last && (
+              <button type="button" className="ghost" onClick={onDone}>
+                Skip
+              </button>
+            )}
             {index > 0 && (
               <button
                 type="button"
