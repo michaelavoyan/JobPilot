@@ -26,7 +26,13 @@ hides Settings and the engine uses the proxy.
 
 ### 2. Worker secrets
 
-Set these once on the Worker:
+The deploy workflow can sync them from GitHub when `IS_SETTINGS_ON=false`:
+`OPENCODE_API_KEY` becomes `OWNER_LLM_KEY`, `SERPER_API_KEY` becomes
+`OWNER_SEARCH_KEY`, and the `LLM_MODEL` variable becomes `OWNER_LLM_MODEL`.
+Providers come from `OWNER_LLM_PROVIDER` / `OWNER_SEARCH_PROVIDER` repository
+variables.
+
+To set them by hand instead:
 
 ```bash
 npx wrangler secret put OWNER_LLM_PROVIDER   # anthropic | openai | deepseek | opencode
