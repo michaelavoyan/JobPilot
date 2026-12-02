@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client.ts";
+import { parseEnv } from "../env.ts";
 import { keys } from "../state/queries.ts";
 
 /**
@@ -21,6 +22,8 @@ export function SettingsPanel() {
   const current = settings.data;
   const [open, setOpen] = useState(true);
   const importInput = useRef<HTMLInputElement>(null);
+  const envInput = useRef<HTMLInputElement>(null);
+  const [envNote, setEnvNote] = useState<{ text: string; bad?: boolean } | null>(null);
   const [provider, setProvider] = useState<string>(current?.provider ?? "deepseek");
   const [model, setModel] = useState(current?.model ?? "");
   const [llmKey, setLlmKey] = useState("");
@@ -47,6 +50,26 @@ export function SettingsPanel() {
       URL.revokeObjectURL(url);
     },
   });
+
+  const importEnv = async (file: File) => {
+    const result = parseEnv(await file.text());
+    if (!result.used.length) {
+      setEnvNote({ text: "No usable keys or model found in that .env file.", bad: true });
+      return;
+    }
+    if (result.settings.provider) setProvider(result.settings.provider);
+    if (result.settings.model) setModel(result.settings.model);
+    if (result.settings.searchProvider) setSearchProvider(result.settings.searchProvider);
+    if (result.settings.googleCx) setGoogleCx(result.settings.googleCx);
+    save.mutate(result.settings, {
+      onSuccess: () =>
+        setEnvNote({
+          text:
+            `Imported ${result.used.join(", ")}.` +
+            (result.warnings.length ? ` ${result.warnings.join(" ")}` : ""),
+        }),
+    });
+  };
 
   const importData = useMutation({
     mutationFn: api.importData,
@@ -153,6 +176,20 @@ export function SettingsPanel() {
           >
             Import data
           </button>
+          <button type="button" className="ghost" onClick={() => envInput.current?.click()}>
+            Import .env
+          </button>
+          <input
+            ref={envInput}
+            type="file"
+            accept=".env,text/plain"
+            hidden
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) await importEnv(file);
+            }}
+          />
           <input
             ref={importInput}
             type="file"
@@ -169,6 +206,7 @@ export function SettingsPanel() {
             }}
           />
         </div>
+        {envNote && <p className={"note" + (envNote.bad ? " bad" : "")}>{envNote.text}</p>}
         <p className="note">
           Keys stay in this browser and go only to the provider you choose. Clearing site data
           removes them.

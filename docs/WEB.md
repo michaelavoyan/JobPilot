@@ -52,6 +52,23 @@ The page calls providers directly, with the user's own keys:
 Adzuna and Brave do not allow browser origins and are not available in this
 build. There is no relay, so no request passes through a JobPilot server.
 
+## Importing a `.env`
+
+Settings → **Import .env** reads the file in the page; nothing is uploaded.
+It imports:
+
+- one model key, with the same precedence as the local server: Anthropic,
+  OpenCode Go, DeepSeek, OpenAI
+- `LLM_MODEL`
+- search: Serper, or Google with both `GOOGLE_API_KEY` and `GOOGLE_CSE_ID`
+
+Other names are reported and ignored. `BRAVE_API_KEY` and the Adzuna keys are
+among them: those providers are not available from a browser origin. If several
+model keys are present, the highest-precedence one is used and the others are
+named in the note.
+
+The values are stored in this browser, like keys typed by hand.
+
 ## Moving an existing installation
 
 Zip the contents of `config/` — `jobs.db`, `profile.yaml`, `market.yaml`,
