@@ -17,6 +17,8 @@ No searching. No scrolling. No LinkedIn.
 > person and a hi-tech job search. It is deliberately narrow today. The design
 > anticipates expanding to more countries, locations, job fields and sources;
 > the interface, scoring and behaviour may change as that happens.
+>
+> **Contributions are very welcome!** Issues, ideas and pull requests.
 
 ---
 
