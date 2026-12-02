@@ -159,9 +159,8 @@ A scanned PDF is refused rather than turned into an empty profile.
 ## 6. Packages
 
 ```
-src/ui (built to dist/ui) ──HTTP──▶ src/server ──▶ src/engine ──▶ src/storage
-                                      │             │
-                                      └─────────────┴──▶ engine/types.ts
+src/ui (components) ──▶ src/web (worker) ──▶ src/engine ──▶ src/storage
+src/server (optional) ──▶ src/engine ──▶ src/storage
 ```
 
 Enforced by `tests/structure.test.ts`.

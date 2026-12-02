@@ -2,8 +2,9 @@
 
 How credentials are stored, injected, rotated, and kept away from forks.
 
-The short version: **a secret exists only when a workflow consumes it, and no
-workflow consumes one today.**
+The short version: **a secret exists only when a workflow consumes it.** Two do
+today: `integration` reads the provider keys, and `deploy` reads the Cloudflare
+token.
 
 ---
 
@@ -12,7 +13,7 @@ workflow consumes one today.**
 1. **No unused secrets.** A credential in repository settings that no job reads
    is exposure without benefit.
 2. **Fork pull requests never see secrets.** Any job that uses one runs on
-   `workflow_dispatch` or `main` only — never `pull_request`, never
+   `workflow_dispatch`, `main`, or a `v*` tag — never `pull_request`, never
    `pull_request_target`.
 3. **Least privilege per job.** Workflows declare `permissions`; only `release`
    gets `contents: write`.
@@ -35,7 +36,14 @@ workflow consumes one today.**
 | `SERPER_API_KEY` | search discovery | local `.env`, `integration` workflow | **yes** |
 | `TELEGRAM_BOT_TOKEN` | optional digest push | local `.env` | no |
 | `TELEGRAM_CHAT_ID` | optional digest target | local `.env` | no |
+| `CLOUDFLARE_API_TOKEN` | deploy the site | `deploy` workflow | **yes** |
+| `CLOUDFLARE_ACCOUNT_ID` | account for the deploy | `deploy` workflow | **yes** |
 | `GITHUB_TOKEN` | publish a release | `release` workflow | built in, not stored |
+
+The site's model and search keys are the user's own. They are entered in
+Settings or imported from a `.env`, stored in the browser's IndexedDB, and sent
+only to the chosen provider. They are not repository secrets and never reach
+GitHub.
 
 **Not secrets, and not stored as such:** `LLM_MODEL`, `MIN_SCORE`,
 `SCORE_SAMPLES`, `AGENT_*`, `JOBCONFIG_DIR`, paths, thresholds. These are
@@ -67,15 +75,15 @@ A scheduled workflow cannot replace the local agent:
   is a worse, unbacked copy of what `config/backups/` already does locally.
 - The product's value is a stateful directory, scores, labels and calibration.
 
-So CD stays **release publishing**. A live integration check is possible; a
-hosted agent is a different project.
+So CD is **release publishing plus the static deploy**. The agent and the
+database stay local; a hosted agent is a different project.
 
 ---
 
 ## 5. The integration workflow
 
-`.github/workflows/integration.yml` is the only consumer. It runs manually and
-proves both external dependencies still answer:
+`.github/workflows/integration.yml` is the only consumer of the provider keys.
+It runs manually and proves both external dependencies still answer:
 
 1. one search query through Serper — the result count is printed
 2. one tiny model call — the model name and output tokens are printed

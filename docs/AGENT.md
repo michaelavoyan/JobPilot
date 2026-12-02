@@ -1,5 +1,9 @@
 # From filter to agent — implementation plan
 
+> The agent is part of the optional CLI, not the local-first site. A closed tab
+> runs nothing; the site has no scheduler. This records the agent phases and
+> their status for the CLI path.
+
 What it takes to turn a fixed pipeline that scores jobs into something that
 chooses where to look, learns from what happened, and can explain itself.
 

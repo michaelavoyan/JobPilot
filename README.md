@@ -39,21 +39,21 @@ the free checks have thrown most of the market away.
 ### 1. Find the boards
 
 A board is a company's public ATS feed — Greenhouse, Lever, Ashby, Comeet — or
-one of two global feeds, Adzuna and RemoteOK. The agent finds the company boards
-two ways:
+the global RemoteOK feed. (The optional CLI also supports Adzuna; a browser
+cannot call it.) Discovery finds the company boards two ways:
 
 - **Without a key**, from public company lists: names become slug candidates,
   each is probed against the public ATS APIs, and a board is accepted only when
   it names the company that was asked for. Slow, but it needs no account.
 - **With a search key** (`SERPER_API_KEY` — 2,500 free queries, no card),
-  `discover-web` searches for careers pages directly. This is the precise path.
-  Brave still works but now requires a card; Google's Custom Search API is
-  closed to new customers.
+  **Find more companies** searches for careers pages directly. This is the
+  precise path. Google CSE also works in the site; Brave is CLI-only because it
+  does not allow browser origins.
 
-Boards are remembered in the database. With a search key, the daily plan uses
-search; without one it falls back to the public lists, where a name tried and
-found empty is not asked again. Either way, every board added is verified before
-it is collected.
+Boards are remembered in the browser database. With a search key, discovery
+uses search; without one it falls back to the public lists, where a name tried
+and found empty is not asked again. Either way, every board added is verified
+before it is collected.
 
 ### 2. Collect
 
@@ -76,8 +76,9 @@ Each posting is tested against every enabled track:
 | location | outside your commute radius (when one is set), or an excluded remote region |
 | clearance | roles that require one you do not hold |
 
-Every rejection is written down with its reason. `npm run eval` reports the top
-ones, so an over-tight filter is visible rather than silent.
+Every rejection is written down with its reason. The optional CLI's
+`npm run eval` reports the top ones, so an over-tight filter is visible rather
+than silent.
 
 ### 4. Score
 
@@ -96,12 +97,13 @@ have enough labels — a calibration block derived from your own decisions.
 ### 5. Rank and deliver
 
 The best score per posting decides its place. Anything at or above your
-threshold becomes the digest, the Telegram push if configured, and the list on
-the page. Applied and skipped postings disappear from every future list.
+threshold appears on the page; applied and skipped postings disappear from every
+future list. The optional CLI also writes a digest and can push it to Telegram.
 
 ### 6. Measure
 
-`npm run eval` answers whether the ranking matches your judgement:
+The optional CLI's `npm run eval` answers whether the ranking matches your
+judgement:
 
 - **precision@10** — of the ten best, how many did you apply to
 - **AUC, learned vs baseline** — the same postings scored with and without
@@ -187,7 +189,9 @@ cp .env.example .env    # paste your AI key here
 ./start.sh
 ```
 
-### Make it run by itself
+### The CLI agent (optional)
+
+These commands belong to the optional local server, not the site.
 
 ```bash
 npm run schedule -- install   # decide, collect, score and digest daily at 07:30
@@ -231,20 +235,21 @@ and restore one — or restore everything at once. Both clear the decision from
 the metrics; the decision log keeps the record, so a choice can be explained
 later even after it is reversed.
 
-Your decisions also calibrate the scorer: from five applied and ten skipped it
-is shown where your bar actually sits, and `npm run learn` suggests a minimum
-score. The suggestion is never applied for you.
+Your decisions also calibrate the scorer: from five applied and ten skipped the
+Learning panel shows where your bar actually sits and suggests a minimum score.
+The suggestion is never applied for you; it is offered with **Use it**.
 
 ---
 
 ## Private by default
 
-Your CV, your jobs and your decisions stay on your own computer. The web page
-listens on `127.0.0.1` only, refuses requests from other sites, and nothing is
-cached.
+Your CV, jobs, decisions and keys stay in the browser that opened the site:
+SQLite in OPFS, settings in IndexedDB. There is no JobPilot server and no
+account.
 
-Two things can leave, both because you asked for them: the job text sent to the
-AI that scores it, and the digest if you configure Telegram.
+Two things leave because you asked for them: CV and job text sent to the model
+provider that scores it, and discovery queries sent to the search provider.
+Export is the backup; clearing site data deletes the rest.
 
 ---
 
@@ -257,8 +262,9 @@ boards. It reads public ATS APIs and the careers pages you point it at.
 
 ## For contributors
 
-The code is five packages — `ui`, `shared`, `server`, `engine`, `storage` — with
-the rules written down in [`AGENTS.md`](./AGENTS.md) and enforced by `npm test`.
+The code is six packages — `ui`, `web`, `shared`, `server`, `engine`, `storage`
+— with the rules written down in [`AGENTS.md`](./AGENTS.md) and enforced by
+`npm test`.
 
 | Read | For |
 |---|---|

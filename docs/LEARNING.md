@@ -1,4 +1,7 @@
-# Learning loop
+# Learning
+
+> The site exposes this as the **Learning** panel. The commands below belong to
+> the optional CLI and remain the reference for the same engine.
 
 How decisions become calibration evidence, and how the effect is measured.
 
@@ -21,7 +24,7 @@ The loop is complete when all five hold:
 
 1. **Every decision is captured with context** — score, track, the job's
    features, the prompt variant that produced it, and any note.
-2. **The agent derives preferences**, not just a threshold: which domains,
+2. **The engine derives preferences**, not just a threshold: which domains,
    stacks, levels and locations this candidate actually accepts.
 3. **Preferences reach the model per track**, not globally.
 4. **A measurement says whether it helps** — precision@10 and a ranking AUC
