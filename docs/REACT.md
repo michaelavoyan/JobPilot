@@ -74,7 +74,7 @@ src/
       useRunStream.ts      EventSource lifecycle
     components/
       Header.tsx           title, status, replay welcome
-      Footer.tsx           copyright, version, profile icons
+      Footer.tsx           copyright, version, GitHub/LinkedIn/Medium icons
       SettingsPanel.tsx    keys (autosaved), .env import, export/import
       Toast.tsx
       RunControls.tsx      Find jobs, Find more companies
