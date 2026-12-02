@@ -208,3 +208,14 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
 .settings .inline .tiny-label { white-space: nowrap; }
 .settings .inline select { flex: 1; min-width: 0; }
 .settings button { margin-top: 10px; }
+
+.site-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 16px; flex-wrap: wrap;
+  max-width: 1400px; margin: 0 auto; padding: 18px 28px 28px;
+  border-top: 1px solid var(--border);
+  color: var(--muted); font-size: 12px;
+}
+.site-footer .links { display: flex; gap: 16px; }
+.site-footer a { color: var(--muted); text-decoration: none; }
+.site-footer a:hover { color: var(--text); }
