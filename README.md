@@ -302,6 +302,7 @@ The code is seven packages — `ui`, `web`, `worker`, `shared`, `server`,
 |---|---|
 | [`AGENTS.md`](./AGENTS.md) | the package rules, and where new code goes |
 | [`docs/ENGINE.md`](./docs/ENGINE.md) | diagrams: a run, discovery, the profile path |
+| [`docs/FIELDS.md`](./docs/FIELDS.md) | the plan for three more job fields, end to end |
 | [`docs/SERVER.md`](./docs/SERVER.md) | diagrams: routes and the live run stream |
 | [`docs/STORAGE.md`](./docs/STORAGE.md) | diagrams: the schema and its two key queries |
 | [`docs/LEARNING.md`](./docs/LEARNING.md) | how decisions become calibration, and how that is measured |
