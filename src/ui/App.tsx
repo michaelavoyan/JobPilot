@@ -1,5 +1,6 @@
 import { Footer } from "./components/Footer.tsx";
 import { Header } from "./components/Header.tsx";
+import { OnboardingGate } from "./components/Onboarding.tsx";
 import { Matches } from "./components/matches/Matches.tsx";
 import { Toast } from "./components/Toast.tsx";
 import { Wizard } from "./components/wizard/Wizard.tsx";
@@ -13,6 +14,7 @@ export default function App() {
         <Matches />
       </main>
       <Footer />
+      <OnboardingGate />
       <Toast />
     </>
   );

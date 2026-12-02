@@ -11,4 +11,5 @@ afterEach(() => {
   useToastStore.getState().dismiss();
   useFilterStore.getState().setMin(65);
   useRunStore.setState({ status: "idle", label: "", summary: null, kind: null });
+  localStorage.clear();
 });
