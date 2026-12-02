@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client.ts";
 import { alreadyOnboarded, markOnboarded } from "../onboarding.ts";
+import { useOnboardingStore } from "../state/onboarding.ts";
 import { keys } from "../state/queries.ts";
 
 const STEPS = [
@@ -94,16 +95,20 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 /** Shows once per browser, whether or not an installation already has data. */
 export function OnboardingGate() {
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
+  const replay = useOnboardingStore((store) => store.show);
+  const close = useOnboardingStore((store) => store.close);
   const [done, setDone] = useState(alreadyOnboarded);
 
   // Wait for the backend before deciding, so a loaded installation does not
   // flash the dialog while the first request is in flight.
-  if (done || !state.data) return null;
+  if (!state.data) return null;
+  if (done && !replay) return null;
   return (
     <Onboarding
       onDone={() => {
         markOnboarded();
         setDone(true);
+        close();
       }}
     />
   );

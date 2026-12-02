@@ -27,7 +27,8 @@ cannot run this build.
 A three-step wizard explains the product, the setup actions and where the data
 lives. It is shown once per browser, including on an existing installation,
 and writes `jobpilot.onboarded.v1` to localStorage when finished or skipped.
-Clearing site data brings it back. `./start.sh` (the optional Node page) uses
+**Show welcome** in the footer opens it again at any time. Clearing site data
+also brings it back. `./start.sh` (the optional Node page) uses
 the same gate.
 
 ## Where the data lives
