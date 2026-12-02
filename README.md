@@ -163,8 +163,9 @@ threshold on its own — the panel offers the suggestion with **Use it**.
 
 ### The site
 
-The product is a static site that keeps every byte in the browser: SQLite in
-OPFS, config in IndexedDB, keys in the page. There is no server and no account.
+The product is a static site that keeps your data in the browser: SQLite in
+OPFS, config in IndexedDB. There is no account and no JobPilot database server.
+Per-user mode keeps keys in the page; owner mode adds only a Worker key proxy.
 
 Live: <https://jobpilot.michael-avoyan.workers.dev>
 
@@ -179,7 +180,7 @@ Then, on the page:
 
 The welcome wizard appears once; **Show welcome** in the top-right header brings it back.
 
-1. **Add your model key** in Settings. It stays in the browser.
+1. **Add your model key** in Settings. It stays in the browser. (Owner-mode deployments hide Settings and use the Worker proxy.)
 2. **Drop your CV** — PDF, Word or Markdown.
 3. **Choose your country.**
 4. **Press Find jobs.**
@@ -259,13 +260,15 @@ The suggestion is never applied for you; it is offered with **Use it**.
 
 ## Private by default
 
-Your CV, jobs, decisions and keys stay in the browser that opened the site:
-SQLite in OPFS, settings in IndexedDB. There is no JobPilot server and no
-account.
+Your CV, jobs and decisions stay in the browser that opened the site: SQLite in
+OPFS, settings in IndexedDB. There is no account and no JobPilot database
+server.
 
 Two things leave because you asked for them: CV and job text sent to the model
-provider that scores it, and discovery queries sent to the search provider.
-Export is the backup; clearing site data deletes the rest.
+provider that scores it, and discovery queries sent to the search provider. In
+owner mode the Cloudflare Worker proxies those requests so the key stays in a
+Worker secret; it does not store them. Export is the backup; clearing site data
+deletes the rest.
 
 ---
 
@@ -278,9 +281,9 @@ boards. It reads public ATS APIs and the careers pages you point it at.
 
 ## For contributors
 
-The code is six packages — `ui`, `web`, `shared`, `server`, `engine`, `storage`
-— with the rules written down in [`AGENTS.md`](./AGENTS.md) and enforced by
-`npm test`.
+The code is seven packages — `ui`, `web`, `worker`, `shared`, `server`,
+`engine`, `storage` — with the rules written down in
+[`AGENTS.md`](./AGENTS.md) and enforced by `npm test`.
 
 | Read | For |
 |---|---|

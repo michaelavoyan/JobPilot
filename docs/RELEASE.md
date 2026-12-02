@@ -16,8 +16,8 @@ request.
 3. **Tag from `main`:**
 
    ```bash
-   git tag -a v0.6.1 -m "JobPilot 0.6.1"
-   git push origin v0.6.1
+   git tag -a v0.8.1 -m "JobPilot 0.8.1"
+   git push origin v0.8.1
    ```
 
 4. **The `release` workflow does the rest.** Pushing a `v*` tag runs it, and it
@@ -108,6 +108,11 @@ secrets** and it must run on `workflow_dispatch` or `main` only — never on
 | `v0.5.2` | 2026-11-30 | a stopped discovery names the failure instead of blaming the key |
 | `v0.6.0` | 2026-12-02 | the local-first site: engine in a worker, SQLite in OPFS, `.env` import, tag-driven deploy |
 | `v0.6.1` | 2026-12-02 | `.env` picker fix, tab icon |
+| `v0.7.0` | 2026-12-02 | one-time welcome wizard; footer with copyright and profile icons |
+| `v0.7.1` | 2026-12-02 | replay the wizard from the footer |
+| `v0.7.2` | 2026-12-02 | Settings autosave on blur/change; Save button removed |
+| `v0.8.0` | 2026-12-02 | owner-key Worker proxy; mandatory `IS_SETTINGS_ON` |
+| `v0.8.1` | 2026-12-02 | version in the footer; Show welcome moved to the header |
 
 Each release page carries the full notes:
 <https://github.com/michaelavoyan/JobPilot/releases>
@@ -119,7 +124,7 @@ Each release page carries the full notes:
 ```bash
 npm test             # builds the page, type-checks, runs the suite
 npm run test:ui      # component tests
-npm run test:web     # browser test against the site
+IS_SETTINGS_ON=true npm run test:web  # browser test; flag is required
 npm run screenshot   # refresh README images from demo data
 npm run health       # optional CLI: scheduler, last run, backups, directory
 ```
