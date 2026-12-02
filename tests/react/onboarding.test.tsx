@@ -1,0 +1,63 @@
+import { expect, test, vi } from "vitest";
+import { fireEvent, screen } from "@testing-library/react";
+import { Onboarding } from "../../src/ui/components/Onboarding.tsx";
+import App from "../../src/ui/App.tsx";
+import { renderWithClient, stateFixture } from "./helpers.tsx";
+import { fakeServer } from "./server.ts";
+
+test("the wizard walks through its three steps and finishes", () => {
+  const done = vi.fn();
+  renderWithClient(<Onboarding onDone={done} />);
+
+  expect(screen.getByRole("heading", { name: "A short list, not a job board" })).toBeTruthy();
+  expect(screen.getByText("1 of 3")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  expect(screen.getByRole("heading", { name: "Set up in a few minutes" })).toBeTruthy();
+  expect(screen.getByText("2 of 3")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Back" }));
+  expect(screen.getByRole("heading", { name: "A short list, not a job board" })).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  expect(
+    screen.getByRole("heading", { name: "Everything stays in this browser" }),
+  ).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Start using JobPilot" }));
+  expect(done).toHaveBeenCalledTimes(1);
+});
+
+test("skip leaves it for good", () => {
+  const done = vi.fn();
+  renderWithClient(<Onboarding onDone={done} />);
+  fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+  expect(done).toHaveBeenCalledTimes(1);
+});
+
+test("a new installation sees it, and skipping writes the flag", async () => {
+  fakeServer({
+    jobs: [],
+    state: {
+      profile: null,
+      boards: 0,
+      stats: { ...stateFixture.stats, jobs: 0, active: 0, scored: 0, decisions: 0 },
+    },
+  });
+  renderWithClient(<App />);
+
+  expect(await screen.findByRole("dialog")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(localStorage.getItem("jobpilot.onboarded.v1")).toBe("1");
+});
+
+test("an installation with a profile is already onboarded", async () => {
+  fakeServer();
+  renderWithClient(<App />);
+
+  expect(await screen.findByText("Mobile Team Lead")).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(localStorage.getItem("jobpilot.onboarded.v1")).toBe("1");
+});

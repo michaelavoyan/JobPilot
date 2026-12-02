@@ -1,0 +1,119 @@
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "../api/client.ts";
+import { alreadyOnboarded, markOnboarded } from "../onboarding.ts";
+import { keys } from "../state/queries.ts";
+
+const STEPS = [
+  {
+    title: "A short list, not a job board",
+    body: (
+      <>
+        <p>JobPilot reads your CV, checks the public careers pages of companies you choose, and drops the wrong level, place and field.</p>
+        <p>The postings that survive are scored against your background, with a reason you can read. You decide what to apply to.</p>
+      </>
+    ),
+  },
+  {
+    title: "Set up in a few minutes",
+    body: (
+      <ol>
+        <li>Open <strong>Settings</strong> and add your AI key. A search key is optional, and finds more companies.</li>
+        <li>Drop your CV as PDF, Word or Markdown.</li>
+        <li>Choose your country, and add career pages if you know them.</li>
+        <li>Press <strong>Find jobs</strong>. Mark each result Applied or Skip.</li>
+      </ol>
+    ),
+  },
+  {
+    title: "Everything stays in this browser",
+    body: (
+      <>
+        <p>Your CV, jobs, decisions and keys are stored locally. There is no account and no JobPilot server.</p>
+        <p>Clearing site data deletes them, so use <strong>Export data</strong> in Settings for a backup. Job text goes only to the model provider you configure.</p>
+      </>
+    ),
+  },
+];
+
+export function Onboarding({ onDone }: { onDone: () => void }) {
+  const [index, setIndex] = useState(0);
+  const step = STEPS[index];
+  const last = index === STEPS.length - 1;
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onDone();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onDone]);
+
+  return (
+    <div className="onboarding-backdrop">
+      <div
+        className="onboarding"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="onboarding-title"
+      >
+        <h2 id="onboarding-title">{step.title}</h2>
+        <div className="onboarding-body">{step.body}</div>
+        <div className="onboarding-actions">
+          <span className="onboarding-progress">
+            {index + 1} of {STEPS.length}
+          </span>
+          <div className="inline">
+            <button type="button" className="ghost" onClick={onDone}>
+              Skip
+            </button>
+            {index > 0 && (
+              <button
+                type="button"
+                className="ghost"
+                onClick={() => setIndex((value) => value - 1)}
+              >
+                Back
+              </button>
+            )}
+            <button
+              type="button"
+              className="primary"
+              autoFocus
+              onClick={() => (last ? onDone() : setIndex((value) => value + 1))}
+            >
+              {last ? "Start using JobPilot" : "Next"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Shows the wizard once. An installation that already has a profile or jobs is
+ * treated as onboarded, so upgrading does not put a modal in front of it.
+ */
+export function OnboardingGate() {
+  const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
+  const [done, setDone] = useState(alreadyOnboarded);
+
+  useEffect(() => {
+    if (done || !state.data) return;
+    if (state.data.profile || state.data.stats.jobs > 0) {
+      markOnboarded();
+      setDone(true);
+    }
+  }, [state.data, done]);
+
+  if (done || !state.data) return null;
+  return (
+    <Onboarding
+      onDone={() => {
+        markOnboarded();
+        setDone(true);
+      }}
+    />
+  );
+}
