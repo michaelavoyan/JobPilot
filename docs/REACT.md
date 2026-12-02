@@ -65,6 +65,7 @@ src/
       queries.ts           keys, defaults, invalidation set
       filter.ts            the min score both panels agree on
       run.ts               the live run
+      privacy.ts           whether the privacy notice is open
       toast.ts             one toast with optional Undo
     hooks/
       useFeedback.ts       optimistic decision, rollback, Undo
@@ -74,8 +75,9 @@ src/
       useRunStream.ts      EventSource lifecycle
     components/
       Header.tsx           title, status, replay welcome
-      Footer.tsx           copyright, version, GitHub/LinkedIn/Medium icons
+      Footer.tsx           copyright, version, Privacy, GitHub/LinkedIn/Medium
       SettingsPanel.tsx    keys (autosaved), .env import, export/import
+      Privacy.tsx          your-data notice, opened from the CV step and footer
       Toast.tsx
       RunControls.tsx      Find jobs, Find more companies
       wizard/              Cv, Field, Market, Companies, Interests
@@ -234,8 +236,8 @@ CSS Modules are a reasonable later step if collisions appear; not now.
 
 | Layer | Runner | Notes |
 |---|---|---|
-| engine, server, storage | `node:test` | offline; 388 tests |
-| components and hooks | Vitest + Testing Library | jsdom; fetch stubbed at `api/client.ts`; 76 tests in 11 files |
+| engine, server, storage | `node:test` | offline; 393 tests |
+| components and hooks | Vitest + Testing Library | jsdom; fetch stubbed at `api/client.ts`; 79 tests in 11 files |
 | screenshot | Playwright | points at the built page |
 
 The legacy suite was a parity checklist: every one of its 40 assertions was
