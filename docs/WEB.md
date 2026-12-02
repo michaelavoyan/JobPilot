@@ -55,6 +55,9 @@ build. There is no relay, so no request passes through a JobPilot server.
 ## Importing a `.env`
 
 Settings → **Import .env** reads the file in the page; nothing is uploaded.
+The picker accepts any file, because `.env` has no registered extension and an
+extension filter can hide it. If your file manager hides dotfiles, show hidden
+files first (Cmd+Shift+. on macOS).
 It imports:
 
 - one model key, with the same precedence as the local server: Anthropic,

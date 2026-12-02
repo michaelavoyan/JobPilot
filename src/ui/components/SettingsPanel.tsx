@@ -182,7 +182,7 @@ export function SettingsPanel() {
           <input
             ref={envInput}
             type="file"
-            accept=".env,text/plain"
+            aria-label="Import .env file"
             hidden
             onChange={async (event) => {
               const file = event.target.files?.[0];
