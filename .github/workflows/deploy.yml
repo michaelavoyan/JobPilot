@@ -40,7 +40,10 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run test:ui
-      - run: npm run build:web
+      - name: Build the site
+        run: npm run build:web
+        env:
+          IS_SETTINGS_ON: ${{ secrets.IS_SETTINGS_ON }}
 
       - name: Deploy the site
         env:

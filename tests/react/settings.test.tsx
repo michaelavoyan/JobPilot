@@ -1,7 +1,9 @@
 import { expect, test, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { SettingsPanel } from "../../src/ui/components/SettingsPanel.tsx";
+import App from "../../src/ui/App.tsx";
 import { renderWithClient } from "./helpers.tsx";
+import { fakeServer } from "./server.ts";
 
 function respond(body: unknown) {
   return new Response(JSON.stringify(body), {
@@ -108,4 +110,14 @@ test("a field saves when it loses focus, with no save button", async () => {
   await waitFor(() => expect(posted.length).toBe(2));
   expect(posted[1]).toMatchObject({ llmKey: "sk-test" });
   await waitFor(() => expect((key as HTMLInputElement).value).toBe(""));
+});
+
+test("owner mode hides Settings and its fields", async () => {
+  fakeServer();
+  renderWithClient(<App settingsOn={false} />);
+  await screen.findByText("Mobile Team Lead");
+
+  expect(screen.queryByText("Settings")).toBeNull();
+  expect(screen.queryByLabelText("Model")).toBeNull();
+  expect(screen.queryByLabelText("AI key")).toBeNull();
 });

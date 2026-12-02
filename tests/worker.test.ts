@@ -1,0 +1,108 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import worker, { type Env } from "../src/worker/index.ts";
+
+function env(overrides: Partial<Env> = {}): Env {
+  return {
+    ASSETS: { fetch: async () => new Response("asset") },
+    ...overrides,
+  };
+}
+
+const realFetch = globalThis.fetch;
+function stubFetch(handler: (url: string, init?: RequestInit) => Response): void {
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) =>
+    handler(String(input), init)) as typeof fetch;
+}
+
+test("the LLM proxy forwards to the owner provider and returns the text", async () => {
+  let called = "";
+  let authorization = "";
+  stubFetch((url, init) => {
+    called = url;
+    authorization = new Headers(init?.headers).get("authorization") ?? "";
+    return new Response(
+      JSON.stringify({
+        model: "owner-model",
+        choices: [{ message: { content: "hello" }, finish_reason: "stop" }],
+        usage: { prompt_tokens: 2, completion_tokens: 3 },
+      }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  });
+
+  try {
+    const response = await worker.fetch(
+      new Request("https://jobpilot.example/api/llm", {
+        method: "POST",
+        body: JSON.stringify({ system: "s", user: "u", maxTokens: 100 }),
+      }),
+      env({
+        OWNER_LLM_PROVIDER: "deepseek",
+        OWNER_LLM_MODEL: "owner-model",
+        OWNER_LLM_KEY: "secret-key",
+      }),
+    );
+    assert.equal(response.status, 200);
+    assert.equal(called, "https://api.deepseek.com/chat/completions");
+    assert.equal(authorization, "Bearer secret-key");
+    const body = (await response.json()) as { text: string; tokensIn: number };
+    assert.equal(body.text, "hello");
+    assert.equal(body.tokensIn, 2);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("the search proxy returns Serper links", async () => {
+  stubFetch(() =>
+    new Response(JSON.stringify({ organic: [{ link: "https://jobs.lever.co/acme" }] }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }),
+  );
+
+  try {
+    const response = await worker.fetch(
+      new Request("https://jobpilot.example/api/search", {
+        method: "POST",
+        body: JSON.stringify({ query: "lever tel aviv" }),
+      }),
+      env({ OWNER_SEARCH_PROVIDER: "serper", OWNER_SEARCH_KEY: "search-key" }),
+    );
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { urls: ["https://jobs.lever.co/acme"] });
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("owner mode without keys fails clearly", async () => {
+  const response = await worker.fetch(
+    new Request("https://jobpilot.example/api/llm", {
+      method: "POST",
+      body: JSON.stringify({ user: "u" }),
+    }),
+    env(),
+  );
+  assert.equal(response.status, 503);
+  assert.match((await response.json() as { error: string }).error, /OWNER_LLM_PROVIDER/);
+});
+
+test("other routes go to the static assets", async () => {
+  const response = await worker.fetch(
+    new Request("https://jobpilot.example/"),
+    env({
+      ASSETS: { fetch: async () => new Response("the page", { status: 200 }) },
+    }),
+  );
+  assert.equal(await response.text(), "the page");
+});
+
+test("the proxy refuses a GET", async () => {
+  const response = await worker.fetch(
+    new Request("https://jobpilot.example/api/llm"),
+    env(),
+  );
+  assert.equal(response.status, 405);
+});

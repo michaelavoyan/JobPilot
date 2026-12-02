@@ -9,6 +9,9 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   root: "src/web",
   plugins: [react()],
+  define: {
+    __SETTINGS_ON__: JSON.stringify(process.env.IS_SETTINGS_ON?.toLowerCase() !== "false"),
+  },
   resolve: {
     alias: {
       "node:sqlite": resolve("src/web/shims/sqlite.ts"),

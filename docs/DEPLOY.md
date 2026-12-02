@@ -45,6 +45,13 @@ Or GitHub → Settings → Secrets and variables → Actions.
 They are read only by `.github/workflows/deploy.yml`, which runs on a `v*` tag
 and on manual dispatch — never on `pull_request`.
 
+## Owner-key mode
+
+Set the repository secret `IS_SETTINGS_ON=false` to hide Settings and use keys
+stored in Worker secrets. The build flag is passed by the deploy workflow; the
+keys never enter the bundle. Setup, security and local use are in
+[`PROXY.md`](./PROXY.md).
+
 ## Cutting a version
 
 1. Bump `package.json`, add `docs/releases/vX.Y.Z.md`, merge the release PR.

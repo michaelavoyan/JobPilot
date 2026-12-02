@@ -5,8 +5,11 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
+  "main": "src/worker/index.ts",
   "assets": {
     "directory": "./dist/web",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/llm", "/api/search"],
     "not_found_handling": "single-page-application"
   }
 }

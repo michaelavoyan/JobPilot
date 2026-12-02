@@ -3,6 +3,7 @@ import sqlite3InitModule from "@sqlite.org/sqlite-wasm";
 import { setSqlite3 } from "./shims/sqlite.ts";
 import { hydrateFs } from "./shims/fs.ts";
 import { seedTemplates } from "./templates.ts";
+import { SETTINGS_ON } from "./build.ts";
 import { applySettings, loadSettings } from "./settings.ts";
 import type { Backend } from "./api.ts";
 
@@ -34,6 +35,14 @@ function backend(): Promise<Backend> {
       await hydrateFs();
       seedTemplates();
       applySettings(loadSettings());
+
+      // Owner mode: the engine calls the Worker proxy and never sees a key.
+      if (!SETTINGS_ON) {
+        const { envObject } = await import("../engine/util.ts");
+        const owner = envObject();
+        owner.LLM_PROXY = "1";
+        owner.SEARCH_PROXY = "1";
+      }
 
       // Engine modules read the shimmed filesystem and sqlite at import time.
       const { Backend } = await import("./api.ts");

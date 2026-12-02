@@ -30,7 +30,7 @@ const pkg = (path: string): string => {
 
 test("the source is split into its packages plus the entry point", () => {
   const top = readdirSync(SRC).filter((entry) => statSync(join(SRC, entry)).isDirectory());
-  assert.deepEqual(top.sort(), ["engine", "server", "shared", "storage", "ui", "web"]);
+  assert.deepEqual(top.sort(), ["engine", "server", "shared", "storage", "ui", "web", "worker"]);
   assert.ok(statSync(join(SRC, "cli.ts")).isFile(), "cli.ts sits at the root of src/");
 });
 
