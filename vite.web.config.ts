@@ -1,14 +1,28 @@
 import { resolve } from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 
 /**
  * The local-first web build. The page runs the engine in a worker and keeps
  * every byte in the browser; there is no server.
  */
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  const raw = process.env.IS_SETTINGS_ON ?? env.IS_SETTINGS_ON;
+  const value = raw?.toLowerCase();
+  if (value !== "true" && value !== "false") {
+    throw new Error(
+      "IS_SETTINGS_ON must be set to true or false. " +
+        "Set it in .env locally or as a repository secret in CI.",
+    );
+  }
+
+  return {
   root: "src/web",
   plugins: [react()],
+  define: {
+    __SETTINGS_ON__: JSON.stringify(value === "true"),
+  },
   resolve: {
     alias: {
       "node:sqlite": resolve("src/web/shims/sqlite.ts"),
@@ -42,4 +56,5 @@ export default defineConfig({
       "Cross-Origin-Embedder-Policy": "require-corp",
     },
   },
+  };
 });

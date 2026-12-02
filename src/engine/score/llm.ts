@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { env, sleep, warn } from "../util.ts";
 
-export type Provider = "anthropic" | "opencode" | "deepseek" | "openai";
+export type Provider = "anthropic" | "opencode" | "deepseek" | "openai" | "proxy";
 
 export interface ChatResult {
   text: string;
@@ -24,6 +24,8 @@ const OPENCODE_SESSION = randomUUID();
  * Anthropic because it is a gateway that can serve many models.
  */
 export function provider(): Provider | null {
+  // Owner mode: the key lives in the Worker, never in this bundle.
+  if (env("LLM_PROXY")) return "proxy";
   if (env("ANTHROPIC_API_KEY")) return "anthropic";
   if (env("OPENCODE_API_KEY")) return "opencode";
   if (env("DEEPSEEK_API_KEY")) return "deepseek";
@@ -85,6 +87,17 @@ export async function chat(system: string, user: string, maxTokens = maxOutputTo
     throw new Error(
       "No LLM key. Set OPENCODE_API_KEY, ANTHROPIC_API_KEY, DEEPSEEK_API_KEY or OPENAI_API_KEY in .env",
     );
+  }
+  if (p === "proxy") {
+    const res = await withRetry(() =>
+      fetch("/api/llm", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ system, user, maxTokens }),
+      }),
+    );
+    if (!res.ok) throw new Error(`llm proxy HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    return (await res.json()) as ChatResult;
   }
   const model = requireModel();
 

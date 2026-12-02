@@ -5,12 +5,12 @@ import { Matches } from "./components/matches/Matches.tsx";
 import { Toast } from "./components/Toast.tsx";
 import { Wizard } from "./components/wizard/Wizard.tsx";
 
-export default function App() {
+export default function App({ settingsOn = true }: { settingsOn?: boolean }) {
   return (
     <>
       <Header />
       <main>
-        <Wizard />
+        <Wizard settingsOn={settingsOn} />
         <Matches />
       </main>
       <Footer />

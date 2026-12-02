@@ -91,6 +91,7 @@ export function displayName(slug: string): string {
 }
 
 export function searchConfigured(): boolean {
+  if (env("SEARCH_PROXY")) return true;
   return Boolean(
     env("SERPER_API_KEY") ||
       env("BRAVE_API_KEY") ||
@@ -100,6 +101,19 @@ export function searchConfigured(): boolean {
 
 /** Search is pluggable because every free search API is metered. */
 export async function search(query: string): Promise<string[]> {
+  if (env("SEARCH_PROXY")) {
+    const res = await fetch("/api/search", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ query }),
+    });
+    if (!res.ok) {
+      throw new Error(`search proxy HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    }
+    const data = (await res.json()) as { urls?: string[] };
+    return data.urls ?? [];
+  }
+
   const brave = env("BRAVE_API_KEY");
   if (brave) {
     const data = await getJson(

@@ -1,0 +1,208 @@
+/**
+ * The only server in the local-first design: a key proxy for owner mode.
+ *
+ * With IS_SETTINGS_ON=false the page hides Settings and sends model/search
+ * requests here. The owner keys live in Worker secrets, never in dist/web.
+ * The endpoint is public; put Cloudflare Access or a rate limit in front of it
+ * if the site is not private.
+ */
+interface Fetcher {
+  fetch(request: Request): Promise<Response>;
+}
+
+export interface Env {
+  ASSETS: Fetcher;
+  OWNER_LLM_PROVIDER?: string;
+  OWNER_LLM_MODEL?: string;
+  OWNER_LLM_KEY?: string;
+  OWNER_SEARCH_PROVIDER?: string;
+  OWNER_SEARCH_KEY?: string;
+  OWNER_SEARCH_CX?: string;
+}
+
+interface ChatBody {
+  system?: unknown;
+  user?: unknown;
+  maxTokens?: unknown;
+}
+
+interface SearchBody {
+  query?: unknown;
+}
+
+const OPENAI_BASES: Record<string, string> = {
+  openai: "https://api.openai.com/v1",
+  deepseek: "https://api.deepseek.com",
+  opencode: "https://opencode.ai/inference/go/v1",
+};
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+function missing(name: string): Response {
+  return json({ error: `owner mode is not configured: ${name} is missing` }, 503);
+}
+
+async function llm(request: Request, env: Env): Promise<Response> {
+  const provider = env.OWNER_LLM_PROVIDER;
+  const model = env.OWNER_LLM_MODEL;
+  const key = env.OWNER_LLM_KEY;
+  if (!provider) return missing("OWNER_LLM_PROVIDER");
+  if (!model) return missing("OWNER_LLM_MODEL");
+  if (!key) return missing("OWNER_LLM_KEY");
+
+  let body: ChatBody;
+  try {
+    body = (await request.json()) as ChatBody;
+  } catch {
+    return json({ error: "body must be JSON" }, 400);
+  }
+  const system = String(body.system ?? "");
+  const user = String(body.user ?? "");
+  const maxTokens = Math.min(32_000, Math.max(1, Number(body.maxTokens) || 4096));
+  if (!user) return json({ error: "user is required" }, 400);
+
+  try {
+    if (provider === "anthropic") {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-api-key": key,
+          "anthropic-version": "2023-06-01",
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: maxTokens,
+          temperature: 0,
+          system,
+          messages: [{ role: "user", content: user }],
+        }),
+        signal: AbortSignal.timeout(120_000),
+      });
+      if (!res.ok) {
+        return json({ error: `anthropic HTTP ${res.status}: ${(await res.text()).slice(0, 300)}` }, 502);
+      }
+      const data = (await res.json()) as {
+        content?: { type: string; text?: string }[];
+        stop_reason?: string;
+        usage?: { input_tokens?: number; output_tokens?: number };
+      };
+      return json({
+        text: (data.content ?? [])
+          .filter((part) => part.type === "text")
+          .map((part) => part.text ?? "")
+          .join(""),
+        model,
+        tokensIn: data.usage?.input_tokens ?? 0,
+        tokensOut: data.usage?.output_tokens ?? 0,
+        finishReason: data.stop_reason,
+      });
+    }
+
+    const base = OPENAI_BASES[provider];
+    if (!base) return json({ error: `unknown owner provider "${provider}"` }, 503);
+    const headers: Record<string, string> = {
+      "content-type": "application/json",
+      authorization: `Bearer ${key}`,
+    };
+    if (provider === "opencode") headers["user-agent"] = "jobpilot/0.1";
+
+    const res = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model,
+        temperature: 0,
+        max_tokens: maxTokens,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+      }),
+      signal: AbortSignal.timeout(120_000),
+    });
+    if (!res.ok) {
+      return json({ error: `${provider} HTTP ${res.status}: ${(await res.text()).slice(0, 300)}` }, 502);
+    }
+    const data = (await res.json()) as {
+      model?: string;
+      choices?: { message?: { content?: string }; finish_reason?: string }[];
+      usage?: { prompt_tokens?: number; completion_tokens?: number };
+    };
+    return json({
+      text: data.choices?.[0]?.message?.content ?? "",
+      model: data.model ?? model,
+      tokensIn: data.usage?.prompt_tokens ?? 0,
+      tokensOut: data.usage?.completion_tokens ?? 0,
+      finishReason: data.choices?.[0]?.finish_reason,
+    });
+  } catch (error) {
+    return json({ error: (error as Error).message }, 502);
+  }
+}
+
+async function search(request: Request, env: Env): Promise<Response> {
+  const provider = env.OWNER_SEARCH_PROVIDER;
+  const key = env.OWNER_SEARCH_KEY;
+  if (!provider) return missing("OWNER_SEARCH_PROVIDER");
+  if (!key) return missing("OWNER_SEARCH_KEY");
+
+  let body: SearchBody;
+  try {
+    body = (await request.json()) as SearchBody;
+  } catch {
+    return json({ error: "body must be JSON" }, 400);
+  }
+  const query = String(body.query ?? "").trim();
+  if (!query) return json({ error: "query is required" }, 400);
+
+  try {
+    if (provider === "serper") {
+      const res = await fetch("https://google.serper.dev/search", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": key },
+        body: JSON.stringify({ q: query, num: 20 }),
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!res.ok) {
+        return json({ error: `serper HTTP ${res.status}: ${(await res.text()).slice(0, 300)}` }, 502);
+      }
+      const data = (await res.json()) as { organic?: { link?: string }[] };
+      return json({ urls: (data.organic ?? []).map((item) => item.link ?? "").filter(Boolean) });
+    }
+
+    if (provider === "google") {
+      if (!env.OWNER_SEARCH_CX) return missing("OWNER_SEARCH_CX");
+      const url = new URL("https://www.googleapis.com/customsearch/v1");
+      url.searchParams.set("key", key);
+      url.searchParams.set("cx", env.OWNER_SEARCH_CX);
+      url.searchParams.set("q", query);
+      const res = await fetch(url.toString(), { signal: AbortSignal.timeout(30_000) });
+      if (!res.ok) {
+        return json({ error: `google HTTP ${res.status}: ${(await res.text()).slice(0, 300)}` }, 502);
+      }
+      const data = (await res.json()) as { items?: { link?: string }[] };
+      return json({ urls: (data.items ?? []).map((item) => item.link ?? "").filter(Boolean) });
+    }
+
+    return json({ error: `unknown owner search provider "${provider}"` }, 503);
+  } catch (error) {
+    return json({ error: (error as Error).message }, 502);
+  }
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/llm" || url.pathname === "/api/search") {
+      if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+      return url.pathname === "/api/llm" ? llm(request, env) : search(request, env);
+    }
+    return env.ASSETS.fetch(request);
+  },
+};

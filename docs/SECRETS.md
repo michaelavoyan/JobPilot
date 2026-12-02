@@ -38,6 +38,11 @@ token.
 | `TELEGRAM_CHAT_ID` | optional digest target | local `.env` | no |
 | `CLOUDFLARE_API_TOKEN` | deploy the site | `deploy` workflow | **yes** |
 | `CLOUDFLARE_ACCOUNT_ID` | account for the deploy | `deploy` workflow | **yes** |
+| `IS_SETTINGS_ON` | build flag: per-user keys or owner proxy | `deploy` build | **yes** |
+| `OWNER_LLM_PROVIDER`, `OWNER_LLM_MODEL` | owner-mode provider and model | Worker secrets | Cloudflare |
+| `OWNER_LLM_KEY` | owner-mode model key | Worker secret | Cloudflare |
+| `OWNER_SEARCH_PROVIDER`, `OWNER_SEARCH_CX` | owner-mode search config | Worker secrets | Cloudflare |
+| `OWNER_SEARCH_KEY` | owner-mode search key | Worker secret | Cloudflare |
 | `GITHUB_TOKEN` | publish a release | `release` workflow | built in, not stored |
 
 The site's model and search keys are the user's own. They are entered in

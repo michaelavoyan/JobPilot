@@ -9,7 +9,8 @@ changes first, deliberately, in this file.
 src/
   cli.ts        command entry point — the only file at the root of src/
   ui/           React components, hooks and state
-  web/          the local-first site: entry, worker, browser storage; builds dist/web
+  web/          the local-first site: entry, browser storage; builds dist/web
+  worker/       the Cloudflare Worker: static assets and the owner-key proxy
   shared/       DTOs used by the server and the page (types only)
   server/       the optional HTTP server and its API
   engine/       everything that decides
@@ -31,9 +32,13 @@ The worker hosts the engine against browser storage and answers the same
 `dist/web`, may import the engine, storage, UI and shared code, and never the
 server. SQLite lives in OPFS, config in IndexedDB.
 
-**`server/`** — HTTP, SSE, static files, request validation. It may read config
-and call the engine. It must not contain domain rules: no filtering, no scoring,
-no parsing.
+**`worker/`** — the Cloudflare Worker. It serves `dist/web` and, in owner mode,
+proxies model and search requests so the keys stay in Worker secrets. It holds
+no domain logic: it forwards, it does not filter or score.
+
+**`server/`** — the optional local HTTP server, SSE, static files, request
+validation. It may read config and call the engine. It must not contain domain
+rules: no filtering, no scoring, no parsing.
 
 **`engine/`** — everything that decides. Pipeline, discovery, ingestion,
 enrichment, filtering, scoring, profile extraction, delivery, reporting.
