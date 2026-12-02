@@ -35,6 +35,10 @@ header {
 h1 { font-size: 17px; margin: 0; }
 #subtitle { margin: 0; color: var(--muted); font-size: 12px; }
 
+.header-actions {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.header-actions .ghost { font-size: 12px; padding: 5px 10px; }
 .pills { display: flex; gap: 8px; flex-wrap: wrap; }
 .pills:empty { display: none; }
 .pill {
@@ -217,15 +221,11 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
   color: var(--muted); font-size: 12px;
 }
 .site-footer .links { display: flex; gap: 14px; }
-.site-footer a, .site-footer button {
+.site-footer a {
   display: inline-flex; align-items: center; color: var(--muted);
   text-decoration: none; transition: color .15s;
 }
-.site-footer button {
-  background: none; border: 0; font: inherit; cursor: pointer; padding: 0;
-}
-.site-footer a:hover, .site-footer button:hover { color: var(--text); }
-.footer-link { font-size: 12px; }
+.site-footer a:hover { color: var(--text); }
 .site-footer svg { width: 18px; height: 18px; fill: currentColor; display: block; }
 
 .onboarding-backdrop {
