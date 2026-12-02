@@ -21,7 +21,7 @@ export default function App({
         <Matches />
       </main>
       <Footer version={version} />
-      <OnboardingGate />
+      <OnboardingGate settingsOn={settingsOn} />
       <PrivacyGate ownerMode={!settingsOn} />
       <Toast />
     </>

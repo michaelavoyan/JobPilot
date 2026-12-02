@@ -16,6 +16,7 @@ test("the wizard walks through its three steps and finishes", () => {
   fireEvent.click(screen.getByRole("button", { name: "Next" }));
   expect(screen.getByRole("heading", { name: "Set up in a few minutes" })).toBeTruthy();
   expect(screen.getByText("2 of 3")).toBeTruthy();
+  expect(screen.getByText("Settings")).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: "Back" }));
   expect(screen.getByRole("heading", { name: "A short list, not a job board" })).toBeTruthy();
@@ -26,6 +27,23 @@ test("the wizard walks through its three steps and finishes", () => {
     screen.getByRole("heading", { name: "Everything stays in this browser" }),
   ).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Start using JobPilot" }));
+  expect(done).toHaveBeenCalledTimes(1);
+});
+
+test("owner mode does not send the visitor to Settings", () => {
+  const done = vi.fn();
+  renderWithClient(<Onboarding onDone={done} settingsOn={false} />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  expect(screen.getByRole("heading", { name: "Set up in a few minutes" })).toBeTruthy();
+  expect(screen.queryByText(/Open Settings/)).toBeNull();
+  expect(screen.getByText(/already supplies the AI and search keys/)).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  expect(screen.getByText(/supplies the keys and pays/)).toBeTruthy();
+  expect(screen.queryByText(/Export data/)).toBeNull();
 
   fireEvent.click(screen.getByRole("button", { name: "Start using JobPilot" }));
   expect(done).toHaveBeenCalledTimes(1);
