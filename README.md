@@ -185,7 +185,9 @@ npm run dev:web      # http://127.0.0.1:5174
 
 Then, on the page:
 
-The welcome wizard appears once; **Show welcome** in the top-right header brings it back.
+The welcome wizard appears once; **Show welcome** in the top-right header brings
+it back. Its setup step follows the build: per-user mode points at Settings,
+owner mode says the keys are already supplied.
 
 1. **Add your model key** in Settings. It stays in the browser. (Owner-mode deployments hide Settings and use the Worker proxy.)
 2. **Drop your CV** — PDF, Word or Markdown.

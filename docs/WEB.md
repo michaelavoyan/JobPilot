@@ -27,6 +27,13 @@ cannot run this build.
 A three-step wizard explains the product, the setup actions and where the data
 lives. It is shown once per browser, including on an existing installation,
 and writes `jobpilot.onboarded.v1` to localStorage when finished or skipped.
+
+The setup step follows the key mode. Per-user mode tells the visitor to open
+**Settings** and add a key; owner mode says the site already supplies the AI and
+search keys and lists only the CV, the market and **Find jobs**. The last step
+also differs: per-user points at **Export data** in Settings for a backup,
+owner mode says clearing site data deletes everything, because Settings — and
+with it export — is not rendered.
 **Show welcome** in the top-right header opens it again at any time. Clearing site data
 also brings it back. `./start.sh` (the optional Node page) uses
 the same gate.
