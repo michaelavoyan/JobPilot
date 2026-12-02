@@ -28,7 +28,8 @@ request.
    - the tagged commit is an ancestor of `main`
    - no release with that tag exists yet
 
-   Then it creates the GitHub release.
+   Then it creates the GitHub release. The same tag also triggers the `deploy`
+   workflow, which runs the suite, builds `dist/web` and ships it.
 
 5. **Verify:** the run is green, the release page renders, and the notes name
    what was and was not verified.

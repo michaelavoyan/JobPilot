@@ -149,6 +149,8 @@ threshold on its own — `npm run learn` tells you what it would suggest.
 The product is a static site that keeps every byte in the browser: SQLite in
 OPFS, config in IndexedDB, keys in the page. There is no server and no account.
 
+Live: <https://jobpilot.michael-avoyan.workers.dev>
+
 ```bash
 git clone https://github.com/michaelavoyan/JobPilot.git
 cd JobPilot

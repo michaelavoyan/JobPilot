@@ -72,6 +72,8 @@ src/
       useRunStream.ts      EventSource lifecycle
     components/
       Header.tsx
+      Footer.tsx           copyright and profile links
+      SettingsPanel.tsx    keys, .env import, export/import
       Toast.tsx
       RunControls.tsx      Find jobs, Find more companies
       wizard/              Cv, Field, Market, Companies, Interests
@@ -79,8 +81,9 @@ src/
       hidden/              HiddenPanel, HiddenRow
       learning/            LearningPanel, ConstraintRow
     styles.css             the stylesheet, unchanged
-dist/ui/                   build output, gitignored
-vite.config.ts
+src/web/                   the worker, browser shims and site entry
+dist/web/                  build output, gitignored
+vite.web.config.ts
 ```
 
 ---
@@ -209,6 +212,7 @@ App
 │     ├─ JobCard[]        score, location, reasons, flags, actions
 │     ├─ HiddenPanel → HiddenRow[]   search, stage, restore
 │     └─ LearningPanel → ConstraintRow[]
+├─ Footer                 copyright, GitHub and LinkedIn
 └─ Toast                  one, with Undo and an optional skip note
 ```
 

@@ -13,6 +13,9 @@ npm run build:web    # dist/web
 npm run preview:web  # serve the build with the required headers
 ```
 
+The deployed site is <https://jobpilot.michael-avoyan.workers.dev>. Deployment
+is a `v*` tag; see [`DEPLOY.md`](./DEPLOY.md).
+
 The dev and preview servers set `Cross-Origin-Opener-Policy: same-origin` and
 `Cross-Origin-Embedder-Policy: require-corp`. SQLite's OPFS filesystem needs
 that isolation. On a static host, copy `src/web/public/_headers` (Netlify,

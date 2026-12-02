@@ -1,7 +1,7 @@
 # Deployment
 
 The site deploys from GitHub Actions **when a version is tagged**, not on every
-merge. Tests run before the deploy; a pull request never receives the Cloudflare
+merge. It is live at <https://jobpilot.michael-avoyan.workers.dev>. Tests run before the deploy; a pull request never receives the Cloudflare
 token.
 
 ```
@@ -14,12 +14,12 @@ workflow checks ancestry again rather than trusting the tag.
 
 ## One-time setup
 
-### 1. Turn off the Cloudflare Git integration
+### 1. Keep the Cloudflare Git integration off
 
-The Worker is currently connected to the repository in Cloudflare, so both
-Cloudflare and GitHub would deploy every push. In the Worker: **Settings →
-Build → disconnect the Git repository** (or disable automatic deployments).
-The GitHub workflow becomes the only deployer.
+The Worker was originally connected to the repository, which made Cloudflare
+deploy every push. It is disconnected now: the GitHub workflow is the only
+deployer. If it is ever reconnected, **Settings → Build → disconnect the Git
+repository**, or both systems will deploy.
 
 ### 2. Create a Cloudflare API token
 
@@ -42,8 +42,8 @@ gh secret set CLOUDFLARE_ACCOUNT_ID
 
 Or GitHub → Settings → Secrets and variables → Actions.
 
-They are read only by `.github/workflows/deploy.yml`, which runs on `push` to
-`main` and on manual dispatch — never on `pull_request`.
+They are read only by `.github/workflows/deploy.yml`, which runs on a `v*` tag
+and on manual dispatch — never on `pull_request`.
 
 ## Cutting a version
 

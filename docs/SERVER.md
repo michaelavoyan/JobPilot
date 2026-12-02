@@ -1,5 +1,9 @@
 # Server architecture
 
+> **Optional.** The product is the local-first site in [`WEB.md`](./WEB.md).
+> This server still powers the CLI, the scheduler and the engine's HTTP tests;
+> the site does not use it.
+
 Diagrams only. For the engine see [`ENGINE.md`](./ENGINE.md); for the package
 rules see [`../AGENTS.md`](../AGENTS.md).
 
