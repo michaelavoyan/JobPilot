@@ -216,6 +216,10 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
   border-top: 1px solid var(--border);
   color: var(--muted); font-size: 12px;
 }
-.site-footer .links { display: flex; gap: 16px; }
-.site-footer a { color: var(--muted); text-decoration: none; }
+.site-footer .links { display: flex; gap: 14px; }
+.site-footer a {
+  display: inline-flex; color: var(--muted); text-decoration: none;
+  transition: color .15s;
+}
 .site-footer a:hover { color: var(--text); }
+.site-footer svg { width: 18px; height: 18px; fill: currentColor; display: block; }

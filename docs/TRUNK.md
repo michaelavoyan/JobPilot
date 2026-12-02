@@ -83,12 +83,13 @@ a substitute for contract-safe migrations.
 
 ## Releases
 
-- A release is a tag on trunk: `v0.5.0`.
+- A release is a tag on trunk: `v0.6.1`. The tag also deploys the site; see
+  [`DEPLOY.md`](./DEPLOY.md).
 - No release branch, no cherry-picks, no hotfix branch. A bug on a released
   version is fixed on trunk and released again.
 - The `release` workflow refuses a tag that is not on `main`, does not match
   `package.json`, or has already been published.
-- Notes: `docs/releases/v0.5.0.md`. They must state what was **not** verified.
+- Notes: `docs/releases/<tag>.md`. They must state what was **not** verified.
 
 ---
 

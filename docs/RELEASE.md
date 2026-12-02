@@ -9,15 +9,15 @@ request.
 ## Cutting a release
 
 1. **Bump the version** in `package.json` and `package-lock.json` (both the
-   root `version` and `packages[""]`) on a branch, and open a PR. Version bump
-   only — no code changes in that PR.
+   root `version` and `packages[""]`), add `docs/releases/vX.Y.Z.md`, and open a
+   PR. No feature code in that PR.
 2. **Merge it.** `main` requires a green `test` check; the admin can bypass, but
    the release PR should be green.
 3. **Tag from `main`:**
 
    ```bash
-   git tag -a v0.2.1 -m "JobPilot 0.2.1"
-   git push origin v0.2.1
+   git tag -a v0.6.1 -m "JobPilot 0.6.1"
+   git push origin v0.6.1
    ```
 
 4. **The `release` workflow does the rest.** Pushing a `v*` tag runs it, and it
@@ -28,7 +28,8 @@ request.
    - the tagged commit is an ancestor of `main`
    - no release with that tag exists yet
 
-   Then it creates the GitHub release.
+   Then it creates the GitHub release. The same tag also triggers the `deploy`
+   workflow, which runs the suite, builds `dist/web` and ships it.
 
 5. **Verify:** the run is green, the release page renders, and the notes name
    what was and was not verified.
@@ -48,7 +49,7 @@ the notes can be corrected without touching the tag.
 
 ### Release notes are required
 
-Commit `docs/releases/v0.2.1.md` before tagging. The workflow **fails** without
+Commit `docs/releases/vX.Y.Z.md` before tagging. The workflow **fails** without
 it. Generated notes list what changed and never state what was not verified, and
 a release that omits its limits is incomplete.
 
@@ -102,12 +103,14 @@ secrets** and it must run on `workflow_dispatch` or `main` only — never on
 | `v0.2.0` | 2026-11-24 | keyless discovery, in-run discovery, sample averaging, decision log, shadow rotation, scheduler and digest fixes |
 | `v0.3.0` | 2026-11-25 | daily agent planner with a reason per action, stage outcomes, board yield ledger and retirement, holdout evaluation |
 | `v0.4.0` | 2026-11-26 | search discovery in the daily plan (Serper), prune and revive boards, bounded queries, learned-count fixes |
+| `v0.5.0` | 2026-11-30 | the page becomes React, built by Vite; one card per posting; legacy page and flag removed |
+| `v0.5.1` | 2026-11-30 | discovery reports zero results and outages honestly, and counts directory growth |
+| `v0.5.2` | 2026-11-30 | a stopped discovery names the failure instead of blaming the key |
+| `v0.6.0` | 2026-12-02 | the local-first site: engine in a worker, SQLite in OPFS, `.env` import, tag-driven deploy |
+| `v0.6.1` | 2026-12-02 | `.env` picker fix, tab icon |
 
 Each release page carries the full notes:
 <https://github.com/michaelavoyan/JobPilot/releases>
-
-`v0.5.0` is written in [`releases/v0.5.0.md`](./releases/v0.5.0.md) and
-publishes when its tag is pushed.
 
 ---
 
@@ -115,8 +118,10 @@ publishes when its tag is pushed.
 
 ```bash
 npm test             # builds the page, type-checks, runs the suite
-npm run health       # scheduler, last run, backups, directory
-npm run screenshot   # refresh the README image from the real UI
+npm run test:ui      # component tests
+npm run test:web     # browser test against the site
+npm run screenshot   # refresh README images from demo data
+npm run health       # optional CLI: scheduler, last run, backups, directory
 ```
 
 Then read the digest the product actually produced, not the one you expected.

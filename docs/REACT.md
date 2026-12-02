@@ -1,8 +1,9 @@
 # The React page — architecture and migration record
 
-> **Status:** implemented. `src/ui` is the only page; `src/ui-legacy` and the
-> `UI_IMPL` flag were removed in the last phase. This replaces the earlier
-> design and execution documents with one record of what exists and why.
+> **Status:** implemented. The React components live in `src/ui`; the
+> local-first site in `src/web` assembles and deploys them. Build, storage and
+> hosting are in [`WEB.md`](./WEB.md); this document records the React
+> architecture and the migration to it.
 
 The page used to be three plain files — `index.html`, `style.css` and an
 886-line `app.js` that manipulated the DOM by hand. It worked. It also grew
@@ -17,7 +18,7 @@ without a flag day.
 
 | Before | After |
 |---|---|
-| plain files, no build | Vite build to `dist/ui` |
+| plain files, no build | Vite build to `dist/web` |
 | DOM built and patched by hand | React components |
 | data fetched ad hoc, refreshed by rewriting the page | one query cache with explicit invalidation |
 | toast and run state in module variables | two small Zustand stores |
@@ -27,8 +28,9 @@ without a flag day.
 become a hand-written state machine.
 
 **Non-goals:** a router, server-side rendering, a component library, theming,
-internationalisation, or moving business logic into the browser. The server
-stays authoritative; React renders and collects input.
+internationalisation, or moving business logic into the browser. At the time
+the server owned the data; the later local-first site moved the engine into a
+worker (see [`WEB.md`](./WEB.md)). React still only renders and collects input.
 
 ---
 
@@ -36,12 +38,12 @@ stays authoritative; React renders and collects input.
 
 Written into `AGENTS.md` before the first React commit:
 
-- `src/ui/` is a React + TypeScript app built by Vite to `dist/ui/`.
-- `dist/` is gitignored. `./start.sh`, `npm test` and CI build it; the server
-  refuses to start without it instead of serving a blank page.
+- `src/ui/` holds the React components; `src/web/` is the entry and worker,
+  built by Vite to `dist/web/`.
+- `dist/` is gitignored. CI and the deploy workflow build the site.
 - `src/ui/` may import its own files and **types** from `src/shared/`; never
   server or engine code.
-- The server serves `dist/ui/` and still holds no domain rules.
+- `src/web/` may use the engine and storage; it never imports the server.
 - One screen, so no router.
 
 `DECISIONS.md` 12 (“No build step”) now applies to Node code only; decision 26
@@ -72,6 +74,8 @@ src/
       useRunStream.ts      EventSource lifecycle
     components/
       Header.tsx
+      Footer.tsx           copyright and profile links
+      SettingsPanel.tsx    keys, .env import, export/import
       Toast.tsx
       RunControls.tsx      Find jobs, Find more companies
       wizard/              Cv, Field, Market, Companies, Interests
@@ -79,8 +83,9 @@ src/
       hidden/              HiddenPanel, HiddenRow
       learning/            LearningPanel, ConstraintRow
     styles.css             the stylesheet, unchanged
-dist/ui/                   build output, gitignored
-vite.config.ts
+src/web/                   the worker, browser shims and site entry
+dist/web/                  build output, gitignored
+vite.web.config.ts
 ```
 
 ---
@@ -88,17 +93,16 @@ vite.config.ts
 ## 4. Runtime
 
 ```
-development                         production (local)
-────────────                        ──────────────────
-npm run dev       :7788             ./start.sh
-npm run dev:ui    :5173               builds dist/ui when stale
-  proxy /api → :7788                  serves dist/ui + /api
-  HMR for components
+development                         production
+────────────                        ──────────
+npm run dev:web   :5174             npm run build:web
+  worker + HMR                        any static host with COOP/COEP
+  browser storage                     dist/web
 ```
 
-The API did not change: same routes, shapes, status codes, `no-store` headers,
-origin guard and SSE contract. Only the static root moved, from `src/ui` to
-`dist/ui`.
+The API shapes did not change: the site maps the same routes to the worker.
+The optional local server keeps the HTTP origin guard and SSE contract for the
+CLI path; the static root there is `dist/ui`.
 
 ---
 
@@ -115,7 +119,7 @@ The decision is **which state belongs to whom**:
 | form input not yet saved | the component | `useState` |
 
 No state is duplicated: the browser caches what the server returns and
-invalidates it after a mutation. The server stays the source of truth.
+invalidates it after a mutation. The database stays the source of truth.
 
 ### 5.1 Queries
 
@@ -209,6 +213,7 @@ App
 │     ├─ JobCard[]        score, location, reasons, flags, actions
 │     ├─ HiddenPanel → HiddenRow[]   search, stage, restore
 │     └─ LearningPanel → ConstraintRow[]
+├─ Footer                 copyright, GitHub and LinkedIn
 └─ Toast                  one, with Undo and an optional skip note
 ```
 
@@ -241,12 +246,11 @@ type-checks and runs the Node suite; `npm run test:ui` runs the page's tests.
 
 ## 9. Build and CI
 
-- `npm run build:ui` → `dist/ui`.
-- `npm test` builds first (`pretest`), because the API tests start the real
-  server and assert the built page and its hashed asset.
-- `start.sh` builds when `dist/ui` is missing or older than `src/ui` or
-  `src/shared`.
-- Required CI job: `npm ci && npm run build:ui && npm test && npm run test:ui`.
+- `npm run build:web` → `dist/web`.
+- `npm test` builds the legacy page first (`pretest`) because the optional API
+  tests assert it; the site is built separately by CI and the deploy workflow.
+- Required CI job: `npm ci && npm run build:ui && npm run build:web && npm test
+  && npm run test:ui`; a browser job runs `npm run test:web`.
 - Releases are source releases; the install builds. `dist/` is not committed.
 - The size job ignores `dist/`.
 

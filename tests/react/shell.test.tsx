@@ -11,12 +11,12 @@ test("the footer names the author and links out", async () => {
   expect(
     await screen.findByText(`© ${new Date().getFullYear()} Michael Avoyan`),
   ).toBeTruthy();
-  expect(screen.getByRole("link", { name: "GitHub" }).getAttribute("href")).toBe(
-    "https://github.com/michaelavoyan",
-  );
-  expect(screen.getByRole("link", { name: "LinkedIn" }).getAttribute("href")).toBe(
-    "https://www.linkedin.com/in/michael-avoyan/",
-  );
+  const github = screen.getByRole("link", { name: "GitHub" });
+  expect(github.getAttribute("href")).toBe("https://github.com/michaelavoyan");
+  expect(github.querySelector("svg")).toBeTruthy();
+  const linkedin = screen.getByRole("link", { name: "LinkedIn" });
+  expect(linkedin.getAttribute("href")).toBe("https://www.linkedin.com/in/michael-avoyan/");
+  expect(linkedin.querySelector("svg")).toBeTruthy();
 });
 
 test("the React shell renders", async () => {

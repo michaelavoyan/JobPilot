@@ -8,11 +8,11 @@ changes first, deliberately, in this file.
 ```
 src/
   cli.ts        command entry point — the only file at the root of src/
-  ui/           the page: React + TypeScript, built by Vite
-  web/          the local-first site: worker backend, browser storage
+  ui/           React components, hooks and state
+  web/          the local-first site: entry, worker, browser storage; builds dist/web
   shared/       DTOs used by the server and the page (types only)
-  server/       the HTTP server and its API
-  engine/       everything the agent decides
+  server/       the optional HTTP server and its API
+  engine/       everything that decides
   storage/      SQLite and its queries
 tests/          the packages, one file per module; the page in tests/react
 templates/      config starting points, no personal data
@@ -21,15 +21,15 @@ dist/           the built page, gitignored
 
 ## Responsibilities
 
-**`ui/`** — React + TypeScript, built by Vite to `dist/ui`. It renders what the
-backend returns and collects input; it holds no business logic. It may import
-**types** from `shared/` and nothing else — never server or engine code.
+**`ui/`** — React components, hooks and state. It renders what the backend
+returns and collects input; it holds no business logic. It may import **types**
+from `shared/` and nothing else — never server or engine code.
 
-**`web/`** — the local-first site. A worker hosts the engine against browser
-storage and answers the same `/api/*` routes; `bridge.ts` maps `fetch` and
-`EventSource` to it. It may import the engine, storage, UI and shared code, and
-never the server. The site has no server-side storage: SQLite lives in OPFS,
-config in IndexedDB.
+**`web/`** — the local-first site: the entry, the worker and the browser shims.
+The worker hosts the engine against browser storage and answers the same
+`/api/*` routes; `bridge.ts` maps `fetch` and `EventSource` to it. It builds to
+`dist/web`, may import the engine, storage, UI and shared code, and never the
+server. SQLite lives in OPFS, config in IndexedDB.
 
 **`server/`** — HTTP, SSE, static files, request validation. It may read config
 and call the engine. It must not contain domain rules: no filtering, no scoring,
@@ -47,17 +47,20 @@ and prints results.
 ## Allowed dependencies
 
 ```
-ui  ──HTTP──▶  server  ──▶  engine  ──▶  storage
- │                │            │            │
- │ types only     └────────────┴──▶  engine/types.ts
- ▼
-shared  ◀── types ──  server
+web ──▶ engine ──▶ storage
+ │         │
+ │         └──▶ engine/types.ts
+ ├──▶ ui (components)
+ └──▶ shared (types)
+
+server ──▶ engine ──▶ storage        (optional: CLI and HTTP tests)
 ```
 
 - `engine/` may import `storage/` and `engine/types.ts` freely.
 - `storage/` may import `engine/types.ts` and `engine/util.ts` only. It must not
   import enrich, filter, score or anything else with behaviour.
-- `server/` may import `engine/` and `storage/`.
+- `server/` may import `engine/` and `storage/`; it is optional.
+- `web/` may import `engine/`, `storage/`, `ui/` and `shared/`; never `server/`.
 - `ui/` imports only its own files and types from `shared/`; it is never server
   or engine code.
 - Nothing imports `server/` or `ui/` except the entry points.
@@ -81,9 +84,9 @@ suite.
 ## Conventions
 
 - Node code runs directly on Node: no build step, no bundler, no transpiler.
-  The page is the exception: React + Vite, built to `dist/ui` and gitignored.
-  `./start.sh`, `npm test` and CI all build it; the server refuses to start
-  without it rather than serving a blank page.
+  The page is the exception: React + Vite, built to `dist/web` and gitignored.
+  The optional local server still builds its standalone page to `dist/ui`;
+  `./start.sh` does that and refuses to start without it.
 - Dependencies stay few. A new dependency needs a reason in the PR.
 - `config/`, `.env`, `runs/` and `out/` are gitignored. Nothing personal ships.
 - Every post starts at the directory in the database, never a file in the repo.

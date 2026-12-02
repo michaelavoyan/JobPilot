@@ -1,79 +1,197 @@
 /**
- * Renders the real UI and writes docs/screenshot.png.
+ * Renders the local-first site with demo data and writes the README images.
  *
- * Needs a populated config/ and Playwright's Chromium (`npx playwright install
- * chromium`). Dev-only: nothing in the product imports it, and the suite never
- * runs it.
+ * No personal data and no provider calls: a temporary SQLite database and
+ * profile are zipped, imported through the page's own Import data control, and
+ * captured. Needs `npm run build:web` and Playwright's Chromium.
  */
-import { existsSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { chromium } from "playwright";
-import { startServer } from "../src/server/server.ts";
-import { loadEnv } from "../src/engine/util.ts";
+import { strToU8, zipSync } from "fflate";
+import { initConfig } from "../src/engine/setup.ts";
+import { setConfigDir } from "../src/engine/util.ts";
+import { open, recordDecision, saveScores, upsertJobs } from "../src/storage/db.ts";
+import { renderProfileYaml, writeProfile } from "../src/engine/profile/write.ts";
+import type { Job } from "../src/engine/types.ts";
 
 const PORT = 7791;
-const MIN_SCORE = 58;
-const OUT = "docs/screenshot.png";
+const BASE = `http://127.0.0.1:${PORT}`;
+const TRACK = "b_senior_em";
 
-if (!existsSync("dist/ui/index.html")) {
-  throw new Error("dist/ui is missing. Run: npm run build:ui");
+if (!existsSync("dist/web/index.html")) {
+  throw new Error("dist/web is missing. Run: npm run build:web");
 }
 
-loadEnv();
-const server = startServer({ port: PORT });
+const dir = mkdtempSync(join(tmpdir(), "jobpilot-demo-"));
+const config = join(dir, "config");
+initConfig(config, "il");
+setConfigDir(config);
+
+writeProfile(
+  renderProfileYaml(
+    {
+      name: "Alex Demo",
+      headline: "Engineering leader",
+      current_title: "Engineering Manager",
+      previous_titles: ["Team Lead"],
+      experience: { total_years: 15, management_years: 7, max_team_size: 12, employment_status: "open_to_work" },
+      domains: ["platform", "developer tools"],
+      stack: ["TypeScript", "Node.js", "React", "AWS"],
+      ai_practice: ["LLM tooling"],
+      people_management: ["hiring", "coaching"],
+      languages: { English: "fluent" },
+      citizenship: [],
+    },
+    "demo-cv.md",
+    "2026-12-02",
+  ),
+  { force: true },
+);
+
+const jobs: Job[] = [];
+const scores: { jobId: string; track: string; score: number; reasons: string[]; flags: string[] }[] = [];
+const add = (id: string, title: string, company: string, score: number, reasons: string[], flags: string[] = []) => {
+  jobs.push({
+    id,
+    source: "demo",
+    company,
+    title,
+    url: `https://example.com/${id}`,
+    locations: ["Tel Aviv"],
+    remote: id.endsWith("r"),
+    description: `${title} at ${company}. Platform and developer-tooling leadership.`,
+    postedAt: "2026-11-30",
+    lang: "en",
+    country: "IL",
+  });
+  scores.push({ jobId: id, track: TRACK, score, reasons, flags });
+};
+
+add("m1", "Engineering Manager, Platform", "Northwind", 88, ["platform scope matches", "team size 8"]);
+add("m2", "Group Lead, Developer Experience", "Lumen", 83, ["developer tooling", "hands-on leadership"]);
+add("m3", "Engineering Manager, Core", "Atlas", 79, ["backend platform", "7 reports"]);
+add("a1", "Engineering Manager, Mobile", "Juniper", 86, ["mobile platform", "direct match"]);
+add("a2", "Senior Engineering Manager", "Cobalt", 82, ["group scope", "hiring experience"]);
+add("a3", "Head of Platform", "Meridian", 78, ["platform ownership"]);
+add("a4", "Engineering Manager, Data", "Onyx", 72, ["data platform"]);
+add("a5", "Development Manager", "Pine", 68, ["delivery leadership"]);
+add("a6", "R&D Manager", "Quartz", 66, ["R&D scope"]);
+
+const skipped: [string, string, string, number, string][] = [
+  ["s1", "Engineering Manager, AdTech", "Adhouse", 64, "adtech"],
+  ["s2", "Engineering Manager, Payments", "Ledgerly", 60, "fintech"],
+  ["s3", "Director of Engineering", "Vista", 55, "too senior"],
+  ["s4", "Engineering Manager, Sales", "Pipeline", 50, "sales org"],
+  ["s5", "Team Lead, Support", "Helpdesk", 48, "support"],
+  ["s6", "Engineering Manager, Gaming", "Pixel", 45, "gaming"],
+  ["s7", "Engineering Manager, Hardware", "Circuit", 42, "hardware"],
+  ["s8", "Engineering Manager, QA", "Checker", 40, "QA"],
+  ["s9", "Engineering Manager, Mobile", "Faraway", 38, "commute"],
+  ["s10", "Engineering Manager, Backend", "Legacy", 35, "legacy stack"],
+];
+for (const [id, title, company, score, note] of skipped) {
+  add(id, title, company, score, [note], ["domain_gap"]);
+}
+
+const db = open();
+upsertJobs(db, jobs);
+saveScores(db, scores, "demo", "demo-hash");
+for (const id of ["a1", "a2", "a3", "a4", "a5", "a6"]) recordDecision(db, id, "applied");
+for (const [id] of skipped) recordDecision(db, id, "skipped");
+
+const insert = db.prepare(
+  `INSERT INTO learning_constraints (id, kind, value, note, job_id, status, at)
+   VALUES (?, ?, ?, ?, NULL, ?, ?)`,
+);
+insert.run("domain_penalty:fintech", "domain_penalty", "fintech", "no more fintech", "proposed", "2026-12-01");
+insert.run("location_far", "location_penalty", null, "remote only", "confirmed", "2026-12-01");
+
+const snapshot = join(dir, "jobs.db");
+db.exec(`VACUUM INTO '${snapshot.replace(/'/g, "''")}'`);
+db.close();
+
+const bundle = zipSync({
+  "jobs.db": new Uint8Array(readFileSync(snapshot)),
+  "profile.yaml": strToU8(readFileSync(join(config, "profile.yaml"), "utf8")),
+  "market.yaml": strToU8(readFileSync(join(config, "market.yaml"), "utf8")),
+  "tracks.yaml": strToU8(readFileSync(join(config, "tracks.yaml"), "utf8")),
+});
+const zipPath = join(dir, "demo.zip");
+writeFileSync(zipPath, bundle);
+
+let serverOutput = "";
+const server = spawn(
+  process.execPath,
+  [
+    "node_modules/vite/bin/vite.js",
+    "preview",
+    "--config",
+    "vite.web.config.ts",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    String(PORT),
+    "--strictPort",
+  ],
+  { stdio: ["ignore", "pipe", "pipe"] },
+);
+server.stdout?.on("data", (chunk: Buffer) => (serverOutput += chunk.toString()));
+server.stderr?.on("data", (chunk: Buffer) => (serverOutput += chunk.toString()));
+
+async function waitForServer(): Promise<void> {
+  for (let attempt = 0; attempt < 150; attempt++) {
+    try {
+      const response = await fetch(BASE);
+      if (response.ok) return;
+    } catch {
+      /* not listening yet */
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  throw new Error(`the preview server did not start: ${serverOutput.slice(0, 500)}`);
+}
+
 const browser = await chromium.launch();
+const page = await browser.newPage({
+  viewport: { width: 1440, height: 1200 },
+  deviceScaleFactor: 1,
+});
+page.on("dialog", (dialog) => dialog.accept());
 
 try {
-  const page = await browser.newPage({
-    viewport: { width: 1440, height: 900 },
-    deviceScaleFactor: 1,
-  });
+  await waitForServer();
+  await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("details.settings");
 
-  const firstJobs = page.waitForResponse((r) => r.url().includes("/api/jobs"), {
-    timeout: 20_000,
-  });
-  await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "domcontentloaded" });
-  await firstJobs;
+  await page.setInputFiles('input[accept*="zip"]', zipPath);
+  await page.waitForSelector(".job", { timeout: 30_000 });
+  await page.waitForSelector("#learning", { timeout: 30_000 });
+  await page.waitForTimeout(800);
 
-  // Wait for the reload this change triggers, not for whatever the first
-  // render left on screen.
-  const reloaded = page.waitForResponse(
-    (r) => r.url().includes(`/api/jobs?min=${MIN_SCORE}`),
-    { timeout: 20_000 },
-  );
-  await page.fill("#filterMin", String(MIN_SCORE));
-  await page.press("#filterMin", "Enter");
-  await reloaded;
-  await page.waitForTimeout(300);
-
-  const cards = await page.locator(".job").count();
-  if (!cards) {
-    throw new Error(`no matches at ${MIN_SCORE}; set MIN_SCORE lower in this script`);
+  // A demo key keeps the capture from advertising a broken setup; no request
+  // is made until Find jobs is pressed.
+  const settings = page.locator("details.settings");
+  if ((await settings.getAttribute("open")) === null) {
+    await settings.locator("summary").click();
   }
-  console.log(`${cards} match(es) at ${MIN_SCORE}`);
-
-  // The subtitle prints the CV's filename, which is personal. The app itself
-  // falls back to "CV loaded" when no filename is set, so this is a state it
-  // already has — not an invented one.
-  const subtitle = (await page.locator("#subtitle").textContent()) ?? "";
-  if (subtitle.startsWith("CV: ")) {
-    for (const id of ["#subtitle", "#dropTitle"]) {
-      await page.locator(id).evaluate((node) => {
-        node.textContent = "CV loaded";
-      });
-    }
-    console.log(`masked in the capture: "${subtitle}"`);
+  await page.selectOption("#provider", "deepseek");
+  await page.fill('input[aria-label="Model"]', "deepseek-chat");
+  await page.fill('input[aria-label="AI key"]', "demo-key");
+  await page.getByRole("button", { name: "Save settings" }).click();
+  await page.waitForTimeout(700);
+  if ((await settings.getAttribute("open")) !== null) {
+    await settings.locator("summary").click();
+    await page.waitForTimeout(200);
   }
 
-  await page.screenshot({ path: OUT });
-  console.log(`wrote ${OUT}`);
-
-  // The learning section is the part that is not a job list; show it too.
-  const learning = page.locator("#learning");
-  if ((await learning.count()) && (await learning.isVisible())) {
-    await learning.screenshot({ path: "docs/learning.png" });
-    console.log("wrote docs/learning.png");
-  }
+  await page.screenshot({ path: resolve("docs/screenshot.png") });
+  await page.locator("#learning").screenshot({ path: resolve("docs/learning.png") });
+  console.log("wrote docs/screenshot.png and docs/learning.png");
 } finally {
   await browser.close();
-  server.close();
+  server.kill("SIGTERM");
+  rmSync(dir, { recursive: true, force: true });
 }
