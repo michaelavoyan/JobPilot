@@ -16,8 +16,8 @@ request.
 3. **Tag from `main`:**
 
    ```bash
-   git tag -a v0.8.2 -m "JobPilot 0.8.2"
-   git push origin v0.8.2
+   git tag -a v0.8.3 -m "JobPilot 0.8.3"
+   git push origin v0.8.3
    ```
 
 4. **The `release` workflow does the rest.** Pushing a `v*` tag runs it, and it
@@ -114,6 +114,7 @@ secrets** and it must run on `workflow_dispatch` or `main` only — never on
 | `v0.8.0` | 2026-12-02 | owner-key Worker proxy; mandatory `IS_SETTINGS_ON` |
 | `v0.8.1` | 2026-12-02 | version in the footer; Show welcome moved to the header |
 | `v0.8.2` | 2026-12-02 | privacy notice; Medium icon; wizard leads with the AI engine, no Skip on the last step; prototype notice |
+| `v0.8.3` | 2026-12-03 | Privacy notice title; the wizard's setup step follows the key mode |
 
 Each release page carries the full notes:
 <https://github.com/michaelavoyan/JobPilot/releases>
