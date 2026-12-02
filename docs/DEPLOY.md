@@ -1,7 +1,16 @@
 # Deployment
 
-The site deploys from GitHub Actions on every push to `main`. Tests run before
-the deploy; a pull request never receives the Cloudflare token.
+The site deploys from GitHub Actions **when a version is tagged**, not on every
+merge. Tests run before the deploy; a pull request never receives the Cloudflare
+token.
+
+```
+version PR merged → tag vX.Y.Z on main → deploy workflow
+                                      → tests, build, wrangler deploy
+```
+
+The tag must be on `main`, and the release workflow must accept it; the deploy
+workflow checks ancestry again rather than trusting the tag.
 
 ## One-time setup
 
@@ -35,6 +44,17 @@ Or GitHub → Settings → Secrets and variables → Actions.
 
 They are read only by `.github/workflows/deploy.yml`, which runs on `push` to
 `main` and on manual dispatch — never on `pull_request`.
+
+## Cutting a version
+
+1. Bump `package.json`, add `docs/releases/vX.Y.Z.md`, merge the release PR.
+2. Tag that commit on `main` and push the tag:
+   ```bash
+   git tag -a vX.Y.Z -m "JobPilot X.Y.Z"
+   git push origin vX.Y.Z
+   ```
+3. The release and deploy workflows run from the tag. The release publishes the
+   notes; the deploy ships `dist/web`.
 
 ## What happens on a deploy
 

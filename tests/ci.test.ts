@@ -21,16 +21,18 @@ test("the required check runs the declared floor and cannot write", () => {
   assert.match(runs, /build:web/, "the required job builds the local-first site");
 });
 
-test("deployment is main-only and gated by the suite", () => {
+test("deployment is a version tag, not every merge", () => {
   const wf = read(".github/workflows/deploy.yml");
   assert.deepEqual(Object.keys(wf.on).sort(), ["push", "workflow_dispatch"]);
-  assert.deepEqual(wf.on.push.branches, ["main"]);
+  assert.deepEqual(wf.on.push.tags, ["v*"], "a tag is the deploy trigger");
+  assert.equal(wf.on.push.branches, undefined, "a merge alone deploys nothing");
   assert.deepEqual(wf.permissions, { contents: "read" });
   assert.equal(wf.concurrency.group, "deploy-production");
   assert.equal(wf.concurrency["cancel-in-progress"], false, "deploys never overlap");
 
   const steps = wf.jobs.deploy.steps as { run?: string; env?: Record<string, string> }[];
   const runs = steps.map((s) => s.run ?? "").join("\n");
+  assert.match(runs, /merge-base --is-ancestor/, "the tag must be on main");
   assert.match(runs, /npm test/, "the suite runs before a deploy");
   assert.match(runs, /test:ui/);
   assert.match(runs, /build:web/, "the site is built");
