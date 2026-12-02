@@ -4,8 +4,10 @@ There are two ways to supply model and search keys:
 
 | `IS_SETTINGS_ON` | Settings section | Who pays | Where the key lives |
 |---|---|---|---|
-| `true` or unset | visible | each visitor | their browser |
+| `true` | visible | each visitor | their browser |
 | `false` | hidden | the owner | Cloudflare Worker secrets |
+
+The flag is required; a build without it fails.
 
 The second mode uses the Worker proxy in `src/worker/`. The browser calls
 `/api/llm` and `/api/search`; the Worker adds the key and forwards to the
@@ -26,11 +28,11 @@ hides Settings and the engine uses the proxy.
 
 ### 2. Worker secrets
 
-The deploy workflow can sync them from GitHub when `IS_SETTINGS_ON=false`:
+The deploy workflow syncs them from GitHub when `IS_SETTINGS_ON=false`:
 `OPENCODE_API_KEY` becomes `OWNER_LLM_KEY`, `SERPER_API_KEY` becomes
 `OWNER_SEARCH_KEY`, and the `LLM_MODEL` variable becomes `OWNER_LLM_MODEL`.
 Providers come from `OWNER_LLM_PROVIDER` / `OWNER_SEARCH_PROVIDER` repository
-variables.
+variables. `OWNER_SEARCH_CX` is not synced; set it by hand for Google.
 
 To set them by hand instead:
 

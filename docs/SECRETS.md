@@ -2,9 +2,9 @@
 
 How credentials are stored, injected, rotated, and kept away from forks.
 
-The short version: **a secret exists only when a workflow consumes it.** Two do
-today: `integration` reads the provider keys, and `deploy` reads the Cloudflare
-token.
+The short version: **a secret exists only when a workflow consumes it.** Three
+do today: `integration` reads the provider keys, `deploy` reads the Cloudflare
+token, and `deploy` syncs the owner keys to the Worker.
 
 ---
 
@@ -59,14 +59,18 @@ to read them.
 
 ## 3. Current state
 
-- Repository secrets: **`SERPER_API_KEY`, `OPENCODE_API_KEY`**
-- Repository variable: **`LLM_MODEL`** (configuration, readable)
-- Workflow reading them: **`integration`**, manual only
+- Repository secrets: **`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
+  `IS_SETTINGS_ON`, `OPENCODE_API_KEY`, `SERPER_API_KEY`**
+- Repository variables: **`LLM_MODEL`, `OWNER_LLM_PROVIDER`,
+  `OWNER_SEARCH_PROVIDER`** (configuration, readable)
+- Workflows reading them: **`integration`** (provider keys, manual) and
+  **`deploy`** (Cloudflare token and the owner-key sync, tags/manual)
 - CI needs none: the suite is offline
 - Release needs none: `GITHUB_TOKEN` is provided per job
 
-Keys currently live only in `.env`, which is gitignored. `.env.example` carries
-the names with empty values.
+The CLI reads keys from `.env`, which is gitignored. `.env.example` carries the
+names with empty values. The site uses per-browser keys in Settings, or the
+Worker secrets in owner mode.
 
 ---
 
@@ -87,7 +91,8 @@ database stay local; a hosted agent is a different project.
 
 ## 5. The integration workflow
 
-`.github/workflows/integration.yml` is the only consumer of the provider keys.
+`.github/workflows/integration.yml` is the manual consumer of the provider keys;
+the deploy workflow also copies them to the Worker in owner mode.
 It runs manually and proves both external dependencies still answer:
 
 1. one search query through Serper — the result count is printed
