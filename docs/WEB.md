@@ -49,15 +49,19 @@ keeps both the field and its adjacents, because a CV cannot express them.
 
 ## Companies
 
-The page has no company management: boards come from the database it opens. A
-fresh install has none, so a run collects only the global RemoteOK feed. Build a
-directory with the CLI (`npm run discover-web`, `npm run discover-list`,
-`npm run discover -- <url>`) and bring it in with **Import data**, or start from
-an existing database.
+The page has no company management, and it does not need one. Before a run
+collects, `discoverIfDue` tops the directory up: while it holds fewer than ten
+boards and the last look was more than seven days ago, it searches for company
+career pages with the configured search key, probes each board, keeps those with
+roles in the chosen fields, and caps the work at twelve queries and ten boards.
+The first run in a browser therefore takes longer; the line under **Find jobs**
+says what was added.
 
-In owner mode Settings is not rendered, and **Import data** lives inside it, so
-that mode has no way to bring a directory in. It reads RemoteOK only until the
-data controls move out of Settings.
+Owner mode always has a search key. A per-user install without one falls back to
+the global RemoteOK feed; the CLI can still build a directory
+(`discover-web`, `discover-list`, `discover -- <url>`) and **Import data** brings
+it in. Owner mode hides Settings and therefore Import, but it no longer needs it
+for coverage.
 
 ## Where the data lives
 

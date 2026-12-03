@@ -82,8 +82,10 @@ Greenhouse, Ashby and Comeet payloads; `matchedRoles` is reported next to
 role counts, which keeps directory seeding unchanged.
 
 Queries are still `ATS host + city`; a field keyword was considered and is not
-used. The site does not expose company management: boards come from the
-database (CLI or import), and a fresh browser reads RemoteOK only.
+used. The site exposes no company controls: a small or stale directory is topped
+up automatically before a run (`discoverIfDue`) when a search key exists —
+fewer than ten boards, at most weekly, twelve queries and ten boards. Without a
+key the site reads RemoteOK only.
 
 ## Scoring and pay
 

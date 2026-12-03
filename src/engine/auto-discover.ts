@@ -1,0 +1,125 @@
+import type { Db } from "../storage/db.ts";
+import { getMeta, listBoards, setMeta, upsertBoards } from "../storage/db.ts";
+import type { Market } from "./config.ts";
+import {
+  enabledTracksForFields,
+  fieldsForProfile,
+  loadProfile,
+  loadTracks,
+} from "./config.ts";
+import { fieldsTitleMatcher } from "./filter/title.ts";
+import {
+  discoverCompanies,
+  marketCities,
+  parseBands,
+  searchConfigured,
+} from "./discovery.ts";
+import { log } from "./util.ts";
+
+/**
+ * The directory grows without a control. The first run in a browser buys a
+ * useful base; later runs only top it up, at most weekly, because every query
+ * spends search quota.
+ */
+export const AUTO_DISCOVER = {
+  targetBoards: 10,
+  intervalDays: 7,
+  maxQueries: 12,
+  maxBoards: 10,
+} as const;
+
+const META_KEY = "auto-discovery.at";
+
+/** Whether a run should spend search queries on the directory. */
+export function dueForDiscovery(
+  boardCount: number,
+  lastAt: string | undefined,
+  now: Date,
+  configured: boolean,
+): boolean {
+  if (!configured) return false;
+  if (boardCount >= AUTO_DISCOVER.targetBoards) return false;
+  if (!lastAt) return true;
+  const last = Date.parse(lastAt);
+  if (!Number.isFinite(last)) return true;
+  return now.getTime() - last >= AUTO_DISCOVER.intervalDays * 86_400_000;
+}
+
+export interface AutoDiscoverResult {
+  added: number;
+  matchedRoles: number;
+}
+
+/**
+ * Discovers companies for the profile's fields. Returns null when the directory
+ * is full enough, the timer has not elapsed, there is no search key, or there is
+ * no readable profile — never an error the run has to handle.
+ */
+export async function discoverIfDue(
+  db: Db,
+  market: Market,
+  now: Date = new Date(),
+): Promise<AutoDiscoverResult | null> {
+  const boards = listBoards(db, false);
+  if (!dueForDiscovery(boards.length, getMeta(db, META_KEY), now, searchConfigured())) {
+    return null;
+  }
+
+  let profile;
+  try {
+    profile = loadProfile();
+  } catch {
+    return null;
+  }
+
+  const titles = fieldsTitleMatcher(
+    fieldsForProfile(profile),
+    enabledTracksForFields(loadTracks(), fieldsForProfile(profile)),
+    market,
+  );
+
+  const result = await discoverCompanies({
+    market,
+    cities: marketCities(market),
+    bands: parseBands("1-20,21-100"),
+    maxQueries: AUTO_DISCOVER.maxQueries,
+    maxBoards: AUTO_DISCOVER.maxBoards,
+    titles,
+  });
+
+  const known = new Set(boards.map((board) => `${board.ats}:${board.ident}`));
+  const fresh = result.boards.filter(
+    (board) => !known.has(`${board.ats}:${board.slug ?? board.uid}`),
+  );
+  if (fresh.length) {
+    upsertBoards(
+      db,
+      fresh.map((board) => ({
+        ats: board.ats,
+        ident: board.slug ?? board.uid!,
+        token: board.token,
+        name: board.name,
+        openRoles: board.openRoles,
+      })),
+    );
+  }
+
+  const matchedRoles = result.boards.reduce(
+    (total, board) => total + (board.matchedRoles ?? board.openRoles),
+    0,
+  );
+  setMeta(db, META_KEY, now.toISOString());
+
+  if (fresh.length) {
+    log(
+      `directory: ${fresh.length} new board(s), ` +
+        `${matchedRoles} role(s) in your field — collected in this run`,
+    );
+  } else if (result.errors.length) {
+    log(`directory: discovery found nothing (${result.errors[0]})`);
+  } else {
+    log("directory: no new boards this time");
+  }
+
+  return { added: fresh.length, matchedRoles };
+}
