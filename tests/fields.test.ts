@@ -4,11 +4,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { hardFilter } from "../src/engine/filter/rules.ts";
-import {
-  fieldsWithTracks,
-  loadTracks,
-  tracksForField,
-} from "../src/engine/config.ts";
+import { fieldsWithTracks, loadTracks, tracksForField } from "../src/engine/config.ts";
+import { fieldById } from "../src/engine/fields.ts";
 import type { Market, Profile, Track } from "../src/engine/config.ts";
 import type { Job } from "../src/engine/types.ts";
 import { configDir, setConfigDir, templatesDir } from "../src/engine/util.ts";
@@ -19,14 +16,13 @@ writeFileSync(join(dir, "tracks.yaml"), readFileSync(join(templatesDir(), "track
 const before = configDir();
 setConfigDir(dir);
 const tracks = loadTracks();
-const productTracks = tracksForField(tracks, "product");
 setConfigDir(before);
 rmSync(dir, { recursive: true, force: true });
 
 const profile: Profile = {
   name: "Test",
   country: "IL",
-  field: "product",
+  field: "it",
   experience: { total_years: 12, management_years: 4, max_team_size: 8 },
   domains: [],
   stack: [],
@@ -71,95 +67,138 @@ function job(title: string): Job {
   };
 }
 
-function track(key: string): Track {
-  const found = productTracks.find((entry) => entry.key === key);
-  assert.ok(found, `missing track ${key}`);
+function track(field: string, key: string): Track {
+  const found = tracksForField(tracks, field).find((entry) => entry.key === key);
+  assert.ok(found, `missing track ${key} in ${field}`);
   return found;
 }
 
-const CASES: [string, string, string][] = [
-  // Product management.
-  ["Senior Product Manager", "p_group_pm", "ok"],
-  ["Group Product Manager", "p_group_pm", "ok"],
-  ["Head of Product", "p_group_pm", "ok"],
-  ["Product Lead", "p_group_pm", "ok"],
-  ["Product Director", "p_group_pm", "ok"],
-  ["Director of Product", "p_group_pm", "ok"],
-  ["Project Manager", "p_group_pm", "title_exclude"],
-  ["Program Manager", "p_group_pm", "title_exclude"],
-  ["Product Marketing Manager", "p_group_pm", "title_exclude"],
-  ["Product Owner", "p_group_pm", "title_exclude"],
-  ["Junior Product Manager", "p_group_pm", "seniority_trap"],
-  ["Software Engineer", "p_group_pm", "title_not_in_track"],
-  ["Account Executive", "p_group_pm", "title_not_in_track"],
-  // Product design.
-  ["Senior Product Designer", "p_design", "ok"],
-  ["UX Designer", "p_design", "ok"],
-  ["UI Designer", "p_design", "ok"],
-  ["Interaction Designer", "p_design", "ok"],
-  ["Design Lead", "p_design", "ok"],
-  ["Design System Lead", "p_design", "ok"],
-  ["Graphic Designer", "p_design", "title_exclude"],
-  ["Web Designer", "p_design", "title_exclude"],
-  ["Brand Designer", "p_design", "title_exclude"],
-  ["Motion Designer", "p_design", "title_exclude"],
-  ["Visual Designer", "p_design", "title_not_in_track"],
-  ["Engineering Manager", "p_design", "title_not_in_track"],
-  ["Design Intern", "p_design", "title_not_in_track"],
-  // Research.
-  ["UX Researcher", "p_research", "ok"],
-  ["Senior User Researcher", "p_research", "ok"],
-  ["Design Researcher", "p_research", "ok"],
-  ["Research Lead", "p_research", "ok"],
-  ["UX Research Manager", "p_research", "ok"],
-  ["Market Research Analyst", "p_research", "title_exclude"],
-  ["Clinical Research Coordinator", "p_research", "title_exclude"],
-  ["Data Scientist", "p_research", "title_not_in_track"],
-  ["Research Assistant", "p_research", "title_not_in_track"],
-  ["Sales Development Representative", "p_research", "title_not_in_track"],
-];
+/** [title, track, expected verdict prefix] */
+const CASES: Record<string, [string, string, string][]> = {
+  product: [
+    ["Senior Product Manager", "p_group_pm", "ok"],
+    ["Group Product Manager", "p_group_pm", "ok"],
+    ["Head of Product", "p_group_pm", "ok"],
+    ["Product Lead", "p_group_pm", "ok"],
+    ["Product Director", "p_group_pm", "ok"],
+    ["Director of Product", "p_group_pm", "ok"],
+    ["Project Manager", "p_group_pm", "title_exclude"],
+    ["Program Manager", "p_group_pm", "title_exclude"],
+    ["Product Marketing Manager", "p_group_pm", "title_exclude"],
+    ["Product Owner", "p_group_pm", "title_exclude"],
+    ["Junior Product Manager", "p_group_pm", "seniority_trap"],
+    ["Software Engineer", "p_group_pm", "title_not_in_track"],
+    ["Account Executive", "p_group_pm", "title_not_in_track"],
+    ["Senior Product Designer", "p_design", "ok"],
+    ["UX Designer", "p_design", "ok"],
+    ["UI Designer", "p_design", "ok"],
+    ["Interaction Designer", "p_design", "ok"],
+    ["Design Lead", "p_design", "ok"],
+    ["Design System Lead", "p_design", "ok"],
+    ["Graphic Designer", "p_design", "title_exclude"],
+    ["Web Designer", "p_design", "title_exclude"],
+    ["Brand Designer", "p_design", "title_exclude"],
+    ["Motion Designer", "p_design", "title_exclude"],
+    ["Visual Designer", "p_design", "title_not_in_track"],
+    ["Engineering Manager", "p_design", "title_not_in_track"],
+    ["Design Intern", "p_design", "title_not_in_track"],
+    ["UX Researcher", "p_research", "ok"],
+    ["Senior User Researcher", "p_research", "ok"],
+    ["Design Researcher", "p_research", "ok"],
+    ["Research Lead", "p_research", "ok"],
+    ["UX Research Manager", "p_research", "ok"],
+    ["Market Research Analyst", "p_research", "title_exclude"],
+    ["Clinical Research Coordinator", "p_research", "title_exclude"],
+    ["Data Scientist", "p_research", "title_not_in_track"],
+    ["Research Assistant", "p_research", "title_not_in_track"],
+    ["Sales Development Representative", "p_research", "title_not_in_track"],
+  ],
+  sales: [
+    ["Account Executive", "s_ae", "ok"],
+    ["Enterprise Account Executive", "s_ae", "ok"],
+    ["Account Manager", "s_ae", "ok"],
+    ["Sales Executive", "s_ae", "ok"],
+    ["Enterprise Sales Manager", "s_ae", "ok"],
+    ["Mid-Market Sales Manager", "s_ae", "ok"],
+    ["Sales Lead", "s_ae", "ok"],
+    ["Sales Development Representative", "s_ae", "title_exclude"],
+    ["Customer Success Manager", "s_ae", "title_exclude"],
+    ["Accountant", "s_ae", "title_exclude"],
+    ["Accounting Manager", "s_ae", "title_exclude"],
+    ["Junior Account Executive", "s_ae", "seniority_trap"],
+    ["Software Engineer", "s_ae", "title_not_in_track"],
+    ["Product Manager", "s_ae", "title_not_in_track"],
+    ["Recruiter", "s_ae", "title_not_in_track"],
+    ["Sales Engineer", "s_ae", "title_not_in_track"],
+    ["Sales Development Representative", "s_sdr", "ok"],
+    ["Business Development Representative", "s_sdr", "ok"],
+    ["SDR", "s_sdr", "ok"],
+    ["BDR", "s_sdr", "ok"],
+    ["Lead Generation Specialist", "s_sdr", "ok"],
+    ["Business Development Manager", "s_sdr", "title_exclude"],
+    ["Partnerships Manager", "s_sdr", "title_exclude"],
+    ["Account Executive", "s_sdr", "title_exclude"],
+    ["Junior SDR", "s_sdr", "seniority_trap"],
+    ["Marketing Manager", "s_sdr", "title_not_in_track"],
+    ["Accountant", "s_sdr", "title_not_in_track"],
+    ["Customer Success Manager", "s_csm", "ok"],
+    ["Client Success Manager", "s_csm", "ok"],
+    ["CSM", "s_csm", "ok"],
+    ["Onboarding Manager", "s_csm", "ok"],
+    ["Renewals Manager", "s_csm", "ok"],
+    ["Technical Account Manager", "s_csm", "ok"],
+    ["Customer Support Specialist", "s_csm", "title_exclude"],
+    ["Technical Support Engineer", "s_csm", "title_exclude"],
+    ["Call Center Agent", "s_csm", "title_exclude"],
+    ["Junior Customer Success Manager", "s_csm", "seniority_trap"],
+    ["Software Engineer", "s_csm", "title_not_in_track"],
+    ["Product Manager", "s_csm", "title_not_in_track"],
+  ],
+};
 
-test("the shipped Product & Design tracks hold their titles", () => {
-  assert.equal(productTracks.length, 3, "three product tracks ship");
+for (const [field, cases] of Object.entries(CASES)) {
+  test(`the shipped ${field} tracks hold their titles`, () => {
+    assert.equal(tracksForField(tracks, field).length, 3, "three tracks ship");
 
-  for (const [title, key, expected] of CASES) {
-    const verdict = hardFilter(job(title), track(key), profile, market);
-    if (expected === "ok") {
-      assert.ok(verdict.ok, `${title} should pass ${key}, got ${verdict.reason}`);
-    } else {
-      assert.equal(verdict.ok, false, `${title} should fail ${key}`);
-      assert.match(
-        String(verdict.reason),
-        new RegExp(`^${expected}`),
-        `${title} in ${key} should fail with ${expected}, got ${verdict.reason}`,
-      );
-    }
-  }
-});
-
-test("a field never excludes its own tracks", () => {
-  const field = { id: "product", label: "Product & Design", excludeTitles: [] as string[], context: "" };
-  const shipped = tracksForField(tracks, "product");
-  field.excludeTitles = [
-    "software engineer", "engineering manager", "account executive",
-    "marketing manager", "accountant", "financial analyst", "customer support",
-  ];
-  for (const entry of shipped) {
-    for (const include of entry.title_include) {
-      for (const exclude of field.excludeTitles) {
-        assert.ok(
-          !include.includes(exclude),
-          `${entry.key}: include "${include}" contains field exclusion "${exclude}"`,
+    for (const [title, key, expected] of cases) {
+      const verdict = hardFilter(job(title), track(field, key), { ...profile, field }, market);
+      if (expected === "ok") {
+        assert.ok(verdict.ok, `${title} should pass ${key}, got ${verdict.reason}`);
+      } else {
+        assert.equal(verdict.ok, false, `${title} should fail ${key}`);
+        assert.match(
+          String(verdict.reason),
+          new RegExp(`^${expected}`),
+          `${title} in ${key} should fail with ${expected}, got ${verdict.reason}`,
         );
       }
     }
-  }
-});
+  });
+
+  test(`the ${field} field never excludes its own tracks`, () => {
+    const fieldEntry = fieldById(field);
+    assert.ok(fieldEntry);
+    for (const entry of tracksForField(tracks, field)) {
+      for (const include of entry.title_include) {
+        for (const exclude of fieldEntry.excludeTitles) {
+          assert.ok(
+            !include.includes(exclude),
+            `${entry.key}: include "${include}" contains field exclusion "${exclude}"`,
+          );
+          assert.ok(
+            !exclude.includes(include),
+            `${entry.key}: exclusion "${exclude}" contains the track include "${include}"`,
+          );
+        }
+      }
+    }
+  });
+}
 
 test("only fields with tracks are offered", () => {
   assert.deepEqual(
     fieldsWithTracks(tracks).map((field) => field.id),
-    ["it", "product"],
+    ["it", "product", "sales"],
   );
   const onlyTech = tracks.filter((entry) => (entry.field ?? "it") === "it");
   assert.deepEqual(
