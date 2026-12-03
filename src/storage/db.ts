@@ -832,16 +832,33 @@ export function recordBoardYield(
   const boards = listBoards(db, false);
   if (!boards.length) return { rows: [], retired: [] };
 
+  // One-time repair for boards retired by the old rule: it counted only scores
+  // written during the run, so a board whose jobs were already scored looked
+  // empty and was disabled after fourteen quiet runs, however good its matches.
+  // Stored postings are the evidence; a later hash change may have removed the
+  // scores but not the jobs.
+  if (!getMeta(db, "yield.revive2")) {
+    db.exec(
+      `UPDATE boards SET enabled = 1 WHERE enabled = 0 AND EXISTS (
+         SELECT 1 FROM jobs j
+         WHERE j.source = boards.ats AND j.company = boards.name
+       )`,
+    );
+    setMeta(db, "yield.revive2", "1");
+  }
+
   const fetchedStmt = db.prepare(
     "SELECT COUNT(*) AS n FROM jobs WHERE source = ? AND company = ? AND last_seen >= ?",
   );
+  // Lifetime scores, not this run's: a stable board with a good match must not
+  // look empty just because the match was scored last week.
   const eligibleStmt = db.prepare(
     `SELECT COUNT(DISTINCT s.job_id) AS n FROM scores s JOIN jobs j ON j.id = s.job_id
-     WHERE j.source = ? AND j.company = ? AND s.scored_at >= ?`,
+     WHERE j.source = ? AND j.company = ?`,
   );
   const matchedStmt = db.prepare(
     `SELECT COUNT(DISTINCT s.job_id) AS n FROM scores s JOIN jobs j ON j.id = s.job_id
-     WHERE j.source = ? AND j.company = ? AND s.scored_at >= ? AND s.score >= ?`,
+     WHERE j.source = ? AND j.company = ? AND s.score >= ?`,
   );
   const insert = db.prepare(
     "INSERT OR REPLACE INTO board_yield (ats, ident, at, fetched, eligible, matched) VALUES (?, ?, ?, ?, ?, ?)",
@@ -860,12 +877,10 @@ export function recordBoardYield(
         (fetchedStmt.get(board.ats, board.name, options.runStart) as { n: number }).n ?? 0,
       );
       const eligible = Number(
-        (eligibleStmt.get(board.ats, board.name, options.runStart) as { n: number }).n ?? 0,
+        (eligibleStmt.get(board.ats, board.name) as { n: number }).n ?? 0,
       );
       const matched = Number(
-        (matchedStmt.get(board.ats, board.name, options.runStart, options.threshold) as {
-          n: number;
-        }).n ?? 0,
+        (matchedStmt.get(board.ats, board.name, options.threshold) as { n: number }).n ?? 0,
       );
       insert.run(board.ats, board.ident, options.at, fetched, eligible, matched);
       rows.push({ ats: board.ats, ident: board.ident, name: board.name, fetched, eligible, matched });
