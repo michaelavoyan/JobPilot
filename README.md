@@ -70,10 +70,8 @@ per domain, against four ATS domains only:
 jobs.lever.co   boards.greenhouse.io   jobs.ashbyhq.com   comeet.com
 ```
 
-Results outside those hosts are discarded — LinkedIn, Indeed, AllJobs, Drushim
-and every other board are never queried. Each accepted link is then read from
-the company's public ATS API, not scraped. RemoteOK is read directly during
-collection, not searched.
+Each accepted link is read from the company's public ATS API, not scraped.
+RemoteOK is read directly during collection.
 
 **The site has no company controls, and it grows its own directory.** Before
 collecting, if the browser holds fewer than ten boards and has not looked in the
