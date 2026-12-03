@@ -92,7 +92,11 @@ export async function chat(system: string, user: string, maxTokens = maxOutputTo
     const res = await withRetry(() =>
       fetch("/api/llm", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        // The owner proxy forwards this to OpenCode Go, which routes on it.
+        headers: {
+          "content-type": "application/json",
+          "x-opencode-session": OPENCODE_SESSION,
+        },
         body: JSON.stringify({ system, user, maxTokens }),
       }),
     );

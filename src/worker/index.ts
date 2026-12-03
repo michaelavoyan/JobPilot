@@ -30,6 +30,9 @@ interface SearchBody {
   query?: unknown;
 }
 
+/** A routing hint OpenCode expects; only safe values are forwarded. */
+const SESSION = /^[A-Za-z0-9._:-]{8,128}$/;
+
 const OPENAI_BASES: Record<string, string> = {
   openai: "https://api.openai.com/v1",
   deepseek: "https://api.deepseek.com",
@@ -110,7 +113,13 @@ async function llm(request: Request, env: Env): Promise<Response> {
       "content-type": "application/json",
       authorization: `Bearer ${key}`,
     };
-    if (provider === "opencode") headers["user-agent"] = "jobpilot/0.1";
+    if (provider === "opencode") {
+      headers["user-agent"] = "jobpilot/0.1";
+      // OpenCode Go routes on this header and rejects a request without it.
+      // The page sends one per load; a request from anywhere else gets its own.
+      const session = request.headers.get("x-opencode-session") ?? "";
+      headers["x-opencode-session"] = SESSION.test(session) ? session : crypto.randomUUID();
+    }
 
     const res = await fetch(`${base}/chat/completions`, {
       method: "POST",

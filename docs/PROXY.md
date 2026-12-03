@@ -13,6 +13,10 @@ The second mode uses the Worker proxy in `src/worker/`. The browser calls
 `/api/llm` and `/api/search`; the Worker adds the key and forwards to the
 provider. **No key is compiled into `dist/web`.**
 
+OpenCode Go requires `x-opencode-session` for routing and prompt caching. The
+page sends one per load; the Worker forwards it when it looks like an id and
+generates one otherwise, so a request can never go upstream without it.
+
 ## Configure owner mode
 
 ### 1. Build flag
