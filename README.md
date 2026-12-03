@@ -63,12 +63,13 @@ A board is a company's public ATS feed — Greenhouse, Lever, Ashby, Comeet — 
 the global RemoteOK feed. (The optional CLI also supports Adzuna; a browser
 cannot call it.)
 
-**The site does not manage companies.** It reads the boards already in its
-database; a fresh site has none and collects only the global RemoteOK feed. The
-CLI builds a directory (commands under *The CLI agent*), and **Import data**
-brings it in — per-user only, because owner mode hides Settings. In owner mode,
-therefore, the site reads RemoteOK only. Every board is verified before it is
-collected.
+**The site has no company controls, and it grows its own directory.** Before
+collecting, if the browser holds fewer than ten boards and has not looked in the
+last week, it searches for company career pages with the configured search key,
+probes each board and keeps those with roles in your fields. Owner mode always
+has a key; per-user mode needs one. Without a key the site reads RemoteOK only.
+A larger directory can still be built with the CLI (commands under *The CLI
+agent*) and imported. Every board is verified before it is collected.
 
 ### 2. Collect
 

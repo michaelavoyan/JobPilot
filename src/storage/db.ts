@@ -147,6 +147,11 @@ CREATE TABLE IF NOT EXISTS boards (
   PRIMARY KEY (ats, ident)
 );
 
+CREATE TABLE IF NOT EXISTS meta (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS runs (
   id         TEXT PRIMARY KEY,
   started    TEXT NOT NULL,
@@ -381,6 +386,18 @@ export function upsertBoards(
     throw err;
   }
   return n;
+}
+
+/** Small persisted facts that belong to neither config nor a run. */
+export function getMeta(db: Db, key: string): string | undefined {
+  const row = db.prepare("SELECT value FROM meta WHERE key = ?").get(key) as Row | undefined;
+  return row ? String(row.value) : undefined;
+}
+
+export function setMeta(db: Db, key: string, value: string): void {
+  db.prepare(
+    "INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+  ).run(key, value);
 }
 
 export function listBoards(db: Db, onlyEnabled = true): Board[] {

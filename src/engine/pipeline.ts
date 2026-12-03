@@ -28,6 +28,7 @@ import {
   profileHash,
 } from "./config.ts";
 import { collect } from "./ingest/index.ts";
+import { discoverIfDue } from "./auto-discover.ts";
 import { boardToCompany } from "./discovery.ts";
 import { hardFilter } from "./filter/rules.ts";
 import { combineScoreOutcomes } from "./score/merge.ts";
@@ -96,6 +97,14 @@ export async function runCollect(
 ): Promise<CollectSummary> {
   const d = withDeps(deps);
   const market = d.loadMarket();
+
+  // Under the hood: a small or stale directory is topped up before collecting,
+  // so the first run is useful and later runs are cheap.
+  try {
+    await discoverIfDue(db, market);
+  } catch (error) {
+    warn(`automatic discovery skipped: ${(error as Error).message}`);
+  }
 
   // The tenant directory is the only source: filled by discovery, never edited
   // by hand.
