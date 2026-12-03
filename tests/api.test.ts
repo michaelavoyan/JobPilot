@@ -244,9 +244,9 @@ test("interests are saved and come back in state", async () => {
 });
 
 test("an unsupported field is refused before it is written", async () => {
-  const res = await fetch(`${base}/api/field`, json({ field: "finance" }));
+  const res = await fetch(`${base}/api/field`, json({ field: "medicine" }));
   assert.equal(res.status, 400);
-  assert.doesNotMatch(readFileSync(join(dir, "profile.yaml"), "utf8"), /finance/);
+  assert.doesNotMatch(readFileSync(join(dir, "profile.yaml"), "utf8"), /medicine/);
 });
 
 test("a request from another site is refused", async () => {

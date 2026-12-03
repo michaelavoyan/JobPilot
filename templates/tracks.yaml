@@ -217,3 +217,68 @@ tracks:
       - customer support
       - technical support
       - call center
+
+  # --- Finance & Accounting -------------------------------------------------
+  # The field excludes engineering, product, sales and marketing titles. Note
+  # that "controller" is a finance role here; the document controller is not,
+  # so that exclusion lives on the accounting track.
+
+  f_fpa:
+    field: finance
+    label: "FP&A / Financial Analyst"
+    enabled: true
+    weight: 1.0
+    order: 1
+    brief: >
+      Financial planning and analysis: the model, the budget, the variance
+      story and the business partner work behind it. Not an advisor selling
+      products and not investment research.
+    title_include:
+      - fp&a
+      - financial analyst
+      - finance analyst
+      - planning and analysis
+      - finance business partner
+    title_exclude:
+      - financial advisor
+      - investment analyst
+      - credit analyst
+
+  f_accounting:
+    field: finance
+    label: "Accounting / Controller"
+    enabled: true
+    weight: 1.0
+    order: 2
+    brief: >
+      The close, the ledger, statutory reporting and the controls around them.
+      A controller owns the numbers; a bookkeeper keeps them. Not a document
+      controller and not a payroll clerk.
+    title_include:
+      - accountant
+      - controller
+      - bookkeeper
+      - accounting manager
+      - chief accountant
+    title_exclude:
+      - document controller
+
+  f_leadership:
+    field: finance
+    label: "Finance Leadership"
+    enabled: true
+    weight: 0.8
+    order: 3
+    brief: >
+      A finance manager or above owning the function, the plan and the board
+      story, usually with a team. Not an individual-contributor analyst.
+    title_include:
+      - finance manager
+      - head of finance
+      - cfo
+      - vp finance
+      - finance director
+      - treasurer
+    title_exclude:
+      - financial advisor
+      - financial planner

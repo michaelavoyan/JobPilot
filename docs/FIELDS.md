@@ -1,7 +1,8 @@
 # Fields: Product & Design, Sales & CS, Finance & Accounting / FP&A
 
-Status: **steps 1–3 are implemented** (track schema, field selection, Product &
-Design, Sales & Customer Success); steps 4–8 are the plan below. It describes what end-to-end support for
+Status: **steps 1–4 are implemented** (track schema, field selection, Product &
+Design, Sales & Customer Success, Finance & Accounting); steps 5–8 are the plan
+below. It describes what end-to-end support for
 three more fields costs, in the order the changes must land.
 
 Assumption, stated so it can be rejected: the market stays Israel (one
