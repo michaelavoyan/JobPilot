@@ -7,6 +7,7 @@ import {
   latestBoardYield,
   open,
   recordBoardYield,
+  reviveProductiveBoards,
   saveScores,
   upsertBoards,
   upsertJobs,
@@ -197,12 +198,7 @@ test("boards retired by the old per-run rule are re-enabled once", () => {
   upsertJobs(db, [job("b1", "Beta")]);
   db.prepare("UPDATE boards SET enabled = 0 WHERE ident = 'b'").run();
 
-  recordBoardYield(db, {
-    at: new Date().toISOString(),
-    runStart: new Date().toISOString(),
-    threshold: 65,
-    scored: true,
-  });
+  reviveProductiveBoards(db);
 
   assert.ok(listBoards(db, false).find((b) => b.ident === "b")?.enabled);
 });
