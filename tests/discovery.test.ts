@@ -155,6 +155,7 @@ test("a discovery report separates found, stored and added", () => {
     found: 0,
     stored: 0,
     added: 0,
+    matchedRoles: 0,
     errors: 1,
     failure: "key",
   });
@@ -258,4 +259,19 @@ test("discovery accepts a board for its roles in the field, not its headcount", 
   } finally {
     globalThis.fetch = original;
   }
+});
+
+test("the report counts the roles that matched the field", () => {
+  const detail = discoveryDetail(
+    {
+      boards: [
+        { ats: "greenhouse", ident: "a", name: "A", openRoles: 10, matchedRoles: 3 },
+        { ats: "lever", ident: "b", name: "B", openRoles: 4, matchedRoles: 2 },
+      ],
+      errors: [],
+    },
+    2,
+    1,
+  );
+  assert.equal(detail.matchedRoles, 5);
 });

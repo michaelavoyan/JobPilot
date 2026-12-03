@@ -554,7 +554,7 @@ export function startServer(options: ServerOptions = {}) {
         } catch {
           profile = undefined;
         }
-        const learning = buildLearning(db, profile);
+        const learning = buildLearning(db, profile, loadTracks());
 
         const pairs = shadowPairs(db, LEARNING_VERSION);
         const labels = listDecisions(db);

@@ -39,16 +39,18 @@ function describeDiscovery(done: RunDone): string {
 
   const added = done.summary?.added ?? null;
   const found = done.summary?.found ?? null;
+  const roles = done.summary?.matchedRoles ?? null;
+  const inField = roles && roles > 0 ? `, ${plural(roles, "role", "roles")} in your field` : "";
 
   // What matters is whether the directory grew; re-finding known boards is not
   // an update the user can see.
   if (added === 0) {
     return found && found > 0
-      ? `${plural(found, "company", "companies")} found, already in your directory.`
+      ? `${plural(found, "company", "companies")} found${inField}, already in your directory.`
       : "No new companies found.";
   }
   if (typeof added === "number" && added > 0) {
-    return `${plural(added, "company", "companies")} added.`;
+    return `${plural(added, "company", "companies")} added${inField}.`;
   }
   if (found === 0) return "No new companies found.";
   return "Companies updated.";

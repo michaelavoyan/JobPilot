@@ -327,6 +327,10 @@ Run through `hardFilter` with a fixture profile and market. Offline, no model.
 This is the test that would have caught the `sales`-inside-`Sales Engineer`
 trap, and it is cheap enough to extend with every reported misfire.
 
+Each field's corpus now includes ten Hebrew titles, and the tracks carry Hebrew
+keywords. The market's Hebrew seniority patterns also lost their `\b`: Hebrew
+letters are not word characters in JavaScript, so `\bמתמחה\b` never matched.
+
 ### 5.2 Real postings (live, manual)
 
 Per field, take 10 current postings from the directory and confirm:

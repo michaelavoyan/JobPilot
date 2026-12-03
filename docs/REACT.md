@@ -237,7 +237,7 @@ CSS Modules are a reasonable later step if collisions appear; not now.
 | Layer | Runner | Notes |
 |---|---|---|
 | engine, server, storage | `node:test` | offline; 393 tests |
-| components and hooks | Vitest + Testing Library | jsdom; fetch stubbed at `api/client.ts`; 81 tests in 11 files |
+| components and hooks | Vitest + Testing Library | jsdom; fetch stubbed at `api/client.ts`; 82 tests in 11 files |
 | screenshot | Playwright | points at the built page |
 
 The legacy suite was a parity checklist: every one of its 40 assertions was

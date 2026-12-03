@@ -32,6 +32,11 @@ tracks:
       - client-side lead
       - full stack lead
       - team lead
+      - מנהל פיתוח
+      - מנהלת פיתוח
+      - ראש צוות
+      - ראש צוות פיתוח
+      - מנהל הנדסה
     title_exclude:
       - "vp "
       - chief
@@ -51,6 +56,9 @@ tracks:
       - director
       - head of engineering
       - head of r&d
+      - סמנכ"ל פיתוח
+      - סמנכ"ל מחקר ופיתוח
+      - מנהל מחקר ופיתוח
       - vp engineering
       - engineering director
     title_exclude:
@@ -78,6 +86,8 @@ tracks:
       - developer experience
       - engineering enablement
       - ai adoption
+      - מוביל ai
+      - ראש צוות ai
     title_exclude:
       - data scientist
 
@@ -102,6 +112,11 @@ tracks:
       - head of product
       - product director
       - director of product
+      - מנהל מוצר
+      - מנהלת מוצר
+      - ראש מוצר
+      - מנהל קבוצת מוצר
+      - סמנכ"ל מוצר
     title_exclude:
       - project manager
       - program manager
@@ -126,6 +141,11 @@ tracks:
       - design lead
       - design system
       - ux lead
+      - מעצב מוצר
+      - מעצבת מוצר
+      - מעצב ux
+      - מעצב ממשק
+      - ראש עיצוב
     title_exclude:
       - graphic designer
       - web designer
@@ -147,6 +167,11 @@ tracks:
       - design researcher
       - research lead
       - ux research
+      - חוקר ux
+      - חוקרת ux
+      - חוקר משתמשים
+      - חוקרת משתמשים
+      - ראש מחקר
     title_exclude:
       - market research
       - clinical research
@@ -171,6 +196,10 @@ tracks:
       - enterprise sales
       - mid-market sales
       - sales lead
+      - מנהל מכירות
+      - מנהלת מכירות
+      - נציג מכירות
+      - מכירות ארגוניות
     title_exclude:
       - accountant
       - accounting
@@ -192,6 +221,8 @@ tracks:
       - sdr
       - bdr
       - lead generation
+      - נציג פיתוח עסקי
+      - אחראי לידים
     title_exclude:
       - business development manager
       - partnerships
@@ -213,6 +244,10 @@ tracks:
       - onboarding manager
       - renewals
       - technical account manager
+      - מנהל הצלחת לקוח
+      - הצלחת לקוח
+      - מנהל לקוחות
+      - שימור לקוחות
     title_exclude:
       - customer support
       - technical support
@@ -239,6 +274,9 @@ tracks:
       - finance analyst
       - planning and analysis
       - finance business partner
+      - אנליסט פיננסי
+      - אנליסטית פיננסית
+      - תכנון פיננסי
     title_exclude:
       - financial advisor
       - investment analyst
@@ -260,6 +298,10 @@ tracks:
       - bookkeeper
       - accounting manager
       - chief accountant
+      - רואה חשבון
+      - מנהל חשבונות
+      - בקר חשבונות
+      - חשבונאי
     title_exclude:
       - document controller
 
@@ -279,6 +321,10 @@ tracks:
       - vp finance
       - finance director
       - treasurer
+      - מנהל כספים
+      - מנהלת כספים
+      - סמנכ"ל כספים
+      - גזבר
     title_exclude:
       - financial advisor
       - financial planner

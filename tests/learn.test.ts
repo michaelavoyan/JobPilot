@@ -10,6 +10,7 @@ import {
   upsertJobs,
 } from "../src/storage/db.ts";
 import { buildLearning, hasLearning, LEARNING_VERSION, renderLearning } from "../src/engine/learn.ts";
+import type { Profile, Track } from "../src/engine/config.ts";
 import type { Job } from "../src/engine/types.ts";
 
 function job(id: string, description = "x"): Job {
@@ -28,14 +29,45 @@ function job(id: string, description = "x"): Job {
 }
 
 /** n labelled postings at the given score, all in one track. */
-function seed(db: ReturnType<typeof open>, label: string, scores: number[], prefix: string) {
+function seed(
+  db: ReturnType<typeof open>,
+  label: string,
+  scores: number[],
+  prefix: string,
+  track = "b",
+) {
   scores.forEach((score, i) => {
     const id = `${prefix}${i}`;
     upsertJobs(db, [job(id)]);
-    saveScores(db, [{ jobId: id, track: "b", score, reasons: ["because"], flags: [] }], "m", "h");
+    saveScores(db, [{ jobId: id, track, score, reasons: ["because"], flags: [] }], "m", "h");
     recordDecision(db, id, label);
   });
 }
+
+const fieldTracks: Track[] = [
+  {
+    key: "b",
+    label: "Senior EM",
+    enabled: true,
+    weight: 1,
+    order: 1,
+    brief: "",
+    title_include: ["manager"],
+    title_exclude: [],
+    field: "it",
+  },
+  {
+    key: "p_design",
+    label: "Product Designer",
+    enabled: true,
+    weight: 1,
+    order: 1,
+    brief: "",
+    title_include: ["product designer"],
+    title_exclude: [],
+    field: "product",
+  },
+];
 
 test("nothing is claimed from too few labels", () => {
   const db = open(":memory:");
@@ -369,4 +401,23 @@ test("a posting scored in two tracks counts once as a decision", () => {
   recordDecision(db, "a", "applied");
 
   assert.equal(buildLearning(db).applied, 1, "one decision, not one row per track");
+});
+
+test("learning reads only the profile's field", () => {
+  const db = open(":memory:");
+  seed(db, "applied", [80, 82, 84], "t");
+  seed(db, "applied", [60, 62], "p", "p_design");
+
+  const unscoped = buildLearning(db);
+  assert.equal(unscoped.applied, 5, "without a profile every track counts");
+  assert.deepEqual(unscoped.trackCalibration.map((t) => t.track), ["b", "p_design"]);
+
+  const tech = buildLearning(db, { field: "it" } as Profile, fieldTracks);
+  assert.equal(tech.applied, 3, "the product labels are not counted");
+  assert.deepEqual(tech.trackCalibration.map((t) => t.track), ["b"]);
+
+  const product = buildLearning(db, { field: "product" } as Profile, fieldTracks);
+  assert.equal(product.applied, 2, "the tech labels are not counted");
+  assert.deepEqual(product.trackCalibration.map((t) => t.track), ["p_design"]);
+  assert.equal(product.suggestedMinScore, undefined, "no threshold from another field");
 });

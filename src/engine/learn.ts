@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import type { Constraint, Db } from "../storage/db.ts";
 import { listConstraints } from "../storage/db.ts";
-import type { Profile } from "./config.ts";
+import { tracksForField } from "./config.ts";
+import type { Profile, Track } from "./config.ts";
 import { describeConstraint } from "./notes.ts";
 import type { ConstraintKind } from "./notes.ts";
 import { isNegative, isPositive } from "./labels.ts";
@@ -133,8 +134,12 @@ type Row = Record<string, unknown>;
  * this user's applications actually sit against the score scale — plus a few
  * of their own decisions as worked examples.
  */
-export function buildLearning(db: Db, profile?: Profile): LearningProfile {
-  const rows = db
+export function buildLearning(
+  db: Db,
+  profile?: Profile,
+  tracks?: Track[],
+): LearningProfile {
+  const all = db
     .prepare(
       `SELECT d.label AS label, d.job_id AS jobId, s.track AS track, s.score AS score,
               s.reasons AS reasons, j.title AS title, j.company AS company,
@@ -145,14 +150,23 @@ export function buildLearning(db: Db, profile?: Profile): LearningProfile {
     )
     .all() as Row[];
 
+  // Decisions are per posting, and a posting carries scores for its field's
+  // tracks. Reading every track would let a Hi-Tech threshold or example reach
+  // a Finance prompt after the user switches field.
+  const fieldKeys =
+    profile && tracks?.length
+      ? new Set(tracksForField(tracks, profile.field).map((track) => track.key))
+      : null;
+  const rows = fieldKeys ? all.filter((row) => fieldKeys.has(String(row.track))) : all;
+
   const applied = rows.filter((r) => isPositive(String(r.label)));
   const skipped = rows.filter((r) => isNegative(String(r.label)));
   // A posting can carry a score in two tracks; the user still made one decision.
   const appliedJobs = new Set(applied.map((r) => String(r.jobId)));
   const skippedJobs = new Set(skipped.map((r) => String(r.jobId)));
 
-  const tracks = [...new Set(rows.map((r) => String(r.track)))].sort();
-  const trackCalibration: TrackCalibration[] = tracks.map((track) => {
+  const trackKeys = [...new Set(rows.map((r) => String(r.track)))].sort();
+  const trackCalibration: TrackCalibration[] = trackKeys.map((track) => {
     const a = applied.filter((r) => r.track === track).map((r) => Number(r.score));
     const s = skipped.filter((r) => r.track === track).map((r) => Number(r.score));
     return {
@@ -214,7 +228,7 @@ export function buildLearning(db: Db, profile?: Profile): LearningProfile {
   // that is already large enough to say anything at all.
   const enoughOverall =
     appliedJobs.size >= MIN_APPLIED && skippedJobs.size >= MIN_SKIPPED;
-  for (const track of enoughOverall ? tracks : []) {
+  for (const track of enoughOverall ? trackKeys : []) {
     const trackRows = rows.filter((r) => r.track === track);
     const trackApplied = trackRows.filter((r) => isPositive(String(r.label)));
     const trackSkipped = trackRows.filter((r) => isNegative(String(r.label)));

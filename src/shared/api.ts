@@ -180,6 +180,8 @@ export interface RunSummary {
   stored: number | null;
   /** Discovery only: how many boards the directory actually gained. */
   added: number | null;
+  /** Discovery only: open roles in the field, across the boards found. */
+  matchedRoles: number | null;
   /** Search errors; a non-zero count makes the run a failure. */
   errors: number | null;
   /** The class of search failure, when the run stopped. */

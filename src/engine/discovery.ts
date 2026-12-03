@@ -396,6 +396,8 @@ export function discoveryDetail(
   found: number;
   stored: number;
   added: number;
+  /** Open roles in the chosen field across the accepted boards. */
+  matchedRoles: number;
   errors: number;
   failure: SearchFailureKind | null;
 } {
@@ -403,6 +405,10 @@ export function discoveryDetail(
     found: result.boards.length,
     stored,
     added,
+    matchedRoles: result.boards.reduce(
+      (total, board) => total + (board.matchedRoles ?? board.openRoles),
+      0,
+    ),
     errors: result.errors.length,
     failure: searchFailureKind(result.errors),
   };

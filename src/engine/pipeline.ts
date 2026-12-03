@@ -220,7 +220,7 @@ export async function runScore(
     return summary;
   }
 
-  const learning = buildLearning(db, profile);
+  const learning = buildLearning(db, profile, tracks);
   // Constraints or preferences alone are learning too: a confirmed note must
   // reach the scorer even before there are enough labels for examples.
   const usingLearning = hasLearning(learning, tracks.map((t) => t.key));

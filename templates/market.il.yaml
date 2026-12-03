@@ -52,8 +52,10 @@ exclude_title_patterns:
   - "\\bintern\\b"
   - "\\bjunior\\b"
   - "\\bstudent\\b"
-  - "\\bמתמחה\\b"
-  - "\\bג'וניור\\b"
+  # Hebrew letters are not word characters in a JS regex, so \b never matches
+  # them; a plain phrase is the honest pattern.
+  - "מתמחה"
+  - "ג'וניור"
 
 # Used only for the Hebrew/no-latin fallback during location matching.
 city_aliases:

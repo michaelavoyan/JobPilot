@@ -36,6 +36,7 @@ export function summarizeReport(report: RunReport | null): RunSummary | null {
     found: count(detail.found),
     stored: count(detail.stored),
     added: count(detail.added),
+    matchedRoles: count(detail.matchedRoles),
     errors: count(detail.errors),
     failure: failure(detail.failure),
   };

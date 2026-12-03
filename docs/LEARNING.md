@@ -199,6 +199,10 @@ instead of measuring the same ten forever.
 
 Reported by `npm run eval`, with a **bootstrap confidence interval**.
 
+Calibration is scoped to the profile's field: labels from Hi-Tech cannot suggest
+a threshold for Finance, and examples come only from the field's own tracks.
+Without a profile the whole history is used, which is the CLI-only case.
+
 ### Sample sizes, stated honestly
 
 | Labelled pairs | What `eval` reports |
