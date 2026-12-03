@@ -7,7 +7,7 @@
 
 The page used to be three plain files — `index.html`, `style.css` and an
 886-line `app.js` that manipulated the DOM by hand. It worked. It also grew
-streaming output, optimistic updates, a five-step wizard, a hidden-jobs panel
+streaming output, optimistic updates, a four-step wizard, a hidden-jobs panel
 and a learning review, which is a state machine written by hand. This document
 says what replaced it, what the replacement costs, and how the swap was done
 without a flag day.
@@ -205,7 +205,7 @@ App
 ├─ main
 │  ├─ Wizard
 │  │  ├─ CvStep           upload, drag-and-drop, read status
-│  │  ├─ FieldStep        the one supported field, locked
+│  │  ├─ FieldStep        field select, adjacent-field checkboxes
 │  │  ├─ MarketStep       country, currency and period
 │  │  ├─ InterestsStep    chips: comma, Enter, blur, backspace
 │  │  └─ SearchRun        Find jobs, live status, funnel
@@ -235,7 +235,7 @@ CSS Modules are a reasonable later step if collisions appear; not now.
 
 | Layer | Runner | Notes |
 |---|---|---|
-| engine, server, storage | `node:test` | offline; 393 tests |
+| engine, server, storage | `node:test` | offline; 428 tests |
 | components and hooks | Vitest + Testing Library | jsdom; fetch stubbed at `api/client.ts`; 68 tests in 11 files |
 | screenshot | Playwright | points at the built page |
 
