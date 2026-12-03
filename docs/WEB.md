@@ -50,12 +50,12 @@ keeps both the field and its adjacents, because a CV cannot express them.
 ## Companies
 
 The page has no company management, and it does not need one. Before a run
-collects, `discoverIfDue` tops the directory up: when the last look was more than seven
-days ago it searches for company career pages with the configured search key, probes each board, keeps those with
-roles in the chosen fields. It covers every city in the market — twelve × four ATS
-for Israel — and keeps every board that has roles in the chosen fields.
-The first run in a browser therefore takes longer; the line under **Find jobs**
-says what was added.
+collects, `discoverIfDue` tops the directory up: when the last look was more than
+seven days ago it searches for company career pages with the configured search
+key, probes each board and keeps those with roles in the chosen fields. It
+covers every municipal city in the market — 78 cities × four ATS domains, 312
+queries for Israel. The first run in a browser therefore takes longer; the line
+under **Find jobs** says what was added.
 
 Owner mode always has a search key. A per-user install without one falls back to
 the global RemoteOK feed; the CLI can still build a directory

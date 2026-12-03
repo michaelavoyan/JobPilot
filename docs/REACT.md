@@ -235,7 +235,7 @@ CSS Modules are a reasonable later step if collisions appear; not now.
 
 | Layer | Runner | Notes |
 |---|---|---|
-| engine, server, storage | `node:test` | offline; 428 tests |
+| engine, server, storage | `node:test` | offline; 435 tests |
 | components and hooks | Vitest + Testing Library | jsdom; fetch stubbed at `api/client.ts`; 68 tests in 11 files |
 | screenshot | Playwright | points at the built page |
 
