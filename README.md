@@ -63,6 +63,18 @@ A board is a company's public ATS feed — Greenhouse, Lever, Ashby, Comeet — 
 the global RemoteOK feed. (The optional CLI also supports Adzuna; a browser
 cannot call it.)
 
+The search is a **web search** (Serper, Brave or Google CSE), one query per city
+per domain, against four ATS domains only:
+
+```
+jobs.lever.co   boards.greenhouse.io   jobs.ashbyhq.com   comeet.com
+```
+
+Results outside those hosts are discarded — LinkedIn, Indeed, AllJobs, Drushim
+and every other board are never queried. Each accepted link is then read from
+the company's public ATS API, not scraped. RemoteOK is read directly during
+collection, not searched.
+
 **The site has no company controls, and it grows its own directory.** Before
 collecting, if the browser holds fewer than ten boards and has not looked in the
 last week, it searches for company career pages with the configured search key,
