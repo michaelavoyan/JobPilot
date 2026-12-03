@@ -60,8 +60,7 @@ the free checks have thrown most of the market away.
 ### 1. Find the boards
 
 A board is a company's public ATS feed — Greenhouse, Lever, Ashby, Comeet — or
-the global RemoteOK feed. (The optional CLI also supports Adzuna; a browser
-cannot call it.)
+the global RemoteOK feed.
 
 The search is a **web search** (Serper, Brave or Google CSE), one query per city
 per domain, against four ATS domains only:
