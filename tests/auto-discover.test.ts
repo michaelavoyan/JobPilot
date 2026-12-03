@@ -38,8 +38,11 @@ test("a directory above ten boards still refreshes, because the timer was never 
   process.env.SERPER_API_KEY = "test-key";
   setConfigDir(dir);
 
+  let searches = 0;
   globalThis.fetch = (async (input: unknown) => {
-    const body = String(input).includes("google.serper.dev")
+    const isSearch = String(input).includes("google.serper.dev");
+    if (isSearch) searches++;
+    const body = isSearch
       ? { organic: [{ link: "https://boards.greenhouse.io/newco" }] }
       : { jobs: [{ title: "Engineering Manager" }] };
     return new Response(JSON.stringify(body), {
@@ -61,6 +64,7 @@ test("a directory above ten boards still refreshes, because the timer was never 
     const result = await discoverIfDue(db, loadMarket());
     assert.deepEqual(result, { added: 1, matchedRoles: 1 });
     assert.equal(listBoards(db, false).length, 13);
+    assert.equal(searches, 48, "all 12 market cities × 4 ATS domains");
   } finally {
     globalThis.fetch = realFetch;
     setConfigDir(before);
