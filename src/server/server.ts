@@ -28,8 +28,9 @@ import {
   type Db,
 } from "../storage/db.ts";
 import {
-  enabledTracksForField,
-  FIELDS,
+  enabledTracksForFields,
+  fieldsForProfile,
+  invalidFieldSelection,
   fieldsWithTracks,
   loadMarket,
   loadProfile,
@@ -260,10 +261,11 @@ export function startServer(options: ServerOptions = {}) {
         let profileError: string | null = null;
         try {
           const p = loadProfile();
-          const tracks = enabledTracksForField(loadTracks(), p.field);
+          const tracks = enabledTracksForFields(loadTracks(), fieldsForProfile(p));
           profile = {
             cvFile: p.cv_file ?? null,
             field: p.field ?? "it",
+            alsoFields: p.also_fields ?? [],
             headline: p.headline ?? "",
             years: p.experience.total_years,
             managementYears: p.experience.management_years,
@@ -354,6 +356,7 @@ export function startServer(options: ServerOptions = {}) {
             "interests",
             "authorization_must_pass",
             "field",
+            "also_fields",
           ]) {
               if (previous[key] !== undefined) generated[key] = previous[key];
             }
@@ -410,8 +413,10 @@ export function startServer(options: ServerOptions = {}) {
       if (pathname === "/api/field" && req.method === "POST") {
         const body = await readJsonBody(req);
         const field = String(body.field ?? "");
-        if (!FIELDS.some((f) => f.id === field)) {
-          json(res, 400, { error: `unsupported field "${field}"` });
+        const also = Array.isArray(body.also) ? body.also.map(String) : [];
+        const invalid = invalidFieldSelection(field, also);
+        if (invalid) {
+          json(res, 400, { error: invalid });
           return;
         }
         const target = profilePath();
@@ -421,8 +426,10 @@ export function startServer(options: ServerOptions = {}) {
         }
         const current = parse(readFileSync(target, "utf8")) as Record<string, unknown>;
         current.field = field;
+        if (also.length) current.also_fields = also;
+        else delete current.also_fields;
         writeFileSync(target, stringify(current, { lineWidth: 0 }), "utf8");
-        json(res, 200, { field });
+        json(res, 200, { field, also });
         return;
       }
 

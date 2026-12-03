@@ -33,15 +33,15 @@ import {
   type Db,
 } from "../storage/db.ts";
 import {
-  enabledTracksForField,
-  FIELDS,
-  fieldById,
+  enabledTracksForFields,
+  fieldsForProfile,
+  invalidFieldSelection,
   fieldsWithTracks,
   loadMarket,
   loadProfile,
   loadTracks,
 } from "../engine/config.ts";
-import { fieldTitleMatcher } from "../engine/filter/title.ts";
+import { fieldsTitleMatcher } from "../engine/filter/title.ts";
 import { initConfig } from "../engine/setup.ts";
 import { mergeShippedTracks } from "./templates.ts";
 import type {
@@ -226,6 +226,7 @@ export class Backend {
             "interests",
             "authorization_must_pass",
             "field",
+            "also_fields",
           ]) {
           if (previous[key] !== undefined) generated[key] = previous[key];
         }
@@ -306,11 +307,7 @@ export class Backend {
         let titles: ((title: string) => boolean) | undefined;
         try {
           const profile = loadProfile();
-          titles = fieldTitleMatcher(
-            fieldById(profile.field),
-            enabledTracksForField(loadTracks(), profile.field),
-            market,
-          );
+          titles = fieldsTitleMatcher(fieldsForProfile(profile), loadTracks(), market);
         } catch {
           titles = undefined;
         }
@@ -373,10 +370,11 @@ export class Backend {
     }
     try {
       const p = loadProfile();
-      const tracks = enabledTracksForField(loadTracks(), p.field);
+      const tracks = enabledTracksForFields(loadTracks(), fieldsForProfile(p));
       profile = {
         cvFile: p.cv_file ?? null,
         field: p.field ?? "it",
+        alsoFields: p.also_fields ?? [],
         headline: p.headline ?? "",
         years: p.experience.total_years,
         managementYears: p.experience.management_years,
@@ -535,15 +533,18 @@ export class Backend {
 
   private field(body: Body): ApiResponse {
     const field = String(body.field ?? "");
-    if (!FIELDS.some((entry) => entry.id === field)) {
-      return { status: 400, body: { error: `unsupported field "${field}"` } };
-    }
+    const also = Array.isArray(body.also) ? body.also.map(String) : [];
+    const invalid = invalidFieldSelection(field, also);
+    if (invalid) return { status: 400, body: { error: invalid } };
+
     const target = profilePath();
     if (!existsSync(target)) return { status: 400, body: { error: "add your CV first" } };
     const current = parse(readFileSync(target, "utf8")) as Record<string, unknown>;
     current.field = field;
+    if (also.length) current.also_fields = also;
+    else delete current.also_fields;
     writeFileSync(target, stringify(current, { lineWidth: 0 }), "utf8");
-    return { status: 200, body: { field } };
+    return { status: 200, body: { field, also } };
   }
 
   private market(body: Body): ApiResponse {

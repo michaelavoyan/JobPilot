@@ -239,6 +239,16 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
 }
 .text-button:hover { color: var(--text); }
 .privacy-note { margin-top: 6px; }
+.also-fields {
+  margin: 10px 0 0; padding: 0; border: 0;
+  display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+}
+.also-fields legend { padding: 0; margin-bottom: 6px; }
+.also-fields label {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--muted);
+}
+.also-fields input { margin: 0; accent-color: var(--accent); }
 .privacy { max-width: 520px; }
 
 .onboarding-backdrop {

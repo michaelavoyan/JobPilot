@@ -197,7 +197,7 @@ owner mode says the keys are already supplied.
 
 1. **Add your model key** in Settings. It stays in the browser. (Owner-mode deployments hide Settings and use the Worker proxy.)
 2. **Drop your CV** — PDF, Word or Markdown.
-3. **Choose your field** — Hi-Tech & Software, Product & Design, Sales & Customer Success, or Finance & Accounting.
+3. **Choose your field** — Hi-Tech & Software, Product & Design, Sales & Customer Success, or Finance & Accounting — and up to two adjacent fields if you are open to them.
 4. **Choose your country.**
 5. **Press Find jobs.**
 

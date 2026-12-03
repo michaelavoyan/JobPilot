@@ -34,14 +34,18 @@ search keys and lists only the CV, the market and **Find jobs**. The last step
 also differs: per-user points at **Export data** in Settings for a backup,
 owner mode says clearing site data deletes everything, because Settings — and
 with it export — is not rendered.
-**Show welcome** in the top-right header opens it again at any time. Clearing site data
-also brings it back.
+
+**Show welcome** in the top-right header opens it again at any time. Clearing
+site data also brings it back.
 
 The **field** selector lists only fields that have tracks in this install: a
 directory without product tracks does not offer Product & Design. Choosing one
-changes which titles are out of scope and which tracks are scored. A new CV
-upload keeps the field, because a CV cannot express it. `./start.sh` (the optional Node page) uses
-the same gate.
+changes which titles are out of scope and which tracks are scored. **Also open
+to these fields** adds up to two adjacent fields; their tracks are scored
+together and the learning panel reads only the chosen fields. A new CV upload
+keeps both the field and its adjacents, because a CV cannot express them.
+
+`./start.sh` (the optional Node page) uses the same gate.
 
 ## Where the data lives
 

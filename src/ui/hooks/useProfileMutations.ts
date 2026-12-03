@@ -23,7 +23,9 @@ export function useCvUpload() {
 }
 
 export function useFieldChange() {
-  return useProfileMutation((field: string) => api.setField(field));
+  return useProfileMutation((input: { field: string; also: string[] }) =>
+    api.setField(input.field, input.also),
+  );
 }
 
 export function useMarketChange() {

@@ -76,8 +76,8 @@ export const api = {
       body: file,
     }),
 
-  setField: (field: string): Promise<FieldResponse> =>
-    postJson("/api/field", { field }),
+  setField: (field: string, also: string[] = []): Promise<FieldResponse> =>
+    postJson("/api/field", { field, also }),
 
   setMarket: (market: string): Promise<MarketResponse> =>
     postJson("/api/market", { market }),

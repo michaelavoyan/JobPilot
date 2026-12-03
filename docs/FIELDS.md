@@ -1,8 +1,8 @@
 # Fields: Product & Design, Sales & CS, Finance & Accounting / FP&A
 
-Status: **shipped in v0.9.0** (steps 1–6, plus the field-scoped eval from step
-7). The one open item is the per-field measurement, which needs 30 labelled
-postings per field; the plan for it is below. It describes what end-to-end support for
+Status: **shipped**, including adjacent fields: a profile searches one primary
+field plus up to two others. The one open item is the per-field measurement,
+which needs 30 labelled postings per field; the plan for it is below. It describes what end-to-end support for
 three more fields costs, in the order the changes must land.
 
 Assumption, stated so it can be rejected: the market stays Israel (one
@@ -170,7 +170,12 @@ Changes:
    paths go through the pipeline.
 4. `profileHash()` adds `field` to its payload. Today swapping field between two
    fields with identical track sets would reuse stale scores.
-5. The field save path keeps validating against `FIELDS`.
+5. The field save path validates the selection: known ids, no duplicate, the
+   primary is not also adjacent, and at most two adjacents.
+6. `fieldsForProfile(profile)` returns the primary and adjacents;
+   `enabledTracksForFields(tracks, fields)` selects their tracks, and the run,
+   digest, state, learning and discovery use it. `profileHash()` includes
+   `also_fields`, so adding an adjacent re-scores instead of reusing.
 
 All existing tracks get `field: it` in the same PR. That PR is invisible to
 users: same tracks, same scores, one re-score of stored rows because the hash
@@ -388,9 +393,10 @@ tech field's number. Expect parity; a regression means track selection leaked.
 
 1. **Market.** Israel only, per the single `market.yaml`? A second country is a
    separate plan (currency markers, city aliases, clearance patterns).
-2. **Multi-field profiles.** A product designer who codes, or an FP&A analyst
-   with a sales past, gets one exclusion list. Primary-plus-adjacent is a
-   better shape than a long enum; decide before a fourth field.
+2. **Multi-field profiles — resolved.** A profile has one primary field plus up
+   to two adjacents; their tracks are scored together, and learning reads only
+   those fields. The selector offers a checkbox per other field. A third
+   adjacent is refused: it is a different search, not an adjacency.
 3. **Hebrew titles.** Track keywords are English today, which silently drops
    Hebrew-named postings. The corpus should include 10 Hebrew titles per field.
 4. **Who labels.** 90 decisions across three fields. Without them, the learning

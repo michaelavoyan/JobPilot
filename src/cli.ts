@@ -24,14 +24,13 @@ import {
   upsertBoards,
 } from "./storage/db.ts";
 import {
-  enabledTracksForField,
+  fieldsForProfile,
   FIELDS,
-  fieldById,
   loadMarket,
   loadProfile,
   loadTracks,
 } from "./engine/config.ts";
-import { fieldTitleMatcher } from "./engine/filter/title.ts";
+import { fieldsTitleMatcher } from "./engine/filter/title.ts";
 import { backupDatabase, listBackups } from "./storage/backup.ts";
 import { runAll, runCollect, runDigest, runScore } from "./engine/pipeline.ts";
 import { runEval, printStats, funnelLines } from "./engine/report.ts";
@@ -165,8 +164,7 @@ async function main(): Promise<void> {
       let titles: ((title: string) => boolean) | undefined;
       try {
         const profile = loadProfile();
-        const fieldTracks = enabledTracksForField(loadTracks(), profile.field);
-        titles = fieldTitleMatcher(fieldById(profile.field), fieldTracks, market);
+        titles = fieldsTitleMatcher(fieldsForProfile(profile), loadTracks(), market);
       } catch {
         titles = undefined;
       }

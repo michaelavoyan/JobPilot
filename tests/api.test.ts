@@ -249,6 +249,28 @@ test("an unsupported field is refused before it is written", async () => {
   assert.doesNotMatch(readFileSync(join(dir, "profile.yaml"), "utf8"), /medicine/);
 });
 
+test("an adjacent field is written with the primary one", async () => {
+  const res = await fetch(`${base}/api/field`, json({ field: "product", also: ["sales"] }));
+  assert.equal(res.status, 200);
+  const text = readFileSync(join(dir, "profile.yaml"), "utf8");
+  assert.match(text, /field: product/);
+  assert.match(text, /also_fields:/);
+  assert.match(text, /- sales/);
+
+  const cleared = await fetch(`${base}/api/field`, json({ field: "product", also: [] }));
+  assert.equal(cleared.status, 200);
+  assert.doesNotMatch(readFileSync(join(dir, "profile.yaml"), "utf8"), /also_fields:/);
+});
+
+test("a bad adjacent field is refused before it is written", async () => {
+  const before = readFileSync(join(dir, "profile.yaml"), "utf8");
+  for (const also of [["medicine"], ["sales", "finance", "it"], ["product"]]) {
+    const res = await fetch(`${base}/api/field`, json({ field: "product", also }));
+    assert.equal(res.status, 400, `also=${also.join(",")} should be refused`);
+  }
+  assert.equal(readFileSync(join(dir, "profile.yaml"), "utf8"), before);
+});
+
 test("a request from another site is refused", async () => {
   const res = await fetch(`${base}/api/health`, {
     headers: { "sec-fetch-site": "cross-site" },

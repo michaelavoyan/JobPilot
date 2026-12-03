@@ -1,4 +1,5 @@
 import type { Market, Track } from "../config.ts";
+import { DEFAULT_FIELD, fieldById } from "../fields.ts";
 import type { Field } from "../fields.ts";
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
@@ -54,4 +55,27 @@ export function fieldTitleMatcher(
   market?: Market,
 ): (title: string) => boolean {
   return (title) => titleInField(title, field, tracks, market);
+}
+
+/**
+ * The predicate for a primary field and its adjacents: a title counts when it
+ * belongs to any of their tracks, with that field's own exclusions applied.
+ */
+export function fieldsTitleMatcher(
+  fields: string[],
+  tracks: Track[],
+  market?: Market,
+): (title: string) => boolean {
+  const selected = fields
+    .map((id) => fieldById(id))
+    .filter((field): field is Field => Boolean(field));
+  return (title) =>
+    selected.some((field) =>
+      titleInField(
+        title,
+        field,
+        tracks.filter((track) => (track.field ?? DEFAULT_FIELD) === field.id),
+        market,
+      ),
+    );
 }

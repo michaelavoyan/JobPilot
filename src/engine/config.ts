@@ -39,8 +39,10 @@ export interface Profile {
   country: string;
   /** Filename of the CV this profile came from, shown in the UI. */
   cv_file?: string;
-  /** The kind of work being searched for. Only one field is supported today. */
+  /** The primary kind of work being searched for. */
   field?: string;
+  /** Adjacent fields, searched with the primary one. */
+  also_fields?: string[];
   experience: {
     total_years: number;
     management_years: number;
@@ -148,6 +150,7 @@ export function loadProfile(): Profile {
   p.domains = p.domains ?? [];
   p.interests = p.interests ?? [];
   p.field = p.field ?? "it";
+  p.also_fields = Array.isArray(p.also_fields) ? p.also_fields : [];
   p.stack = p.stack ?? [];
   p.ai_practice = p.ai_practice ?? [];
   p.people_management = p.people_management ?? [];
@@ -196,6 +199,37 @@ export function tracksForField(tracks: Track[], field: string | undefined): Trac
   return tracks.filter((track) => (track.field ?? DEFAULT_FIELD) === id);
 }
 
+/**
+ * The write-path guard for a field selection. Returns the message to show, or
+ * null. Adjacency is capped at two: a third field is not "adjacent", it is a
+ * different search.
+ */
+export function invalidFieldSelection(field: string, also: string[]): string | null {
+  const known = new Set(FIELDS.map((entry) => entry.id));
+  if (!known.has(field)) return `unsupported field "${field}"`;
+  if (also.length > 2) return "choose at most two adjacent fields";
+  for (const id of also) {
+    if (!known.has(id)) return `unsupported field "${id}"`;
+    if (id === field) return "the primary field cannot also be adjacent";
+  }
+  if (new Set(also).size !== also.length) return "duplicate adjacent field";
+  return null;
+}
+
+/** Primary field plus adjacent ones, known and de-duplicated. */
+export function fieldsForProfile(profile: {
+  field?: string;
+  also_fields?: string[];
+}): string[] {
+  const known = new Set(FIELDS.map((field) => field.id));
+  const primary =
+    profile.field && known.has(profile.field) ? profile.field : DEFAULT_FIELD;
+  const also = (profile.also_fields ?? []).filter(
+    (id) => known.has(id) && id !== primary,
+  );
+  return [primary, ...new Set(also)];
+}
+
 /** The fields a directory can offer: those with at least one enabled track. */
 export function fieldsWithTracks(tracks: Track[]): Field[] {
   const enabled = tracks.filter((track) => track.enabled);
@@ -212,10 +246,25 @@ export function enabledTracksForField(
   tracks: Track[],
   field: string | undefined,
 ): Track[] {
-  const id = field ?? DEFAULT_FIELD;
-  const selected = tracksForField(tracks, id).filter((track) => track.enabled);
+  return enabledTracksForFields(tracks, [field ?? DEFAULT_FIELD]);
+}
+
+/**
+ * Enabled tracks for a primary field and its adjacents. A field without tracks
+ * contributes nothing; if that leaves no track at all the run fails with the
+ * primary field named.
+ */
+export function enabledTracksForFields(
+  tracks: Track[],
+  fields: string[],
+): Track[] {
+  const selected = tracks.filter(
+    (track) => track.enabled && fields.includes(track.field ?? DEFAULT_FIELD),
+  );
   if (!selected.length) {
-    throw new Error(`config/tracks.yaml: no enabled track for field "${id}"`);
+    throw new Error(
+      `config/tracks.yaml: no enabled track for field "${fields[0] ?? DEFAULT_FIELD}"`,
+    );
   }
   return selected;
 }
@@ -249,6 +298,7 @@ export function profileHash(profile: Profile, tracks: Track[]): string {
     comp_floor: profile.comp_floor,
     locations: profile.locations,
     field: profile.field ?? DEFAULT_FIELD,
+    also_fields: [...(profile.also_fields ?? [])].sort(),
     tracks: tracks.map((t) => ({ key: t.key, brief: t.brief, weight: t.weight })),
   });
   return createHash("sha1").update(payload).digest("hex").slice(0, 16);
