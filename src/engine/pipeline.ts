@@ -9,6 +9,7 @@ import {
   attemptedNames,
   recordAttempts,
   recordBoardYield,
+  reviveProductiveBoards,
   saveScores,
   saveShadowScores,
   shadowedJobIds,
@@ -105,6 +106,10 @@ export async function runCollect(
   } catch (error) {
     warn(`automatic discovery skipped: ${(error as Error).message}`);
   }
+
+  // A board retired by the old rule has postings but was disabled; re-enable it
+  // before reading the directory, so this run collects it.
+  reviveProductiveBoards(db);
 
   // The tenant directory is the only source: filled by discovery, never edited
   // by hand.
