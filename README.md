@@ -73,8 +73,8 @@ Each accepted link is read from the company's public ATS API, not scraped.
 RemoteOK is read directly during collection.
 
 **The site has no company controls, and it grows its own directory.** Before
-collecting, if the browser holds fewer than ten boards and has not looked in the
-last week, it searches for company career pages with the configured search key,
+collecting, if it has not looked in the last week, it searches for company
+career pages with the configured search key,
 probes each board and keeps those with roles in your fields. Owner mode always
 has a key; per-user mode needs one. Without a key the site reads RemoteOK only.
 A larger directory can still be built with the CLI (commands under *The CLI

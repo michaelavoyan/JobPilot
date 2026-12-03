@@ -22,7 +22,6 @@ import { log } from "./util.ts";
  * spends search quota.
  */
 export const AUTO_DISCOVER = {
-  targetBoards: 10,
   intervalDays: 7,
   maxQueries: 12,
   maxBoards: 10,
@@ -30,15 +29,20 @@ export const AUTO_DISCOVER = {
 
 const META_KEY = "auto-discovery.at";
 
-/** Whether a run should spend search queries on the directory. */
+/**
+ * Whether a run should spend search queries on the directory.
+ *
+ * The timer is the only gate. An earlier version also required fewer than ten
+ * boards, which meant an install that already had a directory — every user of
+ * the removed UI — never searched and never wrote a timer, so it could never
+ * start. Growth is bounded by the query and board caps, not by the headcount.
+ */
 export function dueForDiscovery(
-  boardCount: number,
   lastAt: string | undefined,
   now: Date,
   configured: boolean,
 ): boolean {
   if (!configured) return false;
-  if (boardCount >= AUTO_DISCOVER.targetBoards) return false;
   if (!lastAt) return true;
   const last = Date.parse(lastAt);
   if (!Number.isFinite(last)) return true;
@@ -61,7 +65,7 @@ export async function discoverIfDue(
   now: Date = new Date(),
 ): Promise<AutoDiscoverResult | null> {
   const boards = listBoards(db, false);
-  if (!dueForDiscovery(boards.length, getMeta(db, META_KEY), now, searchConfigured())) {
+  if (!dueForDiscovery(getMeta(db, META_KEY), now, searchConfigured())) {
     return null;
   }
 
