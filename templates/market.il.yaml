@@ -59,20 +59,18 @@ exclude_title_patterns:
 
 # Used only for the Hebrew/no-latin fallback during location matching.
 city_aliases:
-  "תל אביב": "Tel Aviv"
-  "תל-אביב": "Tel Aviv"
-  "רמת גן": "Ramat Gan"
-  "הרצליה": "Herzliya"
-  "פתח תקווה": "Petah Tikva"
-  "פתח תקוה": "Petah Tikva"
-  "רעננה": "Ra'anana"
-  "בני ברק": "Bnei Brak"
-  "חולון": "Holon"
-  "נתניה": "Netanya"
-  "חיפה": "Haifa"
-  "ירושלים": "Jerusalem"
-  "רחובות": "Rehovot"
-  "גבעתיים": "Givatayim"
+  "Bnei Brak": "Bnei Brak"
+  "Givatayim": "Givatayim"
+  "Haifa": "Haifa"
+  "Herzliya": "Herzliya"
+  "Holon": "Holon"
+  "Jerusalem": "Jerusalem"
+  "Netanya": "Netanya"
+  "Petah Tikva": "Petah Tikva"
+  "Ra'anana": "Ra'anana"
+  "Ramat Gan": "Ramat Gan"
+  "Rehovot": "Rehovot"
+  "Tel Aviv": "Tel Aviv"
   "Acre": "Acre"
   "Afula": "Afula"
   "Arad": "Arad"
@@ -139,9 +137,6 @@ city_aliases:
   "Yavne": "Yavne"
   "Yehud-Monosson": "Yehud-Monosson"
   "Yokneam Illit": "Yokneam Illit"
-  "remote": "Remote"
-  "מרחוק": "Remote"
-  "היברידי": "Hybrid"
 
 # A remote posting restricted to one of these regions is not remote for a
 # candidate in this market. "Worldwide" / "anywhere" overrides the list.
