@@ -170,3 +170,39 @@ test("a pruned board can be revived by name or wholesale", () => {
   assert.equal(reviveBoards(db), 1);
   assert.equal(listBoards(db).length, 2);
 });
+
+test("a board with an old good score is not retired for being quiet", () => {
+  const db = dbWithBoards();
+  seedDead(db, "greenhouse", "b", 13);
+  upsertJobs(db, [job("b1", "Beta")]);
+  saveScores(db, [{ jobId: "b1", track: "b", score: 90, reasons: [], flags: [] }], "m", "h");
+  // The score belongs to an earlier run, not this one.
+  db.prepare("UPDATE scores SET scored_at = ?").run(
+    new Date(Date.now() - 30 * 86_400_000).toISOString(),
+  );
+
+  const result = recordBoardYield(db, {
+    at: new Date().toISOString(),
+    runStart: new Date().toISOString(),
+    threshold: 65,
+    scored: true,
+  });
+
+  assert.deepEqual(result.retired, [], "a productive board is not empty");
+  assert.equal(result.rows.find((r) => r.name === "Beta")?.eligible, 1);
+});
+
+test("boards retired by the old per-run rule are re-enabled once", () => {
+  const db = dbWithBoards();
+  upsertJobs(db, [job("b1", "Beta")]);
+  db.prepare("UPDATE boards SET enabled = 0 WHERE ident = 'b'").run();
+
+  recordBoardYield(db, {
+    at: new Date().toISOString(),
+    runStart: new Date().toISOString(),
+    threshold: 65,
+    scored: true,
+  });
+
+  assert.ok(listBoards(db, false).find((b) => b.ident === "b")?.enabled);
+});
