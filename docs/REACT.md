@@ -277,6 +277,11 @@ until the last one, so `main` stayed usable and releasable throughout.
 | **R5** | SSE run stream and Find jobs |
 | **R6** | parity, flag removed, legacy page and its tests deleted, screenshot regenerated |
 
+Later, the **Companies** step and **Find more companies** were removed: the URL
+contract confused more than it helped, and the directory is data that the CLI
+builds. The page now reads whatever boards its database holds; see
+[`WEB.md`](./WEB.md).
+
 Two defects were found by running the built page rather than by the suite:
 
 1. **A posting scored in two tracks came back twice.** `scores` is keyed by

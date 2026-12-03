@@ -55,6 +55,10 @@ directory with the CLI (`npm run discover-web`, `npm run discover-list`,
 `npm run discover -- <url>`) and bring it in with **Import data**, or start from
 an existing database.
 
+In owner mode Settings is not rendered, and **Import data** lives inside it, so
+that mode has no way to bring a directory in. It reads RemoteOK only until the
+data controls move out of Settings.
+
 ## Where the data lives
 
 | Data | Place |
