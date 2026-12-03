@@ -5,6 +5,8 @@
 # student) live in the market file, and roles from another field (sales,
 # marketing, recruiting) are excluded by the field itself.
 
+version: 2
+
 tracks:
   # --- B: the volume track. Highest expected value. ---
   b_senior_em:

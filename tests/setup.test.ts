@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { parse } from "yaml";
 import { availableMarkets, initConfig, mergeTracksConfig } from "../src/engine/setup.ts";
 import { templatesDir } from "../src/engine/util.ts";
 
@@ -104,4 +105,44 @@ test("a track is added before a later top-level key", () => {
   assert.ok(merged);
   const lines = merged.split("\n");
   assert.ok(lines.indexOf("other:") > lines.indexOf("  p:"), "the new track stays inside tracks");
+});
+
+test("a version bump adds shipped keywords to tracks the install already has", () => {
+  const stored = [
+    "tracks:",
+    "  b:",
+    "    field: it",
+    "    label: B",
+    "    title_include: [engineering manager, my own title]",
+    "",
+  ].join("\n");
+  const template = [
+    "version: 2",
+    "tracks:",
+    "  b:",
+    "    field: it",
+    "    label: B",
+    "    title_include: [engineering manager, מנהל פיתוח]",
+    "",
+  ].join("\n");
+
+  const merged = mergeTracksConfig(stored, template);
+  assert.ok(merged, "an older version is upgraded");
+  const doc = parse(merged) as {
+    version: number;
+    tracks: { b: { title_include: string[] } };
+  };
+  assert.equal(doc.version, 2);
+  assert.deepEqual(doc.tracks.b.title_include, [
+    "engineering manager",
+    "my own title",
+    "מנהל פיתוח",
+  ]);
+});
+
+test("an upgraded file is not rewritten on the next boot", () => {
+  const template = "version: 2\ntracks:\n  b:\n    title_include: [a]\n";
+  const upgraded = mergeTracksConfig("tracks:\n  b:\n    title_include: [a]\n", template);
+  assert.ok(upgraded);
+  assert.equal(mergeTracksConfig(upgraded, template), null);
 });
