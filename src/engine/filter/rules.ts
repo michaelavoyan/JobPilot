@@ -79,6 +79,26 @@ export function hardFilter(
         scope.includes(norm(region)),
       );
       if (denied) return { ok: false, reason: `remote_region:${denied}`, flags };
+
+      // "Remote" alone says nothing about where. Anything else — a city, a
+      // country, a region — must be in this market, or the role is not remote
+      // for this candidate.
+      const remainder = scope
+        .replace(/\b(remote|fully|work from home|wfh|distributed|hybrid)\b/g, "")
+        .replace(/[^a-z\u0590-\u05FF]/g, "");
+      if (remainder) {
+        const home = [
+          ...(market.country_names ?? []),
+          ...Object.values(market.city_aliases ?? {}),
+          ...profile.locations.allowed,
+          ...profile.locations.regions,
+        ]
+          .filter((token) => token && token !== "Remote" && token !== "Hybrid")
+          .map(norm);
+        if (!home.some((token) => scope.includes(token))) {
+          return { ok: false, reason: `remote_outside:${scope}`, flags };
+        }
+      }
     }
     flags.push("remote");
   } else if (job.locations.length === 0) {

@@ -99,7 +99,7 @@ Each posting is tested against every enabled track of the field you chose:
 | title include / exclude | "Sales Manager", "VP", "Data Scientist" |
 | field | per field: Hi-Tech rejects sales, legal, finance, support and design; Product & Design rejects engineering, sales, recruiting and finance; Sales rejects engineering, product and finance; Finance rejects engineering, product, sales and marketing |
 | seniority traps | intern, junior, student |
-| location | outside your commute radius (when one is set), or an excluded remote region |
+| location | outside your commute radius (when one is set); a remote role must be worldwide or scoped to Israel, not to a foreign city or region |
 | clearance | roles that require one you do not hold |
 
 A salary floor rejects only when both sides are known, and never a posting that

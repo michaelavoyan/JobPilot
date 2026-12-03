@@ -135,7 +135,7 @@ test("rejects out-of-radius on-site roles but keeps remote ones", () => {
   assert.equal(far.ok, false);
   assert.equal(far.reason, "location");
 
-  const remote = hardFilter(job({ locations: ["Beer Sheva"], remote: true }), emTrack, profile, market);
+  const remote = hardFilter(job({ locations: ["Remote"], remote: true }), emTrack, profile, market);
   assert.equal(remote.ok, true);
 });
 
@@ -225,4 +225,25 @@ test("flags thin descriptions instead of rejecting them", () => {
   const v = hardFilter(job({ description: "short" }), emTrack, profile, market);
   assert.equal(v.ok, true);
   assert.ok(v.flags.includes("insufficient_text"));
+});
+
+test("a remote role tied to a foreign city is rejected", () => {
+  const kyiv = hardFilter(
+    job({ remote: true, locations: ["Kyiv"] }),
+    emTrack,
+    profile,
+    market,
+  );
+  assert.equal(kyiv.ok, false);
+  assert.match(String(kyiv.reason), /^remote_outside:/);
+});
+
+test("a remote role tied to an Israeli city is kept", () => {
+  const israel = hardFilter(
+    job({ remote: true, locations: ["Tel Aviv"] }),
+    emTrack,
+    profile,
+    market,
+  );
+  assert.equal(israel.ok, true);
 });
