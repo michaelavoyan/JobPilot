@@ -54,6 +54,55 @@ test("the LLM proxy forwards to the owner provider and returns the text", async 
   }
 });
 
+test("OpenCode requests carry a stable session header", async () => {
+  const seen: (string | null)[] = [];
+  stubFetch((_url, init) => {
+    seen.push(new Headers(init?.headers).get("x-opencode-session"));
+    return new Response(
+      JSON.stringify({ choices: [{ message: { content: "ok" } }], usage: {} }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  });
+
+  try {
+    const owner = env({
+      OWNER_LLM_PROVIDER: "opencode",
+      OWNER_LLM_MODEL: "opencode-model",
+      OWNER_LLM_KEY: "secret-key",
+    });
+    await worker.fetch(
+      new Request("https://jobpilot.example/api/llm", {
+        method: "POST",
+        body: JSON.stringify({ user: "u" }),
+      }),
+      owner,
+    );
+    assert.match(String(seen[0]), /^[0-9a-f-]{8,}$/, "a request without a session gets one");
+
+    await worker.fetch(
+      new Request("https://jobpilot.example/api/llm", {
+        method: "POST",
+        headers: { "x-opencode-session": "run-12345678" },
+        body: JSON.stringify({ user: "u" }),
+      }),
+      owner,
+    );
+    assert.equal(seen[1], "run-12345678", "the page's session is preserved for caching");
+
+    await worker.fetch(
+      new Request("https://jobpilot.example/api/llm", {
+        method: "POST",
+        headers: { "x-opencode-session": "bad header" },
+        body: JSON.stringify({ user: "u" }),
+      }),
+      owner,
+    );
+    assert.match(String(seen[2]), /^[0-9a-f-]{8,}$/, "an invalid session is replaced, not forwarded");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
 test("the search proxy returns Serper links", async () => {
   stubFetch(() =>
     new Response(JSON.stringify({ organic: [{ link: "https://jobs.lever.co/acme" }] }), {
