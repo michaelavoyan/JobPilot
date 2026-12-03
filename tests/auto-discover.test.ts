@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { discoverIfDue, dueForDiscovery } from "../src/engine/auto-discover.ts";
 import { loadMarket } from "../src/engine/config.ts";
-import { getMeta, listBoards, open, upsertBoards } from "../src/storage/db.ts";
+import { getMeta, listBoards, open, setMeta, upsertBoards } from "../src/storage/db.ts";
 import { configDir, setConfigDir, templatesDir } from "../src/engine/util.ts";
 
 test("discovery is due when configured and the week has passed", () => {
@@ -125,6 +125,40 @@ test("a small directory is filled before collection, then left alone for a week"
 
     const second = await discoverIfDue(db, market);
     assert.equal(second, null, "the same week does not search again");
+  } finally {
+    globalThis.fetch = realFetch;
+    setConfigDir(before);
+    rmSync(dir, { recursive: true, force: true });
+    if (key === undefined) delete process.env.SERPER_API_KEY;
+    else process.env.SERPER_API_KEY = key;
+  }
+});
+
+test("a discovery rule change runs once even inside the week", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "jobpilot-auto-rules-"));
+  writeFileSync(join(dir, "market.yaml"), readFileSync(join(templatesDir(), "market.il.yaml"), "utf8"));
+  writeFileSync(join(dir, "profile.yaml"), "name: Test\nfield: it\nexperience: { total_years: 19, management_years: 9 }\n");
+  writeFileSync(join(dir, "tracks.yaml"), "tracks:\n  b:\n    field: it\n    title_include: [engineering manager]\n");
+
+  const before = configDir();
+  const key = process.env.SERPER_API_KEY;
+  const realFetch = globalThis.fetch;
+  process.env.SERPER_API_KEY = "test-key";
+  setConfigDir(dir);
+  globalThis.fetch = (async (input: unknown) => {
+    const body = String(input).includes("google.serper.dev")
+      ? { organic: [{ link: "https://boards.greenhouse.io/newco" }] }
+      : { jobs: [{ title: "Engineering Manager" }] };
+    return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
+  }) as typeof fetch;
+
+  try {
+    const db = open(":memory:");
+    setMeta(db, "auto-discovery.at", new Date().toISOString());
+    const result = await discoverIfDue(db, loadMarket());
+    assert.deepEqual(result, { added: 1, matchedRoles: 1 });
+    assert.equal(getMeta(db, "auto-discovery.rules"), "2");
+    assert.equal(await discoverIfDue(db, loadMarket()), null);
   } finally {
     globalThis.fetch = realFetch;
     setConfigDir(before);

@@ -23,9 +23,12 @@ import { log } from "./util.ts";
  */
 export const AUTO_DISCOVER = {
   intervalDays: 7,
+  /** Bump when the discovery rule changes; a new rule runs once immediately. */
+  rulesVersion: "2",
 } as const;
 
 const META_KEY = "auto-discovery.at";
+const RULES_KEY = "auto-discovery.rules";
 
 /**
  * Whether a run should spend search queries on the directory.
@@ -63,7 +66,9 @@ export async function discoverIfDue(
   now: Date = new Date(),
 ): Promise<AutoDiscoverResult | null> {
   const boards = listBoards(db, false);
-  if (!dueForDiscovery(getMeta(db, META_KEY), now, searchConfigured())) {
+  const rulesCurrent = getMeta(db, RULES_KEY) === AUTO_DISCOVER.rulesVersion;
+  if (!rulesCurrent && !searchConfigured()) return null;
+  if (rulesCurrent && !dueForDiscovery(getMeta(db, META_KEY), now, searchConfigured())) {
     return null;
   }
 
@@ -112,6 +117,7 @@ export async function discoverIfDue(
     0,
   );
   setMeta(db, META_KEY, now.toISOString());
+  setMeta(db, RULES_KEY, AUTO_DISCOVER.rulesVersion);
 
   if (fresh.length) {
     log(
