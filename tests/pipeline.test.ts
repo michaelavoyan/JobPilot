@@ -38,7 +38,7 @@ function quietConfigDir(): string {
       "  remoteok: { enabled: false }",
       "clearance_patterns: []",
       "exclude_title_patterns: []",
-      "city_aliases: {}",
+      "city_aliases: { \"Tel Aviv\": \"Tel Aviv\" }",
       "remote_deny_regions: []",
     ].join("\n"),
     "utf8",
