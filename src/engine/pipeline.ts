@@ -19,7 +19,13 @@ import {
   upsertBoards,
   upsertJobs,
 } from "../storage/db.ts";
-import { loadMarket, loadProfile, loadTracks, profileHash } from "./config.ts";
+import {
+  enabledTracksForField,
+  loadMarket,
+  loadProfile,
+  loadTracks,
+  profileHash,
+} from "./config.ts";
 import { collect } from "./ingest/index.ts";
 import { boardToCompany } from "./discovery.ts";
 import { hardFilter } from "./filter/rules.ts";
@@ -134,7 +140,7 @@ export async function runScore(
 ): Promise<ScoreSummary> {
   const d = withDeps(deps);
   const profile = d.loadProfile();
-  const tracks = d.loadTracks().filter((t) => t.enabled);
+  const tracks = enabledTracksForField(d.loadTracks(), profile.field);
   const pHash = profileHash(profile, tracks);
 
   // Editing profile.yaml or tracks.yaml invalidates stored scores by design.
@@ -350,7 +356,8 @@ export interface DigestSummary {
 
 export async function runDigest(db: Db, deps: Partial<PipelineDeps> = {}): Promise<DigestSummary> {
   const d = withDeps(deps);
-  const tracks = d.loadTracks().filter((t) => t.enabled);
+  const profile = d.loadProfile();
+  const tracks = enabledTracksForField(d.loadTracks(), profile.field);
   const minScore = numEnv("MIN_SCORE", 65);
   const maxRows = numEnv("MAX_DIGEST_ROWS", 15);
 

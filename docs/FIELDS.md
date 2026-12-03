@@ -1,7 +1,8 @@
 # Fields: Product & Design, Sales & CS, Finance & Accounting / FP&A
 
-Status: **plan, no code**. It describes what end-to-end support for three more
-fields costs, in the order the changes must land.
+Status: **step 1 is implemented** (track schema and field selection); steps 2–8
+are the plan below. It describes what end-to-end support for three more fields
+costs, in the order the changes must land.
 
 Assumption, stated so it can be rejected: the market stays Israel (one
 `market.yaml`), a profile has one field, and every field uses the existing
