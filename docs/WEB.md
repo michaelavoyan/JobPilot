@@ -47,6 +47,14 @@ keeps both the field and its adjacents, because a CV cannot express them.
 
 `./start.sh` (the optional Node page) uses the same gate.
 
+## Companies
+
+The page has no company management: boards come from the database it opens. A
+fresh install has none, so a run collects only the global RemoteOK feed. Build a
+directory with the CLI (`npm run discover-web`, `npm run discover-list`,
+`npm run discover -- <url>`) and bring it in with **Import data**, or start from
+an existing database.
+
 ## Where the data lives
 
 | Data | Place |

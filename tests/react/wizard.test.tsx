@@ -165,39 +165,6 @@ test("the country dropdown offers the configured markets and selects the active 
   ).toBe(true);
 });
 
-test("the companies step reports the directory size and adds a URL", async () => {
-  const server = fakeServer();
-  const { container } = renderWithClient(<App />);
-
-  expect(await screen.findByText("28 companies")).toBeTruthy();
-  const add = screen.getByRole("button", { name: "Add" }) as HTMLButtonElement;
-  expect(add.disabled).toBe(true);
-
-  const input = container.querySelector("#companyUrl") as HTMLInputElement;
-  fireEvent.change(input, { target: { value: "https://jobs.lever.co/acme" } });
-  expect(add.disabled).toBe(false);
-  fireEvent.click(add);
-
-  expect(await screen.findByText("29 companies")).toBeTruthy();
-  expect(input.value).toBe("");
-  expect(
-    server.calls.some(
-      (call) =>
-        call.url.includes("/api/discover") && call.body?.includes("jobs.lever.co/acme"),
-    ),
-  ).toBe(true);
-});
-
-test("an empty directory is explained instead of showing a bare zero", async () => {
-  fakeServer({ boards: 0, jobs: [] });
-  const { container } = renderWithClient(<App />);
-
-  await waitFor(() => {
-    expect(container.querySelector("#companiesNote")?.textContent).toMatch(/No companies yet/);
-  });
-  expect(container.querySelector("#companiesNote")?.className).toMatch(/warn/);
-});
-
 test("interests render as chips inside the field", async () => {
   fakeServer({ interests: ["platform engineering"] });
   const { container } = renderWithClient(<App />);

@@ -1,5 +1,4 @@
 import { SearchRun } from "../RunControls.tsx";
-import { CompaniesStep } from "./CompaniesStep.tsx";
 import { CvStep } from "./CvStep.tsx";
 import { FieldStep } from "./FieldStep.tsx";
 import { InterestsStep } from "./InterestsStep.tsx";
@@ -16,7 +15,6 @@ export function Wizard({ settingsOn = true }: { settingsOn?: boolean }) {
       <CvStep />
       <FieldStep />
       <MarketStep />
-      <CompaniesStep />
       <InterestsStep />
       {settingsOn && <SettingsPanel />}
       <SearchRun />

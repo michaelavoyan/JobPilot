@@ -79,8 +79,8 @@ src/
       SettingsPanel.tsx    keys (autosaved), .env import, export/import
       Privacy.tsx          your-data notice, opened from the CV step and footer
       Toast.tsx
-      RunControls.tsx      Find jobs, Find more companies
-      wizard/              Cv, Field, Market, Companies, Interests
+      RunControls.tsx      Find jobs and the live run status
+      wizard/              Cv, Field, Market, Interests
       matches/             Matches, JobCard
       hidden/              HiddenPanel, HiddenRow
       learning/            LearningPanel, ConstraintRow
@@ -207,7 +207,6 @@ App
 │  │  ├─ CvStep           upload, drag-and-drop, read status
 │  │  ├─ FieldStep        the one supported field, locked
 │  │  ├─ MarketStep       country, currency and period
-│  │  ├─ CompaniesStep    URL + Add, directory size
 │  │  ├─ InterestsStep    chips: comma, Enter, blur, backspace
 │  │  └─ SearchRun        Find jobs, live status, funnel
 │  └─ Matches
@@ -237,7 +236,7 @@ CSS Modules are a reasonable later step if collisions appear; not now.
 | Layer | Runner | Notes |
 |---|---|---|
 | engine, server, storage | `node:test` | offline; 393 tests |
-| components and hooks | Vitest + Testing Library | jsdom; fetch stubbed at `api/client.ts`; 83 tests in 11 files |
+| components and hooks | Vitest + Testing Library | jsdom; fetch stubbed at `api/client.ts`; 68 tests in 11 files |
 | screenshot | Playwright | points at the built page |
 
 The legacy suite was a parity checklist: every one of its 40 assertions was
@@ -273,9 +272,9 @@ until the last one, so `main` stayed usable and releasable throughout.
 | **R0** | Vite, React, the flag, two static roots, shared package, CI build; legacy unchanged and still default |
 | **R1** | DTOs, typed client, query cache, header; server payloads annotated with the shared types |
 | **R2** | matches, job cards, optimistic decisions with Undo, hidden panel; bundle 265 KB |
-| **R3** | the five wizard steps; profile writes share one mutation key |
+| **R3** | the wizard steps; profile writes share one mutation key |
 | **R4** | learning panel: gates, Use it, comparison, constraints; shared min-score store |
-| **R5** | SSE run stream, Find jobs, Find more companies |
+| **R5** | SSE run stream and Find jobs |
 | **R6** | parity, flag removed, legacy page and its tests deleted, screenshot regenerated |
 
 Two defects were found by running the built page rather than by the suite:
