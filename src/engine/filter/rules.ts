@@ -3,16 +3,9 @@ import type { Market, Profile, Track } from "../config.ts";
 import { toMonthly } from "../enrich/comp.ts";
 import { inRadius } from "../enrich/location.ts";
 import { fieldById } from "../fields.ts";
+import { matchesAny } from "./title.ts";
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
-
-function matchesAny(haystack: string, needles: string[]): string | undefined {
-  for (const needle of needles) {
-    if (!needle) continue;
-    if (haystack.includes(norm(needle))) return needle;
-  }
-  return undefined;
-}
 
 /**
  * Pure function. No clock, no network, no database — which is why it can be

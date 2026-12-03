@@ -1,8 +1,7 @@
 # Fields: Product & Design, Sales & CS, Finance & Accounting / FP&A
 
-Status: **steps 1–4 are implemented** (track schema, field selection, Product &
-Design, Sales & Customer Success, Finance & Accounting); steps 5–8 are the plan
-below. It describes what end-to-end support for
+Status: **steps 1–5 are implemented** (track schema, field selection, the three
+fields, and field-aware discovery); steps 6–8 are the plan below. It describes what end-to-end support for
 three more fields costs, in the order the changes must land.
 
 Assumption, stated so it can be rejected: the market stays Israel (one
@@ -201,8 +200,7 @@ field that would fail at run time. A local CLI install owns its
 
 Two separate problems:
 
-**Acceptance.** Verification currently counts all roles on a board
-(`countJobs`). Make it count roles whose titles match the field's tracks:
+**Acceptance.** Verification counted all roles on a board (`countJobs`). Make it count roles whose titles match the field's tracks:
 
 ```
 countMatchingJobs(ats, payload) → titles filtered by
@@ -216,7 +214,8 @@ countMatchingJobs(ats, payload) → titles filtered by
   the run cannot drift.
 - Bands apply to the **matched** count, not the total.
 - Report both numbers (`openRoles`, `matchedRoles`) in the discovery summary;
-  persist nothing new, so no migration.
+  persist nothing new, so no migration. A directory without a readable profile
+  falls back to counting every role, so the seeding path is unchanged.
 - Keep the old behaviour for boards already stored: a field change must not
   delete the directory.
 

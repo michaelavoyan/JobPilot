@@ -12,7 +12,10 @@ export interface Candidate {
 
 export interface FoundBoard extends Candidate {
   name: string;
+  /** Every open role the board reports. */
   openRoles: number;
+  /** Roles whose titles match the selected field; equals openRoles without a filter. */
+  matchedRoles?: number;
   token?: string;
 }
 
@@ -196,10 +199,38 @@ function atsUrl(c: Candidate): string {
   }
 }
 
-function countJobs(ats: string, data: unknown): number {
-  if (ats === "lever") return Array.isArray(data) ? data.length : 0;
-  const jobs = (data as { jobs?: unknown[] })?.jobs;
-  return Array.isArray(jobs) ? jobs.length : 0;
+/** The titles a board publishes, in the shape its platform uses. */
+export function boardTitles(ats: string, data: unknown): string[] {
+  if (ats === "lever") {
+    return Array.isArray(data)
+      ? data.map((job) => String((job as { text?: string })?.text ?? ""))
+      : [];
+  }
+  if (ats === "comeet") {
+    return Array.isArray(data)
+      ? data.map((position) => String((position as { name?: string })?.name ?? ""))
+      : [];
+  }
+  const jobs = (data as { jobs?: { title?: string }[] })?.jobs;
+  return Array.isArray(jobs) ? jobs.map((job) => String(job?.title ?? "")) : [];
+}
+
+/**
+ * Counts the roles on a board, and how many of them belong to the field. With
+ * no matcher every role counts, which is the old behaviour for a directory
+ * without a profile to read.
+ */
+export function countRoles(
+  ats: string,
+  data: unknown,
+  titles?: (title: string) => boolean,
+): { total: number; matched: number } {
+  const list = boardTitles(ats, data);
+  const total = list.length;
+  return {
+    total,
+    matched: titles ? list.filter((title) => title && titles(title)).length : total,
+  };
 }
 
 async function comeetToken(slug: string, uid: string): Promise<string | undefined> {
@@ -242,6 +273,8 @@ export interface DiscoverOptions {
   maxBoards?: number;
   /** Injected by tests; production uses the configured provider. */
   searchFn?: (query: string) => Promise<string[]>;
+  /** Restricts acceptance to boards with at least one role in this field. */
+  titles?: (title: string) => boolean;
 }
 
 export interface DiscoverResult {
@@ -299,14 +332,27 @@ export async function discoverCompanies(opts: DiscoverOptions): Promise<Discover
           const data = await getJson(
             `https://www.comeet.co/careers-api/2.0/company/${encodeURIComponent(candidate.uid!)}/positions?token=${encodeURIComponent(token)}`,
           );
-          const n = Array.isArray(data) ? data.length : 0;
-          if (n > 0) verified.push({ ...candidate, name: displayName(candidate.uid!), openRoles: n, token });
+          const count = countRoles(candidate.ats, data, opts.titles);
+          if (count.matched > 0) {
+            verified.push({
+              ...candidate,
+              name: displayName(candidate.uid!),
+              openRoles: count.total,
+              matchedRoles: count.matched,
+              token,
+            });
+          }
           continue;
         }
         const data = await getJson(atsUrl(candidate));
-        const n = countJobs(candidate.ats, data);
-        if (n > 0) {
-          verified.push({ ...candidate, name: displayName(candidate.slug!), openRoles: n });
+        const count = countRoles(candidate.ats, data, opts.titles);
+        if (count.matched > 0) {
+          verified.push({
+            ...candidate,
+            name: displayName(candidate.slug!),
+            openRoles: count.total,
+            matchedRoles: count.matched,
+          });
         }
       } catch {
         /* a dead board is not an error worth reporting */
@@ -315,8 +361,9 @@ export async function discoverCompanies(opts: DiscoverOptions): Promise<Discover
   }
   await Promise.all(Array.from({ length: Math.min(8, candidates.length || 1) }, worker));
 
-  const inBand = verified.filter((b) => inBands(b.openRoles, opts.bands));
-  inBand.sort((a, b) => b.openRoles - a.openRoles);
+  const roleCount = (board: FoundBoard) => board.matchedRoles ?? board.openRoles;
+  const inBand = verified.filter((board) => inBands(roleCount(board), opts.bands));
+  inBand.sort((a, b) => roleCount(b) - roleCount(a));
 
   const boards = (opts.maxBoards ? inBand.slice(0, opts.maxBoards) : inBand).map((b) => ({
     ...b,

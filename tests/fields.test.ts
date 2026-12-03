@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { hardFilter } from "../src/engine/filter/rules.ts";
 import { fieldsWithTracks, loadTracks, tracksForField } from "../src/engine/config.ts";
 import { fieldById } from "../src/engine/fields.ts";
+import { fieldTitleMatcher } from "../src/engine/filter/title.ts";
 import type { Market, Profile, Track } from "../src/engine/config.ts";
 import type { Job } from "../src/engine/types.ts";
 import { configDir, setConfigDir, templatesDir } from "../src/engine/util.ts";
@@ -243,4 +244,27 @@ test("only fields with tracks are offered", () => {
     fieldsWithTracks(onlyTech).map((field) => field.id),
     ["it"],
   );
+});
+
+test("discovery accepts a board for the roles in its field", () => {
+  const product = fieldTitleMatcher(
+    fieldById("product"),
+    tracksForField(tracks, "product"),
+    market,
+  );
+  assert.equal(product("Senior Product Designer"), true);
+  assert.equal(product("Software Engineer"), false);
+  assert.equal(product("Junior Product Manager"), false, "seniority traps do not count");
+
+  const sales = fieldTitleMatcher(fieldById("sales"), tracksForField(tracks, "sales"), market);
+  assert.equal(sales("Account Executive"), true);
+  assert.equal(sales("Sales Engineer"), false);
+
+  const finance = fieldTitleMatcher(
+    fieldById("finance"),
+    tracksForField(tracks, "finance"),
+    market,
+  );
+  assert.equal(finance("Financial Controller"), true);
+  assert.equal(finance("Document Controller"), false);
 });

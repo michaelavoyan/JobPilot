@@ -35,11 +35,13 @@ import {
 import {
   enabledTracksForField,
   FIELDS,
+  fieldById,
   fieldsWithTracks,
   loadMarket,
   loadProfile,
   loadTracks,
 } from "../engine/config.ts";
+import { fieldTitleMatcher } from "../engine/filter/title.ts";
 import { initConfig } from "../engine/setup.ts";
 import { mergeShippedTracks } from "./templates.ts";
 import type {
@@ -297,10 +299,26 @@ export class Backend {
         }
         const bands = parseBands(parsed.searchParams.get("bands") ?? "1-20,21-100");
         const market = loadMarket();
+
+        // Boards are accepted for the roles they have in the profile's field;
+        // a page without a profile falls back to counting every role.
+        let titles: ((title: string) => boolean) | undefined;
+        try {
+          const profile = loadProfile();
+          titles = fieldTitleMatcher(
+            fieldById(profile.field),
+            enabledTracksForField(loadTracks(), profile.field),
+            market,
+          );
+        } catch {
+          titles = undefined;
+        }
+
         const result = await discoverCompanies({
           market,
           cities: marketCities(market),
           bands,
+          titles,
         });
         const before = listBoards(this.db).length;
         const stored = upsertBoards(
