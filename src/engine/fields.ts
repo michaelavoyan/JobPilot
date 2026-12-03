@@ -70,6 +70,30 @@ export const FIELDS: Field[] = [
       "product management, product design and user research — the people who " +
       "decide what to build and how it feels, not the engineers who build it",
   },
+  {
+    id: "sales",
+    label: "Sales & Customer Success",
+    excludeTitles: [
+      "software engineer",
+      "backend",
+      "frontend",
+      "devops",
+      "data scientist",
+      "qa engineer",
+      "product manager",
+      "product designer",
+      "ux researcher",
+      "accountant",
+      "financial analyst",
+      "controller",
+      "recruiter",
+      "marketing manager",
+      "engineering manager",
+    ],
+    context:
+      "quota-carrying and customer-facing revenue roles — account executives, " +
+      "SDRs, customer success — not engineering, product or finance",
+  },
 ];
 
 export const DEFAULT_FIELD = FIELDS[0].id;

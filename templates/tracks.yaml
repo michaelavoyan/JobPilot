@@ -150,3 +150,70 @@ tracks:
     title_exclude:
       - market research
       - clinical research
+
+  # --- Sales & Customer Success --------------------------------------------
+  # Revenue roles, not engineering and not support. The field excludes the
+  # engineering, product and finance titles each track would otherwise catch.
+
+  s_ae:
+    field: sales
+    label: "Account Executive"
+    enabled: true
+    weight: 1.0
+    order: 1
+    brief: >
+      A quota-carrying seller owning a territory or a segment: discovery,
+      proposal, negotiation and close. Not an SDR and not a support role.
+    title_include:
+      - account executive
+      - account manager
+      - sales executive
+      - enterprise sales
+      - mid-market sales
+      - sales lead
+    title_exclude:
+      - accountant
+      - accounting
+      - customer success
+      - sales development
+
+  s_sdr:
+    field: sales
+    label: "SDR / BDR"
+    enabled: true
+    weight: 0.8
+    order: 2
+    brief: >
+      A pipeline role: outbound prospecting, qualification and handoff to
+      account executives. Not a partnerships or business-development manager.
+    title_include:
+      - sales development
+      - business development representative
+      - sdr
+      - bdr
+      - lead generation
+    title_exclude:
+      - business development manager
+      - partnerships
+      - account executive
+
+  s_csm:
+    field: sales
+    label: "Customer Success"
+    enabled: true
+    weight: 1.0
+    order: 3
+    brief: >
+      An owner of existing accounts: adoption, renewals and expansion. Not
+      break-fix support and not a call centre.
+    title_include:
+      - customer success
+      - client success
+      - csm
+      - onboarding manager
+      - renewals
+      - technical account manager
+    title_exclude:
+      - customer support
+      - technical support
+      - call center
