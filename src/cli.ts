@@ -23,7 +23,14 @@ import {
   STAGES,
   upsertBoards,
 } from "./storage/db.ts";
-import { loadMarket, loadProfile, loadTracks } from "./engine/config.ts";
+import {
+  enabledTracksForField,
+  fieldById,
+  loadMarket,
+  loadProfile,
+  loadTracks,
+} from "./engine/config.ts";
+import { fieldTitleMatcher } from "./engine/filter/title.ts";
 import { backupDatabase, listBackups } from "./storage/backup.ts";
 import { runAll, runCollect, runDigest, runScore } from "./engine/pipeline.ts";
 import { runEval, printStats, funnelLines } from "./engine/report.ts";
@@ -150,10 +157,23 @@ async function main(): Promise<void> {
       const cities = marketCities(market);
 
       log(`searching ${cities.length} cities across 4 ATS platforms…`);
-      const result = await discoverCompanies({ market, cities, bands, maxBoards });
+
+      // Accept a board for the roles it has in the profile's field. Without a
+      // profile — a fresh install seeding the directory — every role counts.
+      let titles: ((title: string) => boolean) | undefined;
+      try {
+        const profile = loadProfile();
+        const fieldTracks = enabledTracksForField(loadTracks(), profile.field);
+        titles = fieldTitleMatcher(fieldById(profile.field), fieldTracks, market);
+      } catch {
+        titles = undefined;
+      }
+
+      const result = await discoverCompanies({ market, cities, bands, maxBoards, titles });
 
       for (const board of result.boards) {
-        log(`  ${String(board.openRoles).padStart(4)} roles  ${board.ats.padEnd(10)} ${board.name}`);
+        const roles = board.matchedRoles ?? board.openRoles;
+        log(`  ${String(roles).padStart(4)} roles  ${board.ats.padEnd(10)} ${board.name}`);
       }
       for (const error of result.errors.slice(0, 5)) warn(error);
 

@@ -11,7 +11,8 @@ import {
 } from "../../storage/db.ts";
 import { discoverFromList } from "../discover-list.ts";
 import { discoverCompanies, marketCities, parseBands, searchConfigured } from "../discovery.ts";
-import { loadMarket } from "../config.ts";
+import { enabledTracksForField, fieldById, loadMarket, loadProfile, loadTracks } from "../config.ts";
+import { fieldTitleMatcher } from "../filter/title.ts";
 import { runCollect, runDigest, runScore } from "../pipeline.ts";
 import { join } from "node:path";
 import { backupDatabase } from "../../storage/backup.ts";
@@ -81,12 +82,24 @@ export async function executePlan(
           // Search finds companies by query. It is the precise path and the
           // only one that can reach boards the public lists do not name.
           const market = d.loadMarket();
+          let titles: ((title: string) => boolean) | undefined;
+          try {
+            const profile = loadProfile();
+            titles = fieldTitleMatcher(
+              fieldById(profile.field),
+              enabledTracksForField(loadTracks(), profile.field),
+              market,
+            );
+          } catch {
+            titles = undefined;
+          }
           const found = await d.discoverCompanies({
             market,
             cities: marketCities(market),
             bands: parseBands(env("AGENT_BANDS") ?? "1-20,21-100"),
             maxQueries: numEnv("AGENT_MAX_QUERIES", 40),
             maxBoards: policy.discoveryLimit,
+            titles,
           });
           const fresh = found.boards.filter(
             (b) => !boards.some((x) => x.ats === b.ats && x.ident === (b.slug ?? b.uid)),

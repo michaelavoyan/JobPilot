@@ -67,7 +67,9 @@ cannot call it.) Discovery finds the company boards two ways:
   each is probed against the public ATS APIs, and a board is accepted only when
   it names the company that was asked for. Slow, but it needs no account.
 - **With a search key** (`SERPER_API_KEY` — 2,500 free queries, no card),
-  **Find more companies** searches for careers pages directly. This is the
+  **Find more companies** searches for careers pages directly. A board is
+  accepted for the roles it has in your field, so a sales-heavy company does not
+  count as a design source. This is the
   precise path. Google CSE also works in the site; Brave is CLI-only because it
   does not allow browser origins.
 

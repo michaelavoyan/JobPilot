@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   boardToCompany,
   buildQueries,
+  countRoles,
   discoverCompanies,
   discoveryDetail,
   discoveryFailure,
@@ -175,4 +176,86 @@ test("search failures are classified by what the user can do", () => {
   assert.equal(searchFailureKind(["q: fetch failed"]), "network");
   assert.equal(searchFailureKind(["q: The operation was aborted due to timeout"]), "network");
   assert.equal(searchFailureKind(["q: something unexpected"]), "other");
+});
+
+test("a board is counted by the roles in the field, not its headcount", () => {
+  const product = (title: string) => /product designer/i.test(title);
+
+  assert.deepEqual(
+    countRoles(
+      "greenhouse",
+      { jobs: [{ title: "Sales Rep" }, { title: "Product Designer" }, { title: "Product Designer" }] },
+      product,
+    ),
+    { total: 3, matched: 2 },
+  );
+  assert.deepEqual(
+    countRoles("lever", [{ text: "Product Designer" }, { text: "Backend Engineer" }], product),
+    { total: 2, matched: 1 },
+  );
+  assert.deepEqual(
+    countRoles("ashby", { jobs: [{ title: "Product Designer" }] }, product),
+    { total: 1, matched: 1 },
+  );
+  assert.deepEqual(
+    countRoles("comeet", [{ name: "Product Designer" }, { name: "Sales" }], product),
+    { total: 2, matched: 1 },
+  );
+});
+
+test("without a title filter every role counts, as before", () => {
+  assert.deepEqual(
+    countRoles("greenhouse", { jobs: [{ title: "Sales Rep" }, { title: "Product Designer" }] }),
+    { total: 2, matched: 2 },
+  );
+  assert.deepEqual(countRoles("lever", [{}, {}]), { total: 2, matched: 2 });
+});
+
+test("discovery accepts a board for its roles in the field, not its headcount", async () => {
+  const original = globalThis.fetch;
+  const boards: Record<string, unknown> = {
+    "https://boards-api.greenhouse.io/v1/boards/acme/jobs": {
+      jobs: [{ title: "Sales Rep" }, { title: "Support Specialist" }],
+    },
+    "https://boards-api.greenhouse.io/v1/boards/designco/jobs": {
+      jobs: [{ title: "Senior Product Designer" }, { title: "Sales Rep" }],
+    },
+  };
+  globalThis.fetch = (async (input: unknown) => {
+    const body = boards[String(input)] ?? { jobs: [] };
+    return new Response(JSON.stringify(body), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  }) as typeof fetch;
+
+  try {
+    const searchFn = async () => [
+      "https://boards.greenhouse.io/acme",
+      "https://boards.greenhouse.io/designco",
+    ];
+
+    const product = await discoverCompanies({
+      market,
+      cities: ["Tel Aviv"],
+      bands: parseBands("1-20"),
+      maxQueries: 1,
+      searchFn,
+      titles: (title) => /designer/i.test(title),
+    });
+    assert.deepEqual(product.boards.map((b) => b.name), ["Designco"]);
+    assert.equal(product.boards[0].matchedRoles, 1);
+    assert.equal(product.boards[0].openRoles, 2);
+
+    const unfiltered = await discoverCompanies({
+      market,
+      cities: ["Tel Aviv"],
+      bands: parseBands("1-20"),
+      maxQueries: 1,
+      searchFn,
+    });
+    assert.equal(unfiltered.boards.length, 2, "no profile means every role counts");
+  } finally {
+    globalThis.fetch = original;
+  }
 });
