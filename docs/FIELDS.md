@@ -1,7 +1,7 @@
 # Fields: Product & Design, Sales & CS, Finance & Accounting / FP&A
 
-Status: **steps 1–6 are implemented** (the three fields, field-aware discovery,
-field-neutral prompts and commission-aware pay); steps 7–8 are the plan below. It describes what end-to-end support for
+Status: **steps 1–6 are implemented**; step 7 is field-scoped but still needs
+labelled postings, and step 8 is pending. The measurement plan is below. It describes what end-to-end support for
 three more fields costs, in the order the changes must land.
 
 Assumption, stated so it can be rejected: the market stays Israel (one
@@ -336,7 +336,11 @@ Per field, take 10 current postings from the directory and confirm:
 
 ### 5.3 Ranking quality
 
-Per field, label 20 postings (10 applied, 10 skipped) from real data, then:
+Per field, label 20 postings (10 applied, 10 skipped) from real data, then run
+`npm run eval -- --field <id>`. The eval now scopes labels to postings that
+carry a score in that field's tracks, so the 30-label gate cannot pass on
+another field's decisions. Without labels it reports the field's count and
+stops short of a threshold; nothing here invents them.
 
 - precision@10 of the learned ranking against the field's baseline;
 - the same for the tech field, to detect collateral change;

@@ -129,7 +129,7 @@ future list. The optional CLI also writes a digest and can push it to Telegram.
 
 ### 6. Measure
 
-The optional CLI's `npm run eval` answers whether the ranking matches your
+The optional CLI's `npm run eval -- --field <id>` answers whether the ranking matches your
 judgement:
 
 - **precision@10** — of the ten best, how many did you apply to
