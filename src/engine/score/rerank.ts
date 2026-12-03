@@ -1,5 +1,5 @@
 import type { Job, Score } from "../types.ts";
-import { loadMarket } from "../config.ts";
+import { fieldById, loadMarket } from "../config.ts";
 import { renderLearning } from "../learn.ts";
 import type { LearningProfile } from "../learn.ts";
 import type { Profile, Track } from "../config.ts";
@@ -151,7 +151,7 @@ export async function scoreJobs(
 
   const callChat = options.chatFn ?? chat;
   const briefs = tracks.filter((t) => requests.some((r) => r.tracks.includes(t.key)));
-  const system = buildSystem(loadMarket().country);
+  const system = buildSystem(loadMarket().country, fieldById(profile.field)?.label);
   let anyReportedCost = false;
 
   /**

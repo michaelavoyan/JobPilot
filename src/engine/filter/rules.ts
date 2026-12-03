@@ -1,6 +1,6 @@
 import type { Job, Verdict } from "../types.ts";
 import type { Market, Profile, Track } from "../config.ts";
-import { toMonthly } from "../enrich/comp.ts";
+import { commissionHeavy, toMonthly } from "../enrich/comp.ts";
 import { inRadius } from "../enrich/location.ts";
 import { fieldById } from "../fields.ts";
 import { matchesAny } from "./title.ts";
@@ -114,9 +114,15 @@ export function hardFilter(
 
   // 7. Salary floor. Only enforced when both sides are known: a guessed
   //    floor silently deletes jobs, which is the worst failure mode here.
+  // OTE and commission postings quote a total, not a base. Rejecting them on
+  // the floor discards exactly the roles a sales candidate wants.
+  const commission = commissionHeavy(
+    `${job.title} ${job.description} ${job.comp?.raw ?? ""}`,
+  );
   const floor = toMonthly(profile.comp_floor);
   const actual = toMonthly(job.comp);
-  if (floor !== undefined && actual !== undefined && actual < floor * 0.85) {
+  if (commission) flags.push("commission_heavy");
+  if (!commission && floor !== undefined && actual !== undefined && actual < floor * 0.85) {
     return { ok: false, reason: "comp_below_floor", flags };
   }
 

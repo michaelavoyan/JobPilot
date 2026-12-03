@@ -1,7 +1,7 @@
 # Fields: Product & Design, Sales & CS, Finance & Accounting / FP&A
 
-Status: **steps 1–5 are implemented** (track schema, field selection, the three
-fields, and field-aware discovery); steps 6–8 are the plan below. It describes what end-to-end support for
+Status: **steps 1–6 are implemented** (the three fields, field-aware discovery,
+field-neutral prompts and commission-aware pay); steps 7–8 are the plan below. It describes what end-to-end support for
 three more fields costs, in the order the changes must land.
 
 Assumption, stated so it can be rejected: the market stays Israel (one

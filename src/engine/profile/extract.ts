@@ -117,7 +117,8 @@ Rules:
    to the candidate. Omit if the CV does not say.
 5. domains = 3-8 short lowercase phrases describing the industries and product
    areas (e.g. "mobile", "media & streaming", "digital identity").
-6. stack = canonical technology names only, one per entry, no prose.
+6. stack = canonical names of the tools, systems and platforms the CV names —
+   languages, frameworks, CRM, ERP, spreadsheets, BI. One per entry, no prose.
 7. previous_titles = job titles held before the current one, newest first,
    excluding the current title.
 8. languages = map of language code to level, using the CV's own wording.

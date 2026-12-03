@@ -99,6 +99,10 @@ Each posting is tested against every enabled track of the field you chose:
 | location | outside your commute radius (when one is set), or an excluded remote region |
 | clearance | roles that require one you do not hold |
 
+A salary floor rejects only when both sides are known, and never a posting that
+quotes OTE or commission: that number is a total, so it is flagged
+`commission_heavy` for the scorer instead of dropped.
+
 Every rejection is written down with its reason. The optional CLI's
 `npm run eval` reports the top ones, so an over-tight filter is visible rather
 than silent.

@@ -37,6 +37,18 @@ function markerPattern(marker: string): RegExp {
   return re;
 }
 
+const COMMISSION =
+  /\b(ote|on[- ]target earnings|commission(?:s)?|variable pay)\b|עמלה|עמלות|בונוס מכירות/i;
+
+/**
+ * A posting that quotes OTE or commission. Its parsed number is a total, not a
+ * base, so the salary floor must not reject it — and the scorer should see the
+ * split is unknown.
+ */
+export function commissionHeavy(text: string): boolean {
+  return COMMISSION.test(text);
+}
+
 export function detectCurrency(text: string, markers: CurrencyMarkers): string | undefined {
   for (const [code, list] of Object.entries(markers)) {
     for (const marker of list) {

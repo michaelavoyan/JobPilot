@@ -108,6 +108,8 @@ test("scoring runs end to end with an injected model", async () => {
   assert.equal(result.failed.length, 0);
   assert.equal(result.tokensIn, 100, "usage is aggregated");
   assert.ok(seenSystem.includes("strict"), "the real prompt is used");
+  assert.ok(!seenSystem.includes("technical recruiter"), "the prompt is not tech-only");
+  assert.ok(seenSystem.includes("Hi-Tech & Software"), "the field reaches the prompt");
 });
 
 test("scoring reads the market country, which is what the prompt needs", async () => {

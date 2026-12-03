@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { clean, detectLang, jobId, repairMojibake } from "../src/engine/enrich/normalize.ts";
-import { extractComp, toMonthly } from "../src/engine/enrich/comp.ts";
+import { commissionHeavy, extractComp, toMonthly } from "../src/engine/enrich/comp.ts";
 import { canonicalLocation, inRadius } from "../src/engine/enrich/location.ts";
 
 const MARKERS = {
@@ -146,4 +146,13 @@ test("clean strips HTML that arrives escaped", () => {
   const out = clean("&lt;div&gt;&lt;p&gt;Real text&lt;/p&gt;&lt;/div&gt;");
   assert.ok(!out.includes("<div>"), "escaped markup must not survive");
   assert.ok(out.includes("Real text"));
+});
+
+test("commission-heavy text is recognised in both languages", () => {
+  assert.equal(commissionHeavy("OTE 40,000 ₪"), true);
+  assert.equal(commissionHeavy("on-target earnings included"), true);
+  assert.equal(commissionHeavy("base + commission"), true);
+  assert.equal(commissionHeavy("שכר בסיס ועמלות"), true);
+  assert.equal(commissionHeavy("בונוס מכירות"), true);
+  assert.equal(commissionHeavy("monthly salary 40,000 ₪"), false);
 });
