@@ -52,7 +52,8 @@ keeps both the field and its adjacents, because a CV cannot express them.
 The page has no company management, and it does not need one. Before a run
 collects, `discoverIfDue` tops the directory up: when the last look was more than seven
 days ago it searches for company career pages with the configured search key, probes each board, keeps those with
-roles in the chosen fields, and caps the work at twelve queries and ten boards.
+roles in the chosen fields. It covers every city in the market — twelve × four ATS
+for Israel — and keeps at most thirty boards.
 The first run in a browser therefore takes longer; the line under **Find jobs**
 says what was added.
 
