@@ -142,8 +142,9 @@ Two things to notice:
                                   └─▶ revived if discovered again
 ```
 
-Change detection is a hash comparison, which is why re-running a collection is
-free: unchanged text produces the same hash and nothing is re-scored.
+Change detection is a hash comparison, which is why re-running a collection does
+not duplicate rows: unchanged text produces the same hash. Scoring is separate:
+every run re-scores the postings that pass the filters.
 
 ---
 

@@ -37,7 +37,7 @@ No searching. No scrolling. No LinkedIn.
 **AI is used in three places, and nowhere else.**
 
 - **CV extraction** — the CV text is sent to your model to produce the structured profile.
-- **Job scoring** — postings that pass the free filters are scored 0–100 with reasons.
+- **Job scoring** — postings that pass the free filters are scored 0–100 with reasons. Every run re-scores them; no score is reused from an earlier run.
 - **Calibration** — your applied/skipped decisions are fed back as examples; **the model is not trained or fine-tuned.**
 
 Collection, filtering, ranking and storage are deterministic code, not model

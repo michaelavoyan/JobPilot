@@ -92,7 +92,7 @@ const HELP = `JobPilot — personal job-search agent
   npm run sources                  health-check every enabled source
   npm run collect                  fetch, clean, dedupe, store
   npm run score                    filter and score pending postings
-                                   add --rescore to re-evaluate everything
+                                   every run re-evaluates every posting
   npm run digest                   write the digest
   npm run run                      collect + score + digest
   npm run learn                    calibration, preferences, proposed constraints
