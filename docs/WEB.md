@@ -53,7 +53,7 @@ The page has no company management, and it does not need one. Before a run
 collects, `discoverIfDue` tops the directory up: when the last look was more than seven
 days ago it searches for company career pages with the configured search key, probes each board, keeps those with
 roles in the chosen fields. It covers every city in the market — twelve × four ATS
-for Israel — and keeps at most thirty boards.
+for Israel — and keeps every board that has roles in the chosen fields.
 The first run in a browser therefore takes longer; the line under **Find jobs**
 says what was added.
 

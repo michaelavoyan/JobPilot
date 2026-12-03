@@ -23,8 +23,6 @@ import { log } from "./util.ts";
  */
 export const AUTO_DISCOVER = {
   intervalDays: 7,
-  /** Every ATS domain for every city in the market: 12 cities × 4 domains. */
-  maxBoards: 30,
 } as const;
 
 const META_KEY = "auto-discovery.at";
@@ -89,7 +87,6 @@ export async function discoverIfDue(
     bands: parseBands("1-20,21-100"),
     // All cities, every domain. A cap here is what skipped nine of twelve.
     maxQueries: cities.length * 4,
-    maxBoards: AUTO_DISCOVER.maxBoards,
     titles,
   });
 
