@@ -84,7 +84,8 @@ role counts, which keeps directory seeding unchanged.
 Queries are still `ATS host + city`; a field keyword was considered and is not
 used. The site exposes no company controls: a small or stale directory is topped
 up automatically before a run (`discoverIfDue`) when a search key exists — at
-most weekly, covering every city in the market (twelve × four ATS for Israel),
+most weekly, covering every municipal city in the market (78 × four ATS for
+Israel, 312 queries),
 whatever the directory size. Without
 a key the site reads RemoteOK only.
 
