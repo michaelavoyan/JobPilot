@@ -299,7 +299,15 @@ export function profileHash(profile: Profile, tracks: Track[]): string {
     locations: profile.locations,
     field: profile.field ?? DEFAULT_FIELD,
     also_fields: [...(profile.also_fields ?? [])].sort(),
-    tracks: tracks.map((t) => ({ key: t.key, brief: t.brief, weight: t.weight })),
+    tracks: tracks.map((t) => ({
+      key: t.key,
+      brief: t.brief,
+      weight: t.weight,
+      // Filtering depends on these; leaving them out meant a keyword edit never
+      // re-examined postings that had already been rejected or scored.
+      title_include: t.title_include,
+      title_exclude: t.title_exclude,
+    })),
   });
   return createHash("sha1").update(payload).digest("hex").slice(0, 16);
 }

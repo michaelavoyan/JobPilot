@@ -252,3 +252,32 @@ test("the score hash changes when the adjacent fields change", () => {
   const b = profileHash({ ...profile, field: "product", also_fields: ["sales"] }, tracks);
   assert.notEqual(a, b);
 });
+
+test("the score hash changes when a track's title lists change", () => {
+  const profile = {
+    name: "Test",
+    country: "IL",
+    experience: { total_years: 10, management_years: 2 },
+    domains: [],
+    stack: [],
+    ai_practice: [],
+    people_management: [],
+    locations: { allowed: [], regions: [], remote_ok: true },
+  } as unknown as Profile;
+  const base: Track = {
+    key: "b",
+    label: "B",
+    enabled: true,
+    weight: 1,
+    order: 1,
+    brief: "leads",
+    title_include: ["engineering manager"],
+    title_exclude: [],
+    field: "it",
+  };
+  const before = profileHash({ ...profile, field: "it" }, [base]);
+  const after = profileHash({ ...profile, field: "it" }, [
+    { ...base, title_include: ["engineering manager", "מנהל פיתוח"] },
+  ]);
+  assert.notEqual(before, after, "a new keyword must invalidate stored rejections and scores");
+});
