@@ -35,7 +35,12 @@ also differs: per-user points at **Export data** in Settings for a backup,
 owner mode says clearing site data deletes everything, because Settings — and
 with it export — is not rendered.
 **Show welcome** in the top-right header opens it again at any time. Clearing site data
-also brings it back. `./start.sh` (the optional Node page) uses
+also brings it back.
+
+The **field** selector lists only fields that have tracks in this install: a
+directory without product tracks does not offer Product & Design. Choosing one
+changes which titles are out of scope and which tracks are scored. A new CV
+upload keeps the field, because a CV cannot express it. `./start.sh` (the optional Node page) uses
 the same gate.
 
 ## Where the data lives

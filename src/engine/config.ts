@@ -5,6 +5,7 @@ import { parse } from "yaml";
 import type { Comp } from "./types.ts";
 import { configDir, warn } from "./util.ts";
 import { DEFAULT_FIELD, FIELDS } from "./fields.ts";
+import type { Field } from "./fields.ts";
 
 export { FIELDS, DEFAULT_FIELD, fieldById } from "./fields.ts";
 export type { Field } from "./fields.ts";
@@ -193,6 +194,14 @@ export function loadTracks(): Track[] {
 export function tracksForField(tracks: Track[], field: string | undefined): Track[] {
   const id = field ?? DEFAULT_FIELD;
   return tracks.filter((track) => (track.field ?? DEFAULT_FIELD) === id);
+}
+
+/** The fields a directory can offer: those with at least one enabled track. */
+export function fieldsWithTracks(tracks: Track[]): Field[] {
+  const enabled = tracks.filter((track) => track.enabled);
+  return FIELDS.filter((field) =>
+    enabled.some((track) => (track.field ?? DEFAULT_FIELD) === field.id),
+  );
 }
 
 /**

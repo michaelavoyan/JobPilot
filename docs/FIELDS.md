@@ -1,8 +1,8 @@
 # Fields: Product & Design, Sales & CS, Finance & Accounting / FP&A
 
-Status: **step 1 is implemented** (track schema and field selection); steps 2–8
-are the plan below. It describes what end-to-end support for three more fields
-costs, in the order the changes must land.
+Status: **steps 1–2 are implemented** (track schema, field selection, Product &
+Design); steps 3–8 are the plan below. It describes what end-to-end support for
+three more fields costs, in the order the changes must land.
 
 Assumption, stated so it can be rejected: the market stays Israel (one
 `market.yaml`), a profile has one field, and every field uses the existing
@@ -174,6 +174,27 @@ Changes:
 All existing tracks get `field: it` in the same PR. That PR is invisible to
 users: same tracks, same scores, one re-score of stored rows because the hash
 payload changes. Sequence it before any new field entry.
+
+**Shipping a field to existing installs.** The browser seeds `/config` from
+`templates/` only when a file is missing, so an existing install would keep its
+first `tracks.yaml` and never offer a new field. Two mechanisms close that:
+
+- `mergeTracksConfig()` in `engine/setup.ts` appends tracks that exist in the
+  template but not in the stored file. Existing keys, briefs and formatting are
+  untouched; an up-to-date file returns `null` and is not rewritten.
+- The web backend calls it after `initConfig()` on boot, so the next page load
+  gains the field without losing edits.
+
+The CV path preserves the choice: `renderProfileYaml` writes no field, so the
+upload handler copies the previous `field` next to `locations`, `comp_floor`,
+`interests` and `authorization_must_pass`. Without that, re-uploading a CV would
+reset the whole search to Hi-Tech.
+
+The field list is also derived from what exists: `fieldsWithTracks()` returns
+only fields with at least one enabled track, so a directory never offers a
+field that would fail at run time. A local CLI install owns its
+`config/tracks.yaml`; copy the new tracks from `templates/tracks.yaml` or rerun
+`init` into a fresh directory to gain the field.
 
 ### 3.4 Discovery that knows the field
 

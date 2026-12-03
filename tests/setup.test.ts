@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { availableMarkets, initConfig } from "../src/engine/setup.ts";
+import { availableMarkets, initConfig, mergeTracksConfig } from "../src/engine/setup.ts";
 import { templatesDir } from "../src/engine/util.ts";
 
 const freshDir = () => mkdtempSync(join(tmpdir(), "jobpilot-init-"));
@@ -53,4 +53,55 @@ test("the profile template does not carry a country", () => {
 
 test("an unknown market is rejected", () => {
   assert.throws(() => initConfig(freshDir(), "de"), /unknown market "de"/);
+});
+
+test("a new field's tracks are added to an existing tracks file", () => {
+  const stored = [
+    "tracks:",
+    "  b:",
+    "    field: it",
+    "    label: \"Mine, renamed\"",
+    "    title_include: [manager]",
+    "",
+  ].join("\n");
+  const template = [
+    "tracks:",
+    "  b:",
+    "    field: it",
+    "    label: \"Senior EM\"",
+    "    title_include: [manager]",
+    "  p_design:",
+    "    field: product",
+    "    label: \"Product Designer\"",
+    "    title_include: [product designer]",
+    "",
+  ].join("\n");
+
+  const merged = mergeTracksConfig(stored, template);
+  assert.ok(merged, "the missing track should be appended");
+  assert.match(merged, /label: "Mine, renamed"/, "the user's track is untouched");
+  assert.match(merged, /p_design:/);
+  assert.match(merged, /field: product/);
+});
+
+test("an up-to-date tracks file is left alone", () => {
+  const text = "tracks:\n  b:\n    label: B\n";
+  assert.equal(mergeTracksConfig(text, text), null);
+});
+
+test("a track is added before a later top-level key", () => {
+  const stored = [
+    "tracks:",
+    "  b:",
+    "    label: B",
+    "other:",
+    "  keep: true",
+    "",
+  ].join("\n");
+  const template = "tracks:\n  b:\n    label: B\n  p:\n    field: product\n";
+
+  const merged = mergeTracksConfig(stored, template);
+  assert.ok(merged);
+  const lines = merged.split("\n");
+  assert.ok(lines.indexOf("other:") > lines.indexOf("  p:"), "the new track stays inside tracks");
 });

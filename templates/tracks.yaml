@@ -80,3 +80,73 @@ tracks:
       - ai adoption
     title_exclude:
       - data scientist
+
+  # --- Product & Design -----------------------------------------------------
+  # A different field: product ownership, design craft and research. The field
+  # itself excludes engineering, sales, recruiting and finance titles.
+
+  p_group_pm:
+    field: product
+    label: "Group / Lead Product Manager"
+    enabled: true
+    weight: 1.0
+    order: 1
+    brief: >
+      A product manager owning a product area with real users, with evidence of
+      discovery and delivery. Not a project manager, and not a manager-of-
+      managers role unless the reports are product managers.
+    title_include:
+      - product manager
+      - group product manager
+      - product lead
+      - head of product
+      - product director
+      - director of product
+    title_exclude:
+      - project manager
+      - program manager
+      - product marketing
+      - product owner
+
+  p_design:
+    field: product
+    label: "Product Designer"
+    enabled: true
+    weight: 1.0
+    order: 2
+    brief: >
+      A product or UX designer owning flows end to end: research input,
+      interaction, visual craft and handoff. A design-system or design-lead role
+      counts when it still shapes product work.
+    title_include:
+      - product designer
+      - ux designer
+      - ui designer
+      - interaction designer
+      - design lead
+      - design system
+      - ux lead
+    title_exclude:
+      - graphic designer
+      - web designer
+      - brand designer
+      - motion designer
+
+  p_research:
+    field: product
+    label: "UX Researcher"
+    enabled: true
+    weight: 0.7
+    order: 3
+    brief: >
+      A user researcher who plans and runs studies and turns them into product
+      decisions. Not market research and not clinical research.
+    title_include:
+      - ux researcher
+      - user researcher
+      - design researcher
+      - research lead
+      - ux research
+    title_exclude:
+      - market research
+      - clinical research

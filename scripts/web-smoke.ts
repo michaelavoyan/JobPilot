@@ -181,8 +181,37 @@ try {
   const hidden = (await page.locator("#hiddenSummary").textContent())?.trim();
   if (hidden !== "1 hidden") throw new Error(`the decision did not survive a reload: ${hidden}`);
 
+  // A second field ships with the templates. Choosing it must survive both a
+  // reload and a new CV upload: a CV cannot express which field to search.
+  const field = page.locator("#field");
+  if ((await field.locator("option").count()) > 1) {
+    await field.selectOption("product");
+    await page.waitForTimeout(900);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForFunction(
+      () => document.querySelector("#subtitle")?.textContent?.includes("jane.md"),
+      { timeout: 30_000 },
+    );
+    if ((await page.locator("#field").inputValue()) !== "product") {
+      throw new Error("the field did not survive a reload");
+    }
+
+    await page.setInputFiles("#cv", {
+      name: "jane.md",
+      mimeType: "text/markdown",
+      buffer: Buffer.from("# Jane Doe\n\nEngineering leader with 19 years in platform teams. ".repeat(5)),
+    });
+    await page.waitForFunction(
+      () => document.querySelector("#subtitle")?.textContent?.includes("jane.md"),
+      { timeout: 30_000 },
+    );
+    if ((await page.locator("#field").inputValue()) !== "product") {
+      throw new Error("a new CV reset the field");
+    }
+  }
+
   if (pageErrors.length) throw new Error(`page errors: ${pageErrors.join(" | ")}`);
-  console.log("web: settings, CV, run, decision and reload are green");
+  console.log("web: settings, CV, field, run, decision and reload are green");
 } finally {
   await browser.close();
   server.kill("SIGTERM");
