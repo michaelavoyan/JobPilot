@@ -16,6 +16,7 @@ export const stateFixture: StateResponse = {
   profile: {
     cvFile: "jane-doe.pdf",
     field: "it",
+    alsoFields: [],
     headline: "",
     years: 19,
     managementYears: 9,

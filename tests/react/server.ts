@@ -161,12 +161,16 @@ export function fakeServer(options: Options = {}) {
       }
 
       if (url.includes("/api/field")) {
-        const field = String(bodyOf(init).field ?? "");
+        const body = bodyOf(init);
+        const field = String(body.field ?? "");
+        const also = Array.isArray(body.also) ? body.also.map(String) : [];
         server.state = {
           ...server.state,
-          profile: server.state.profile ? { ...server.state.profile, field } : null,
+          profile: server.state.profile
+            ? { ...server.state.profile, field, alsoFields: also }
+            : null,
         };
-        return json({ field });
+        return json({ field, also });
       }
 
       if (url.includes("/api/market")) {

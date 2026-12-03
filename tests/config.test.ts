@@ -7,6 +7,9 @@ import { parse } from "yaml";
 import { configDir, setConfigDir, templatesDir } from "../src/engine/util.ts";
 import {
   enabledTracksForField,
+  enabledTracksForFields,
+  fieldsForProfile,
+  invalidFieldSelection,
   loadMarket,
   loadTracks,
   profileHash,
@@ -191,4 +194,61 @@ test("the score hash changes when the field changes", () => {
   const it = profileHash({ ...profile, field: "it" }, tracks);
   const other = profileHash({ ...profile, field: "other" }, tracks);
   assert.notEqual(it, other);
+});
+
+test("a profile searches its primary field and its adjacents", () => {
+  assert.deepEqual(fieldsForProfile({ field: "product" }), ["product"]);
+  assert.deepEqual(
+    fieldsForProfile({ field: "product", also_fields: ["sales", "finance"] }),
+    ["product", "sales", "finance"],
+  );
+  assert.deepEqual(
+    fieldsForProfile({ field: "product", also_fields: ["product", "sales", "nope"] }),
+    ["product", "sales"],
+    "the primary and unknown ids are dropped",
+  );
+  assert.deepEqual(fieldsForProfile({}), ["it"]);
+});
+
+test("selection covers every track of every chosen field", () => {
+  const tracks: Track[] = [
+    { key: "b", label: "B", enabled: true, weight: 1, order: 1, brief: "", title_include: [], title_exclude: [], field: "it" },
+    { key: "p", label: "P", enabled: true, weight: 1, order: 2, brief: "", title_include: [], title_exclude: [], field: "product" },
+    { key: "s", label: "S", enabled: true, weight: 1, order: 3, brief: "", title_include: [], title_exclude: [], field: "sales" },
+  ];
+  assert.deepEqual(
+    enabledTracksForFields(tracks, ["it", "product"]).map((t) => t.key),
+    ["b", "p"],
+  );
+  assert.deepEqual(enabledTracksForFields(tracks, ["sales"]).map((t) => t.key), ["s"]);
+  assert.throws(() => enabledTracksForFields(tracks, ["finance"]), /no enabled track/);
+});
+
+test("the field write path validates adjacency", () => {
+  assert.equal(invalidFieldSelection("product", []), null);
+  assert.equal(invalidFieldSelection("product", ["sales", "finance"]), null);
+  assert.match(String(invalidFieldSelection("medicine", [])), /unsupported field/);
+  assert.match(String(invalidFieldSelection("product", ["sales", "finance", "it"])), /at most two/);
+  assert.match(String(invalidFieldSelection("product", ["product"])), /cannot also be adjacent/);
+  assert.match(String(invalidFieldSelection("product", ["sales", "sales"])), /duplicate/);
+  assert.match(String(invalidFieldSelection("product", ["nope"])), /unsupported field/);
+});
+
+test("the score hash changes when the adjacent fields change", () => {
+  const profile = {
+    name: "Test",
+    country: "IL",
+    experience: { total_years: 10, management_years: 2 },
+    domains: ["mobile"],
+    stack: ["Kotlin"],
+    ai_practice: [],
+    people_management: [],
+    locations: { allowed: ["Tel Aviv"], regions: [], remote_ok: true },
+  } as unknown as Profile;
+  const tracks: Track[] = [
+    { key: "b", label: "B", enabled: true, weight: 1, order: 1, brief: "leads", title_include: [], title_exclude: [], field: "it" },
+  ];
+  const a = profileHash({ ...profile, field: "product" }, tracks);
+  const b = profileHash({ ...profile, field: "product", also_fields: ["sales"] }, tracks);
+  assert.notEqual(a, b);
 });

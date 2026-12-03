@@ -186,6 +186,7 @@ try {
   const field = page.locator("#field");
   if ((await field.locator("option").count()) > 1) {
     await field.selectOption("product");
+    await page.getByRole("checkbox", { name: "Sales & Customer Success" }).check();
     await page.waitForTimeout(900);
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForFunction(
@@ -194,6 +195,9 @@ try {
     );
     if ((await page.locator("#field").inputValue()) !== "product") {
       throw new Error("the field did not survive a reload");
+    }
+    if (!(await page.getByRole("checkbox", { name: "Sales & Customer Success" }).isChecked())) {
+      throw new Error("the adjacent field did not survive a reload");
     }
 
     await page.setInputFiles("#cv", {
@@ -207,6 +211,9 @@ try {
     );
     if ((await page.locator("#field").inputValue()) !== "product") {
       throw new Error("a new CV reset the field");
+    }
+    if (!(await page.getByRole("checkbox", { name: "Sales & Customer Success" }).isChecked())) {
+      throw new Error("a new CV reset the adjacent field");
     }
   }
 

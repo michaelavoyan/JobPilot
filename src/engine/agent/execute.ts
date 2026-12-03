@@ -11,8 +11,8 @@ import {
 } from "../../storage/db.ts";
 import { discoverFromList } from "../discover-list.ts";
 import { discoverCompanies, marketCities, parseBands, searchConfigured } from "../discovery.ts";
-import { enabledTracksForField, fieldById, loadMarket, loadProfile, loadTracks } from "../config.ts";
-import { fieldTitleMatcher } from "../filter/title.ts";
+import { fieldsForProfile, loadMarket, loadProfile, loadTracks } from "../config.ts";
+import { fieldsTitleMatcher } from "../filter/title.ts";
 import { runCollect, runDigest, runScore } from "../pipeline.ts";
 import { join } from "node:path";
 import { backupDatabase } from "../../storage/backup.ts";
@@ -85,11 +85,7 @@ export async function executePlan(
           let titles: ((title: string) => boolean) | undefined;
           try {
             const profile = loadProfile();
-            titles = fieldTitleMatcher(
-              fieldById(profile.field),
-              enabledTracksForField(loadTracks(), profile.field),
-              market,
-            );
+            titles = fieldsTitleMatcher(fieldsForProfile(profile), loadTracks(), market);
           } catch {
             titles = undefined;
           }

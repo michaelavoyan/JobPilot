@@ -67,6 +67,17 @@ const fieldTracks: Track[] = [
     title_exclude: [],
     field: "product",
   },
+  {
+    key: "s_ae",
+    label: "Account Executive",
+    enabled: true,
+    weight: 1,
+    order: 1,
+    brief: "",
+    title_include: ["account executive"],
+    title_exclude: [],
+    field: "sales",
+  },
 ];
 
 test("nothing is claimed from too few labels", () => {
@@ -420,4 +431,19 @@ test("learning reads only the profile's field", () => {
   assert.equal(product.applied, 2, "the tech labels are not counted");
   assert.deepEqual(product.trackCalibration.map((t) => t.track), ["p_design"]);
   assert.equal(product.suggestedMinScore, undefined, "no threshold from another field");
+});
+
+test("an adjacent field joins the calibration, a distant one does not", () => {
+  const db = open(":memory:");
+  seed(db, "applied", [70], "p", "p_design");
+  seed(db, "applied", [74], "s", "s_ae");
+  seed(db, "applied", [90], "t", "b");
+
+  const adjacent = buildLearning(
+    db,
+    { field: "product", also_fields: ["sales"] } as Profile,
+    fieldTracks,
+  );
+  assert.equal(adjacent.applied, 2, "product and sales, not it");
+  assert.deepEqual(adjacent.trackCalibration.map((t) => t.track), ["p_design", "s_ae"]);
 });

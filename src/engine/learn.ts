@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Constraint, Db } from "../storage/db.ts";
 import { listConstraints } from "../storage/db.ts";
-import { tracksForField } from "./config.ts";
+import { fieldsForProfile, tracksForField } from "./config.ts";
 import type { Profile, Track } from "./config.ts";
 import { describeConstraint } from "./notes.ts";
 import type { ConstraintKind } from "./notes.ts";
@@ -155,7 +155,11 @@ export function buildLearning(
   // a Finance prompt after the user switches field.
   const fieldKeys =
     profile && tracks?.length
-      ? new Set(tracksForField(tracks, profile.field).map((track) => track.key))
+      ? new Set(
+          fieldsForProfile(profile).flatMap((field) =>
+            tracksForField(tracks, field).map((track) => track.key),
+          ),
+        )
       : null;
   const rows = fieldKeys ? all.filter((row) => fieldKeys.has(String(row.track))) : all;
 

@@ -87,6 +87,41 @@ test("the field selector shows the single supported field and is locked", async 
   expect(select.disabled).toBe(true);
 });
 
+test("adjacent fields can be added, up to two", async () => {
+  fakeServer({
+    state: {
+      ...stateFixture,
+      fields: [
+        { id: "it", label: "Hi-Tech & Software" },
+        { id: "product", label: "Product & Design" },
+        { id: "sales", label: "Sales & Customer Success" },
+        { id: "finance", label: "Finance & Accounting" },
+      ],
+    },
+  });
+  renderWithClient(<App />);
+
+  const product = (await screen.findByRole("checkbox", {
+    name: "Product & Design",
+  })) as HTMLInputElement;
+  const sales = screen.getByRole("checkbox", {
+    name: "Sales & Customer Success",
+  }) as HTMLInputElement;
+  const finance = screen.getByRole("checkbox", {
+    name: "Finance & Accounting",
+  }) as HTMLInputElement;
+
+  expect(finance.disabled).toBe(false);
+  fireEvent.click(product);
+  fireEvent.click(sales);
+  await waitFor(() => expect(product.checked).toBe(true));
+  await waitFor(() => expect(sales.checked).toBe(true));
+  await waitFor(() => expect(finance.disabled).toBe(true), { timeout: 3000 });
+
+  fireEvent.click(product);
+  await waitFor(() => expect(finance.disabled).toBe(false), { timeout: 3000 });
+});
+
 test("a second field unlocks the selector and can be chosen", async () => {
   fakeServer({
     state: {

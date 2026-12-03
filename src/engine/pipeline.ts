@@ -20,7 +20,8 @@ import {
   upsertJobs,
 } from "../storage/db.ts";
 import {
-  enabledTracksForField,
+  enabledTracksForFields,
+  fieldsForProfile,
   loadMarket,
   loadProfile,
   loadTracks,
@@ -140,7 +141,7 @@ export async function runScore(
 ): Promise<ScoreSummary> {
   const d = withDeps(deps);
   const profile = d.loadProfile();
-  const tracks = enabledTracksForField(d.loadTracks(), profile.field);
+  const tracks = enabledTracksForFields(d.loadTracks(), fieldsForProfile(profile));
   const pHash = profileHash(profile, tracks);
 
   // Editing profile.yaml or tracks.yaml invalidates stored scores by design.
@@ -357,7 +358,7 @@ export interface DigestSummary {
 export async function runDigest(db: Db, deps: Partial<PipelineDeps> = {}): Promise<DigestSummary> {
   const d = withDeps(deps);
   const profile = d.loadProfile();
-  const tracks = enabledTracksForField(d.loadTracks(), profile.field);
+  const tracks = enabledTracksForFields(d.loadTracks(), fieldsForProfile(profile));
   const minScore = numEnv("MIN_SCORE", 65);
   const maxRows = numEnv("MAX_DIGEST_ROWS", 15);
 

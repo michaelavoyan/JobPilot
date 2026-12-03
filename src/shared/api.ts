@@ -25,6 +25,8 @@ export interface CompFloor {
 export interface ProfileSummary {
   cvFile: string | null;
   field: string;
+  /** Adjacent fields searched with the primary one. */
+  alsoFields: string[];
   headline: string;
   years: number;
   managementYears: number;
@@ -221,6 +223,7 @@ export interface CvResponse {
 
 export interface FieldResponse {
   field: string;
+  also?: string[];
 }
 
 export interface MarketResponse {
