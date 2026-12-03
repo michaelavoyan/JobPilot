@@ -197,8 +197,9 @@ owner mode says the keys are already supplied.
 
 1. **Add your model key** in Settings. It stays in the browser. (Owner-mode deployments hide Settings and use the Worker proxy.)
 2. **Drop your CV** — PDF, Word or Markdown.
-3. **Choose your country.**
-4. **Press Find jobs.**
+3. **Choose your field** — Hi-Tech & Software, Product & Design, Sales & Customer Success, or Finance & Accounting.
+4. **Choose your country.**
+5. **Press Find jobs.**
 
 To publish it, run `npm run build:web` and serve `dist/web` from a host that
 can set `Cross-Origin-Opener-Policy: same-origin` and

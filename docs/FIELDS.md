@@ -1,7 +1,8 @@
 # Fields: Product & Design, Sales & CS, Finance & Accounting / FP&A
 
-Status: **steps 1–6 are implemented**; step 7 is field-scoped but still needs
-labelled postings, and step 8 is pending. The measurement plan is below. It describes what end-to-end support for
+Status: **shipped in v0.9.0** (steps 1–6, plus the field-scoped eval from step
+7). The one open item is the per-field measurement, which needs 30 labelled
+postings per field; the plan for it is below. It describes what end-to-end support for
 three more fields costs, in the order the changes must land.
 
 Assumption, stated so it can be rejected: the market stays Israel (one
