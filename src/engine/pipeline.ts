@@ -153,17 +153,12 @@ export async function runScore(
   const tracks = enabledTracksForFields(d.loadTracks(), fieldsForProfile(profile));
   const pHash = profileHash(profile, tracks);
 
-  // Editing profile.yaml or tracks.yaml invalidates stored scores by design.
-  const cleared = db.prepare("DELETE FROM scores WHERE profile_hash != ?").run(pHash);
-  if (Number(cleared.changes) > 0) {
-    log(`profile or tracks changed — re-scoring ${cleared.changes} posting(s)`);
-    db.exec("UPDATE jobs SET evaluated = 0 WHERE id NOT IN (SELECT job_id FROM scores)");
-  }
-  if (options.rescore) {
-    const cleared = db.prepare("DELETE FROM rejects").run();
-    db.exec("UPDATE jobs SET evaluated = 0");
-    log(`--rescore: cleared ${cleared.changes} rejection record(s), queueing every posting`);
-  }
+  // No score reuse. Every run re-filters and re-scores the whole directory, so
+  // a profile, track or prompt change is reflected in the same run. The stored
+  // rows are this run's result, not a cache of an earlier one.
+  db.prepare("DELETE FROM scores").run();
+  db.prepare("DELETE FROM rejects").run();
+  db.exec("UPDATE jobs SET evaluated = 0");
 
   const jobs = unscoredJobs(db, 1_000_000);
 
