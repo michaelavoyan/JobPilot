@@ -27,7 +27,7 @@ function steps(settingsOn: boolean) {
             <ol>
               <li>Open <strong>Settings</strong> and add your AI key. A search key is optional, and finds more companies.</li>
               <li>Drop your CV as PDF, Word or Markdown.</li>
-              <li>Choose your country, and add career pages if you know them.</li>
+              <li>Choose your country.</li>
               <li>Press <strong>Find jobs</strong>. Mark each result Applied or Skip.</li>
             </ol>
           ),
@@ -39,7 +39,7 @@ function steps(settingsOn: boolean) {
               <p>This site already supplies the AI and search keys. There is nothing to configure.</p>
               <ol>
                 <li>Drop your CV as PDF, Word or Markdown.</li>
-                <li>Choose your country, and add career pages if you know them.</li>
+                <li>Choose your country.</li>
                 <li>Press <strong>Find jobs</strong>. Mark each result Applied or Skip.</li>
               </ol>
             </>

@@ -1,7 +1,6 @@
 import type {
   CvResponse,
   DecisionsResponse,
-  DiscoverResponse,
   FieldResponse,
   InterestsResponse,
   JobsResponse,
@@ -84,9 +83,6 @@ export const api = {
 
   setInterests: (interests: string[]): Promise<InterestsResponse> =>
     postJson("/api/interests", { interests }),
-
-  discover: (url: string): Promise<DiscoverResponse> =>
-    postJson("/api/discover", { url }),
 
   setConstraint: (id: string, status: "confirmed" | "rejected") =>
     postJson("/api/learning/constraint", { id, status }),

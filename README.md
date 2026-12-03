@@ -61,22 +61,22 @@ the free checks have thrown most of the market away.
 
 A board is a company's public ATS feed — Greenhouse, Lever, Ashby, Comeet — or
 the global RemoteOK feed. (The optional CLI also supports Adzuna; a browser
-cannot call it.) Discovery finds the company boards two ways:
+cannot call it.)
 
-- **Without a key**, from public company lists: names become slug candidates,
-  each is probed against the public ATS APIs, and a board is accepted only when
-  it names the company that was asked for. Slow, but it needs no account.
-- **With a search key** (`SERPER_API_KEY` — 2,500 free queries, no card),
-  **Find more companies** searches for careers pages directly. A board is
-  accepted for the roles it has in your field, so a sales-heavy company does not
-  count as a design source. This is the
-  precise path. Google CSE also works in the site; Brave is CLI-only because it
-  does not allow browser origins.
+**The site does not manage companies.** It reads the boards already in its
+database. A fresh site has none and therefore collects only the global RemoteOK
+feed; the CLI fills the directory:
 
-Boards are remembered in the browser database. With a search key, discovery
-uses search; without one it falls back to the public lists, where a name tried
-and found empty is not asked again. Either way, every board added is verified
-before it is collected.
+- `npm run discover-web` — with a search key, searches careers pages by city,
+  probes each board and keeps those with roles in your field.
+- `npm run discover-list` — without a key, probes public company lists; slow,
+  roughy one live board per fifteen names.
+- `npm run discover -- <careers-url>` — one company, by its Greenhouse, Lever,
+  Ashby or Comeet page.
+
+Boards live in the browser database. An exported database can be imported in
+Settings, which is the only way to bring a CLI-built directory into the site.
+Every board is verified before it is collected.
 
 ### 2. Collect
 

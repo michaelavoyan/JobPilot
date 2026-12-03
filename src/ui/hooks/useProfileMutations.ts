@@ -35,15 +35,3 @@ export function useMarketChange() {
 export function useInterestsSave() {
   return useProfileMutation((interests: string[]) => api.setInterests(interests));
 }
-
-export function useDiscoverCompany() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationKey: ["profile"],
-    mutationFn: (url: string) => api.discover(url),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: keys.state });
-      void queryClient.invalidateQueries({ queryKey: ["jobs"] });
-    },
-  });
-}
