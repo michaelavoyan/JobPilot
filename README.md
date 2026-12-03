@@ -64,19 +64,11 @@ the global RemoteOK feed. (The optional CLI also supports Adzuna; a browser
 cannot call it.)
 
 **The site does not manage companies.** It reads the boards already in its
-database. A fresh site has none and therefore collects only the global RemoteOK
-feed; the CLI fills the directory:
-
-- `npm run discover-web` — with a search key, searches careers pages by city,
-  probes each board and keeps those with roles in your field.
-- `npm run discover-list` — without a key, probes public company lists; slow,
-  roughy one live board per fifteen names.
-- `npm run discover -- <careers-url>` — one company, by its Greenhouse, Lever,
-  Ashby or Comeet page.
-
-Boards live in the browser database. An exported database can be imported in
-Settings, which is the only way to bring a CLI-built directory into the site.
-Every board is verified before it is collected.
+database; a fresh site has none and collects only the global RemoteOK feed. The
+CLI builds a directory (commands under *The CLI agent*), and **Import data**
+brings it in — per-user only, because owner mode hides Settings. In owner mode,
+therefore, the site reads RemoteOK only. Every board is verified before it is
+collected.
 
 ### 2. Collect
 
@@ -309,7 +301,7 @@ The code is seven packages — `ui`, `web`, `worker`, `shared`, `server`,
 |---|---|
 | [`AGENTS.md`](./AGENTS.md) | the package rules, and where new code goes |
 | [`docs/ENGINE.md`](./docs/ENGINE.md) | diagrams: a run, discovery, the profile path |
-| [`docs/FIELDS.md`](./docs/FIELDS.md) | the plan for three more job fields, end to end |
+| [`docs/FIELDS.md`](./docs/FIELDS.md) | the four fields: tracks, filtering, discovery and measurement |
 | [`docs/SERVER.md`](./docs/SERVER.md) | diagrams: routes and the live run stream |
 | [`docs/STORAGE.md`](./docs/STORAGE.md) | diagrams: the schema and its two key queries |
 | [`docs/LEARNING.md`](./docs/LEARNING.md) | how decisions become calibration, and how that is measured |
