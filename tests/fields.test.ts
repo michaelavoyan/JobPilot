@@ -154,6 +154,44 @@ const CASES: Record<string, [string, string, string][]> = {
     ["Software Engineer", "s_csm", "title_not_in_track"],
     ["Product Manager", "s_csm", "title_not_in_track"],
   ],
+  finance: [
+    ["FP&A Analyst", "f_fpa", "ok"],
+    ["Financial Analyst", "f_fpa", "ok"],
+    ["Senior Finance Analyst", "f_fpa", "ok"],
+    ["FP&A Manager", "f_fpa", "ok"],
+    ["Finance Business Partner", "f_fpa", "ok"],
+    ["Planning and Analysis Manager", "f_fpa", "ok"],
+    ["Sales Finance Analyst", "f_fpa", "ok"],
+    ["Financial Advisor", "f_fpa", "title_exclude"],
+    ["Investment Analyst", "f_fpa", "title_exclude"],
+    ["Credit Analyst", "f_fpa", "title_exclude"],
+    ["Junior Financial Analyst", "f_fpa", "seniority_trap"],
+    ["Accountant", "f_fpa", "title_not_in_track"],
+    ["CFO", "f_fpa", "title_not_in_track"],
+    ["Software Engineer", "f_fpa", "title_not_in_track"],
+    ["Accountant", "f_accounting", "ok"],
+    ["Senior Accountant", "f_accounting", "ok"],
+    ["Controller", "f_accounting", "ok"],
+    ["Financial Controller", "f_accounting", "ok"],
+    ["Bookkeeper", "f_accounting", "ok"],
+    ["Accounting Manager", "f_accounting", "ok"],
+    ["Chief Accountant", "f_accounting", "ok"],
+    ["Document Controller", "f_accounting", "title_exclude"],
+    ["Financial Analyst", "f_accounting", "title_not_in_track"],
+    ["CFO", "f_accounting", "title_not_in_track"],
+    ["Software Engineer", "f_accounting", "title_not_in_track"],
+    ["Finance Manager", "f_leadership", "ok"],
+    ["Head of Finance", "f_leadership", "ok"],
+    ["CFO", "f_leadership", "ok"],
+    ["VP Finance", "f_leadership", "ok"],
+    ["Finance Director", "f_leadership", "ok"],
+    ["Treasurer", "f_leadership", "ok"],
+    ["Financial Advisor", "f_leadership", "title_exclude"],
+    ["Junior Finance Manager", "f_leadership", "seniority_trap"],
+    ["Accountant", "f_leadership", "title_not_in_track"],
+    ["FP&A Analyst", "f_leadership", "title_not_in_track"],
+    ["Software Engineer", "f_leadership", "title_not_in_track"],
+  ],
 };
 
 for (const [field, cases] of Object.entries(CASES)) {
@@ -198,7 +236,7 @@ for (const [field, cases] of Object.entries(CASES)) {
 test("only fields with tracks are offered", () => {
   assert.deepEqual(
     fieldsWithTracks(tracks).map((field) => field.id),
-    ["it", "product", "sales"],
+    ["it", "product", "sales", "finance"],
   );
   const onlyTech = tracks.filter((entry) => (entry.field ?? "it") === "it");
   assert.deepEqual(

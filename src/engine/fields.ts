@@ -94,6 +94,31 @@ export const FIELDS: Field[] = [
       "quota-carrying and customer-facing revenue roles — account executives, " +
       "SDRs, customer success — not engineering, product or finance",
   },
+  {
+    id: "finance",
+    label: "Finance & Accounting",
+    excludeTitles: [
+      "software engineer",
+      "backend",
+      "frontend",
+      "devops",
+      "data scientist",
+      "qa engineer",
+      "product manager",
+      "product designer",
+      "ux researcher",
+      "account executive",
+      "sales representative",
+      "sales development",
+      "customer success",
+      "recruiter",
+      "marketing manager",
+      "engineering manager",
+    ],
+    context:
+      "accounting, financial planning and analysis, and finance leadership — " +
+      "the people who close the books, build the plan and own the numbers",
+  },
 ];
 
 export const DEFAULT_FIELD = FIELDS[0].id;
