@@ -166,6 +166,23 @@ test("discovery streams the bands, shows progress and refreshes the directory", 
   ).toBe(false);
 });
 
+test("discovery reports the roles it found in the field", async () => {
+  fakeServer({ state: { discovery: { configured: true } } });
+  installStreams();
+  renderWithClient(<App />);
+  await screen.findByText("Mobile Team Lead");
+
+  fireEvent.click(screen.getByRole("button", { name: "Find more companies" }));
+  FakeEventSource.last!.emit("done", {
+    code: 0,
+    summary: { found: 2, stored: 2, added: 2, matchedRoles: 7, errors: 0 },
+  });
+
+  expect(
+    await screen.findByText("2 companies added, 7 roles in your field."),
+  ).toBeTruthy();
+});
+
 test("discovery that finds nothing says so instead of claiming success", async () => {
   fakeServer({ state: { discovery: { configured: true } } });
   installStreams();

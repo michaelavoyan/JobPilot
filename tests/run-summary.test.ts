@@ -18,6 +18,7 @@ test("a pipeline report becomes the funnel", () => {
     found: null,
     stored: null,
     added: null,
+    matchedRoles: null,
     errors: null,
     failure: null,
   });
@@ -54,6 +55,7 @@ test("a discovery report with found boards carries the counts", () => {
   assert.equal(summary?.found, 7);
   assert.equal(summary?.stored, 5);
   assert.equal(summary?.added, 2);
+  assert.equal(summary?.matchedRoles, null, "a report without the count does not invent one");
   assert.equal(summary?.errors, 1, "search errors reach the page");
   assert.equal(summary?.failure, "rate-limit", "the class of failure reaches the page");
 });
@@ -78,4 +80,9 @@ test("an unknown failure class is not passed through", () => {
 
 test("a run without a report has no summary", () => {
   assert.equal(summarizeReport(null), null);
+});
+
+test("the roles in the field reach the page", () => {
+  const summary = summarizeReport({ detail: { found: 2, stored: 2, added: 1, matchedRoles: 42 } });
+  assert.equal(summary?.matchedRoles, 42);
 });

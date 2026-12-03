@@ -284,6 +284,7 @@ export class Backend {
             found: null,
             stored: null,
             added: null,
+            matchedRoles: null,
             errors: null,
             failure: null,
           } satisfies RunSummary,
@@ -442,7 +443,7 @@ export class Backend {
     } catch {
       profile = undefined;
     }
-    const learning = buildLearning(this.db, profile);
+    const learning = buildLearning(this.db, profile, loadTracks());
     const pairs = shadowPairs(this.db, LEARNING_VERSION);
     const labels = listDecisions(this.db);
     const compared = pairs.length

@@ -198,6 +198,7 @@ async function main(): Promise<void> {
       );
       const added = listBoards(db).length - before;
       log(`${stored} boards remembered (${listBoards(db).length} in the directory)`);
+      log(`${result.stats.inBands} board(s) have roles in your field`);
       log(
         `report: ${writeRunReport(db, "discover-web", {
           ...result.stats,
@@ -652,7 +653,7 @@ async function main(): Promise<void> {
       } catch {
         profile = undefined;
       }
-      const learning = buildLearning(db, profile);
+      const learning = buildLearning(db, profile, loadTracks());
       const proposed = listConstraints(db, "proposed");
       if (!learning.applied && !learning.skipped && !proposed.length) {
         log("no labels yet. Label a few postings: npm run feedback -- <id> applied");
