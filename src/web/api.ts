@@ -32,7 +32,13 @@ import {
   upsertBoards,
   type Db,
 } from "../storage/db.ts";
-import { FIELDS, loadMarket, loadProfile, loadTracks } from "../engine/config.ts";
+import {
+  enabledTracksForField,
+  FIELDS,
+  loadMarket,
+  loadProfile,
+  loadTracks,
+} from "../engine/config.ts";
 import { initConfig } from "../engine/setup.ts";
 import type {
   JobsResponse,
@@ -331,7 +337,7 @@ export class Backend {
     let profileError: string | null = null;
     try {
       const p = loadProfile();
-      const tracks = loadTracks().filter((track) => track.enabled);
+      const tracks = enabledTracksForField(loadTracks(), p.field);
       profile = {
         cvFile: p.cv_file ?? null,
         field: p.field ?? "it",

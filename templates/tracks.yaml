@@ -8,6 +8,7 @@
 tracks:
   # --- B: the volume track. Highest expected value. ---
   b_senior_em:
+    field: it
     label: "Senior EM / Group Lead"
     enabled: true
     weight: 1.0
@@ -37,6 +38,7 @@ tracks:
 
   # --- A: fewer roles, higher ceiling. ---
   a_director:
+    field: it
     label: "Director / Head of Engineering"
     enabled: true
     weight: 0.9
@@ -56,6 +58,7 @@ tracks:
 
   # --- C: your differentiator, but a tiny pool. ---
   c_ai_lead:
+    field: it
     label: "AI Transformation / AI Engineering Enablement"
     enabled: true
     weight: 1.1

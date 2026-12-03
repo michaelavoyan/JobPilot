@@ -27,7 +27,13 @@ import {
   topScored,
   type Db,
 } from "../storage/db.ts";
-import { FIELDS, loadMarket, loadProfile, loadTracks } from "../engine/config.ts";
+import {
+  enabledTracksForField,
+  FIELDS,
+  loadMarket,
+  loadProfile,
+  loadTracks,
+} from "../engine/config.ts";
 import type {
   JobsResponse,
   MarketSummary,
@@ -253,7 +259,7 @@ export function startServer(options: ServerOptions = {}) {
         let profileError: string | null = null;
         try {
           const p = loadProfile();
-          const tracks = loadTracks().filter((t) => t.enabled);
+          const tracks = enabledTracksForField(loadTracks(), p.field);
           profile = {
             cvFile: p.cv_file ?? null,
             field: p.field ?? "it",

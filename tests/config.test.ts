@@ -1,10 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { configDir, setConfigDir, templatesDir } from "../src/engine/util.ts";
-import { loadMarket } from "../src/engine/config.ts";
+import {
+  enabledTracksForField,
+  loadMarket,
+  loadTracks,
+  profileHash,
+  tracksForField,
+} from "../src/engine/config.ts";
+import type { Profile, Track } from "../src/engine/config.ts";
 
 function template(name: string): Record<string, unknown> {
   return parse(readFileSync(join(templatesDir(), name), "utf8")) as Record<string, unknown>;
@@ -93,4 +101,94 @@ test("the active market config is valid", { skip: hasConfig ? false : "no config
   assert.ok(market.currency);
   assert.ok(market.comp_period);
   assert.ok(Object.keys(market.currency_markers).length > 0);
+});
+
+/** A disposable config dir holding one tracks file. */
+function withTracks(yaml: string, run: () => void) {
+  const dir = mkdtempSync(join(tmpdir(), "jobpilot-fields-"));
+  const before = configDir();
+  writeFileSync(join(dir, "tracks.yaml"), yaml, "utf8");
+  setConfigDir(dir);
+  try {
+    run();
+  } finally {
+    setConfigDir(before);
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("a track without a field belongs to the default field", () => {
+  withTracks("tracks:\n  b:\n    label: B\n    title_include: [manager]\n", () => {
+    const [track] = loadTracks();
+    assert.equal(track.field, "it");
+  });
+});
+
+test("a track naming an unknown field fails the load", () => {
+  withTracks("tracks:\n  b:\n    field: nope\n    label: B\n", () => {
+    assert.throws(() => loadTracks(), /unknown field "nope"/);
+  });
+});
+
+test("selection keeps the tracks of one field and refuses an empty field", () => {
+  const tracks: Track[] = [
+    {
+      key: "b",
+      label: "B",
+      enabled: true,
+      weight: 1,
+      order: 1,
+      brief: "",
+      title_include: ["manager"],
+      title_exclude: [],
+      field: "it",
+    },
+    {
+      key: "p",
+      label: "P",
+      enabled: true,
+      weight: 1,
+      order: 2,
+      brief: "",
+      title_include: ["product manager"],
+      title_exclude: [],
+      field: "other",
+    },
+  ];
+
+  assert.deepEqual(tracksForField(tracks, "it").map((t) => t.key), ["b"]);
+  assert.deepEqual(tracksForField(tracks, "other").map((t) => t.key), ["p"]);
+  assert.deepEqual(enabledTracksForField(tracks, "it").map((t) => t.key), ["b"]);
+  assert.throws(() => enabledTracksForField(tracks, "empty"), /no enabled track for field "empty"/);
+});
+
+test("the score hash changes when the field changes", () => {
+  const profile = {
+    name: "Test",
+    country: "IL",
+    experience: { total_years: 10, management_years: 2 },
+    domains: ["mobile"],
+    stack: ["Kotlin"],
+    ai_practice: [],
+    people_management: [],
+    locations: { allowed: ["Tel Aviv"], regions: [], remote_ok: true },
+  } as unknown as Profile;
+
+  const tracks: Track[] = [
+    {
+      key: "b",
+      label: "B",
+      enabled: true,
+      weight: 1,
+      order: 1,
+      brief: "leads a team",
+      title_include: ["manager"],
+      title_exclude: [],
+      field: "it",
+    },
+  ];
+
+  const it = profileHash({ ...profile, field: "it" }, tracks);
+  const other = profileHash({ ...profile, field: "other" }, tracks);
+  assert.notEqual(it, other);
 });

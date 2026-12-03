@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { parse } from "yaml";
 import type { Comp } from "./types.ts";
 import { configDir, warn } from "./util.ts";
+import { DEFAULT_FIELD, FIELDS } from "./fields.ts";
 
 export { FIELDS, DEFAULT_FIELD, fieldById } from "./fields.ts";
 export type { Field } from "./fields.ts";
@@ -17,6 +18,8 @@ export interface Track {
   brief: string;
   title_include: string[];
   title_exclude: string[];
+  /** The field this track belongs to. Absent means "it", for older configs. */
+  field?: string;
 }
 
 export interface ProfileLocations {
@@ -164,16 +167,48 @@ export function loadProfile(): Profile {
 export function loadTracks(): Track[] {
   const raw = readYaml<{ tracks: Record<string, Omit<Track, "key">> }>("tracks.yaml");
   if (!raw.tracks) throw new Error("config/tracks.yaml: tracks block is required");
-  return Object.entries(raw.tracks).map(([key, t]) => ({
-    key,
-    label: t.label ?? key,
-    enabled: t.enabled ?? true,
-    weight: t.weight ?? 1,
-    order: t.order ?? 99,
-    brief: t.brief ?? "",
-    title_include: t.title_include ?? [],
-    title_exclude: t.title_exclude ?? [],
-  }));
+  return Object.entries(raw.tracks).map(([key, t]) => {
+    const field = t.field ?? DEFAULT_FIELD;
+    if (!FIELDS.some((entry) => entry.id === field)) {
+      throw new Error(
+        `config/tracks.yaml: track "${key}" names unknown field "${field}". ` +
+          `Known fields: ${FIELDS.map((entry) => entry.id).join(", ")}`,
+      );
+    }
+    return {
+      key,
+      label: t.label ?? key,
+      enabled: t.enabled ?? true,
+      weight: t.weight ?? 1,
+      order: t.order ?? 99,
+      brief: t.brief ?? "",
+      title_include: t.title_include ?? [],
+      title_exclude: t.title_exclude ?? [],
+      field,
+    };
+  });
+}
+
+/** The tracks a profile's field searches. A typo in `field` is caught by loadTracks. */
+export function tracksForField(tracks: Track[], field: string | undefined): Track[] {
+  const id = field ?? DEFAULT_FIELD;
+  return tracks.filter((track) => (track.field ?? DEFAULT_FIELD) === id);
+}
+
+/**
+ * Enabled tracks for the field. Throws when a declared field has none: scoring
+ * nothing silently is worse than failing the run with the reason.
+ */
+export function enabledTracksForField(
+  tracks: Track[],
+  field: string | undefined,
+): Track[] {
+  const id = field ?? DEFAULT_FIELD;
+  const selected = tracksForField(tracks, id).filter((track) => track.enabled);
+  if (!selected.length) {
+    throw new Error(`config/tracks.yaml: no enabled track for field "${id}"`);
+  }
+  return selected;
 }
 
 export function loadMarket(): Market {
@@ -204,6 +239,7 @@ export function profileHash(profile: Profile, tracks: Track[]): string {
     people_management: profile.people_management,
     comp_floor: profile.comp_floor,
     locations: profile.locations,
+    field: profile.field ?? DEFAULT_FIELD,
     tracks: tracks.map((t) => ({ key: t.key, brief: t.brief, weight: t.weight })),
   });
   return createHash("sha1").update(payload).digest("hex").slice(0, 16);
