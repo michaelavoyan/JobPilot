@@ -121,8 +121,11 @@ well as Hi-Tech.
 
 Existing installs gain the field automatically: on boot the web backend appends
 tracks that are missing from the stored `tracks.yaml` and leaves the rest
-untouched (`mergeTracksConfig`). A local CLI install copies the template or
-reruns `init`.
+untouched (`mergeTracksConfig`). A template `version` bump also appends shipped
+title keywords that the stored track lacks — this is how the Hebrew terms reach
+an install created before they existed. Nothing the user added is removed; a
+keyword they deleted returns on a version bump. A local CLI install copies the
+template or reruns `init`.
 
 ## Limits
 
