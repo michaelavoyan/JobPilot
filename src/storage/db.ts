@@ -824,6 +824,24 @@ export function reviveBoards(db: Db, name?: string): number {
   return Number(result.changes);
 }
 
+/**
+ * One-time repair for boards retired by the old rule: it counted only scores
+ * written during the run, so a board whose jobs were already scored looked
+ * empty and was disabled after fourteen quiet runs, however good its matches.
+ * Stored postings are the evidence. Runs before collection, or the repair would
+ * only take effect on the run after it.
+ */
+export function reviveProductiveBoards(db: Db): void {
+  if (getMeta(db, "yield.revive2")) return;
+  db.exec(
+    `UPDATE boards SET enabled = 1 WHERE enabled = 0 AND EXISTS (
+       SELECT 1 FROM jobs j
+       WHERE j.source = boards.ats AND j.company = boards.name
+     )`,
+  );
+  setMeta(db, "yield.revive2", "1");
+}
+
 export function recordBoardYield(
   db: Db,
   options: { at: string; runStart: string; threshold: number; scored: boolean; keep?: number },
@@ -831,21 +849,6 @@ export function recordBoardYield(
   const keep = options.keep ?? 14;
   const boards = listBoards(db, false);
   if (!boards.length) return { rows: [], retired: [] };
-
-  // One-time repair for boards retired by the old rule: it counted only scores
-  // written during the run, so a board whose jobs were already scored looked
-  // empty and was disabled after fourteen quiet runs, however good its matches.
-  // Stored postings are the evidence; a later hash change may have removed the
-  // scores but not the jobs.
-  if (!getMeta(db, "yield.revive2")) {
-    db.exec(
-      `UPDATE boards SET enabled = 1 WHERE enabled = 0 AND EXISTS (
-         SELECT 1 FROM jobs j
-         WHERE j.source = boards.ats AND j.company = boards.name
-       )`,
-    );
-    setMeta(db, "yield.revive2", "1");
-  }
 
   const fetchedStmt = db.prepare(
     "SELECT COUNT(*) AS n FROM jobs WHERE source = ? AND company = ? AND last_seen >= ?",
