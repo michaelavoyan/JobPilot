@@ -42,6 +42,34 @@ export const FIELDS: Field[] = [
       "software and technology roles — engineering, platform, data, mobile, " +
       "devops, security, qa — including the managers who lead those teams",
   },
+  {
+    id: "product",
+    label: "Product & Design",
+    excludeTitles: [
+      "software engineer",
+      "backend engineer",
+      "frontend engineer",
+      "full stack",
+      "devops",
+      "site reliability",
+      "data engineer",
+      "data scientist",
+      "qa engineer",
+      "engineering manager",
+      "solutions engineer",
+      "account executive",
+      "sales development",
+      "recruiter",
+      "talent acquisition",
+      "marketing manager",
+      "accountant",
+      "financial analyst",
+      "customer support",
+    ],
+    context:
+      "product management, product design and user research — the people who " +
+      "decide what to build and how it feels, not the engineers who build it",
+  },
 ];
 
 export const DEFAULT_FIELD = FIELDS[0].id;

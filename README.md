@@ -87,12 +87,12 @@ A source that fails is reported and skipped; it never takes the run down.
 
 ### 3. Filter, before any model call
 
-Each posting is tested against every enabled track:
+Each posting is tested against every enabled track of the field you chose:
 
 | Check | Rejects |
 |---|---|
 | title include / exclude | "Sales Manager", "VP", "Data Scientist" |
-| field | sales, legal, finance, support, design |
+| field | for Hi-Tech: sales, legal, finance, support, design. For Product & Design: engineering, sales, recruiting, finance |
 | seniority traps | intern, junior, student |
 | location | outside your commute radius (when one is set), or an excluded remote region |
 | clearance | roles that require one you do not hold |

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import App from "../../src/ui/App.tsx";
-import { renderWithClient } from "./helpers.tsx";
+import { renderWithClient, stateFixture } from "./helpers.tsx";
 import { fakeServer } from "./server.ts";
 
 test("the CV panel shows the file name, not the person's name", async () => {
@@ -85,6 +85,28 @@ test("the field selector shows the single supported field and is locked", async 
   expect(select.options[0].textContent).toBe("Hi-Tech & Software");
   expect(select.value).toBe("it");
   expect(select.disabled).toBe(true);
+});
+
+test("a second field unlocks the selector and can be chosen", async () => {
+  fakeServer({
+    state: {
+      ...stateFixture,
+      fields: [
+        { id: "it", label: "Hi-Tech & Software" },
+        { id: "product", label: "Product & Design" },
+      ],
+    },
+  });
+  renderWithClient(<App />);
+
+  const select = (await screen.findByLabelText("Field")) as HTMLSelectElement;
+  await waitFor(() => expect(select.options.length).toBe(2));
+  expect(select.disabled).toBe(false);
+  expect(select.options[1].textContent).toBe("Product & Design");
+
+  fireEvent.change(select, { target: { value: "product" } });
+  await waitFor(() => expect(select.value).toBe("product"));
+  expect(screen.getByText(/Sets which titles are out of scope/)).toBeTruthy();
 });
 
 test("the country dropdown offers the configured markets and selects the active one", async () => {

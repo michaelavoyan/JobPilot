@@ -20,7 +20,6 @@ export function FieldStep() {
         id="field"
         aria-label="Field"
         value={value}
-        // One choice today: it is a statement of scope, not a decision to make.
         disabled={options.length <= 1}
         onChange={(event) => {
           const next = event.target.value;
@@ -34,6 +33,9 @@ export function FieldStep() {
           </option>
         ))}
       </select>
+      <p className="note">
+        Sets which titles are out of scope and what the scorer optimises for.
+      </p>
       {change.isError && (
         <p className="note bad">{(change.error as Error).message || "could not save the field"}</p>
       )}
