@@ -207,6 +207,20 @@ test("salary floor rejects only when both sides are known", () => {
   assert.equal(above.ok, true);
 });
 
+test("a commission-heavy posting is kept and flagged, not rejected on its total", () => {
+  const withFloor = { ...profile, comp_floor: { amount: 50000, currency: "ILS", period: "month" as const } };
+  const quoted = "OTE 30000 ₪ per month, half of it commission. ".repeat(10);
+
+  const ote = hardFilter(
+    job({ comp: { amount: 30000, currency: "ILS", period: "month" }, description: quoted }),
+    emTrack,
+    withFloor,
+    market,
+  );
+  assert.equal(ote.ok, true);
+  assert.ok(ote.flags.includes("commission_heavy"), "the scorer is told the split is unknown");
+});
+
 test("flags thin descriptions instead of rejecting them", () => {
   const v = hardFilter(job({ description: "short" }), emTrack, profile, market);
   assert.equal(v.ok, true);

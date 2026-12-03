@@ -8,6 +8,7 @@ import {
   staleShadowPairs,
   stats,
 } from "../storage/db.ts";
+import { DEFAULT_FIELD } from "./config.ts";
 import type { Track } from "./config.ts";
 import { LEARNING_VERSION } from "./learn.ts";
 import { isNegative, isPositive } from "./labels.ts";
@@ -243,8 +244,16 @@ export function precisionAt(
 export function runEval(
   db: Db,
   tracks: Track[],
-  options: { holdoutDays?: number } = {},
+  options: { holdoutDays?: number; field?: string } = {},
 ): void {
+  const selected = options.field
+    ? tracks.filter((track) => (track.field ?? DEFAULT_FIELD) === options.field)
+    : tracks;
+  if (!selected.length) {
+    log(`no tracks for field "${options.field ?? DEFAULT_FIELD}"`);
+    return;
+  }
+
   const all = decisions(db);
   // A holdout measures only labels made after the change was in place. Anything
   // older was available to whatever produced the scores.
@@ -259,28 +268,38 @@ export function runEval(
     );
   }
 
-  const positives = labels.filter((l) => isPositive(l.label)).length;
-  const negatives = labels.filter((l) => isNegative(l.label)).length;
-
-  log(`labels: ${labels.length} (${positives} positive, ${negatives} negative)`);
-
-  if (labels.length < 30) {
-    log(
-      `\nnot enough data to trust the ranking (${labels.length}/30 labels).\n` +
-        "Label roughly 30 postings with: npm run feedback -- <id> applied|skipped",
-    );
-  }
-
   const recent = new Set(labels.map((l) => l.jobId));
+  const keys = selected.map((track) => track.key);
   const rows = (
     db
       .prepare(
         `SELECT d.job_id AS jobId, s.track, s.score, d.label
          FROM scores s JOIN decisions d ON d.job_id = s.job_id
+         WHERE s.track IN (${keys.map(() => "?").join(", ")})
          ORDER BY s.track, s.score DESC`,
       )
-      .all() as Row[]
+      .all(...keys) as Row[]
   ).filter((r) => !cutoff || recent.has(String(r.jobId)));
+
+  // Labels are per posting, so scope them to the postings that carry a score in
+  // the selected field. Without this, a tech label would count toward a design
+  // threshold and the 30-label gate would pass on the wrong data.
+  const labelled = new Set(rows.map((r) => String(r.jobId)));
+  const scoped = labels.filter((l) => labelled.has(l.jobId));
+  const positives = scoped.filter((l) => isPositive(l.label)).length;
+  const negatives = scoped.filter((l) => isNegative(l.label)).length;
+
+  log(
+    `labels${options.field ? ` (${options.field})` : ""}: ${scoped.length} ` +
+      `(${positives} positive, ${negatives} negative)`,
+  );
+
+  if (scoped.length < 30) {
+    log(
+      `\nnot enough data to trust the ranking (${scoped.length}/30 labels).\n` +
+        "Label roughly 30 postings with: npm run feedback -- <id> applied|skipped",
+    );
+  }
 
   if (!rows.length) {
     log("\nno scored postings have labels yet.");
@@ -288,7 +307,7 @@ export function runEval(
   }
 
   log("\nprecision@10 by track:");
-  for (const track of tracks) {
+  for (const track of selected) {
     const value = precisionAt(
       rows.map((r) => ({
         track: String(r.track),
@@ -308,9 +327,10 @@ export function runEval(
     .prepare(
       `SELECT j.lang, COUNT(*) AS n, ROUND(AVG(s.score), 1) AS avg
        FROM scores s JOIN jobs j ON j.id = s.job_id
+       WHERE s.track IN (${keys.map(() => "?").join(", ")})
        GROUP BY j.lang ORDER BY n DESC`,
     )
-    .all() as Row[];
+    .all(...keys) as Row[];
   if (byLang.length) {
     log("\naverage score by language (watch for Hebrew under-scoring):");
     for (const r of byLang) {
@@ -319,6 +339,7 @@ export function runEval(
   }
 
   const pairs = shadowPairs(db, LEARNING_VERSION)
+    .filter((p) => keys.includes(p.track))
     .filter((p) => !cutoff || recent.has(p.jobId))
     .map((p) => ({
       ...p,

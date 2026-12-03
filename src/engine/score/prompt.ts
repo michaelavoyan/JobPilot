@@ -16,7 +16,7 @@ Score each posting 0-100 against the candidate profile, per track.
 0-39    Wrong level, wrong domain, or unactionable.
 
 Rules, in priority order:
-1. Judge LEVEL first. A perfect stack at the wrong seniority is a 40, not an 85.
+1. Judge LEVEL first. A perfect toolset at the wrong seniority is a 40, not an 85.
 2. A management title with no direct reports scores at most 50 on any management track.
 3. A role with fewer than 3 reports scores at most 60 on management tracks; note it.
 4. Hebrew postings are judged on the same rubric. Never lower a score for language.
@@ -63,7 +63,7 @@ export function buildProfileBlock(p: Profile): string {
   if (p.previous_titles?.length) lines.push(`Previous titles: ${p.previous_titles.join(", ")}`);
   if (p.domains.length) lines.push(`Domains: ${p.domains.join(", ")}`);
   if (p.interests?.length) lines.push(`Also open to: ${p.interests.join(", ")}`);
-  if (p.stack.length) lines.push(`Stack: ${p.stack.join(", ")}`);
+  if (p.stack.length) lines.push(`Tools and stack: ${p.stack.join(", ")}`);
   if (p.ai_practice.length) lines.push(`AI practice: ${p.ai_practice.join(", ")}`);
   if (p.people_management.length) lines.push(`Management experience: ${p.people_management.join(", ")}`);
   if (p.languages) {
@@ -81,10 +81,12 @@ export function buildProfileBlock(p: Profile): string {
   return lines.join("\n");
 }
 
-export function buildSystem(country: string): string {
+export function buildSystem(country: string, field?: string): string {
   const rules = RUBRIC.replace("COUNTRY_PLACEHOLDER", country || "an unspecified country");
   return [
-    "You are a strict technical recruiter scoring job postings for one specific candidate.",
+    field
+      ? `You are a strict recruiter for ${field} roles, scoring job postings for one specific candidate.`
+      : "You are a strict recruiter scoring job postings for one specific candidate.",
     "You are calibrated: you do not inflate scores to be encouraging, and you do not",
     "penalise a posting for being written in a language other than the candidate's first.",
     "",

@@ -223,6 +223,7 @@ npm run learn -- --reject <id>       # discard it
 npm run learn -- --history           # rule versions that produced recent scores
 npm run learn -- --reset             # forget shadow scores and proposals, keep labels
 npm run eval                         # precision@10, AUC, variant comparison + CI
+npm run eval -- --field product      # one field only; labels stay scoped
 ```
 
 **UI** — one section, no new concepts. The counts are the user's own

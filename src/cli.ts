@@ -25,6 +25,7 @@ import {
 } from "./storage/db.ts";
 import {
   enabledTracksForField,
+  FIELDS,
   fieldById,
   loadMarket,
   loadProfile,
@@ -103,7 +104,8 @@ const HELP = `JobPilot — personal job-search agent
   npm run feedback -- <id> <stage> shortlisted | applied | screening | interview
                                    | offer | rejected | skipped
   npm run funnel                   application funnel and conversion rates
-  npm run eval [-- --holdout 30]   ranking quality, on a holdout when asked
+  npm run eval [-- --holdout 30] [--field product]
+                                   ranking quality, on a holdout or one field
   npm run stats                    database summary
   npm run schedule -- install      install the daily launchd agent
   npm run health                   scheduler, last run, backups, directory size
@@ -709,7 +711,12 @@ async function main(): Promise<void> {
         const n = next && !next.startsWith("--") ? Number(next) : 30;
         holdoutDays = Number.isFinite(n) && n > 0 ? Math.round(n) : 30;
       }
-      runEval(db, loadTracks(), { holdoutDays });
+      const fieldFlag = args.indexOf("--field");
+      const field = fieldFlag >= 0 ? args[fieldFlag + 1] : undefined;
+      if (field && !FIELDS.some((entry) => entry.id === field)) {
+        fail(`unknown field "${field}". Known: ${FIELDS.map((f) => f.id).join(", ")}`);
+      }
+      runEval(db, loadTracks(), { holdoutDays, field });
       return;
     }
 
