@@ -72,6 +72,11 @@ export interface StateResponse {
   rejects: RejectCount[];
   /** Distinct titles the title filter dropped, for diagnosis. */
   rejectSamples: string[];
+  /** The stored track file's version and keyword counts, for diagnosis. */
+  tracksDebug: {
+    version: number;
+    tracks: { key: string; includes: number; enabled: boolean }[];
+  } | null;
   fields: FieldInfo[];
   boards: number;
   discovery: { configured: boolean };
