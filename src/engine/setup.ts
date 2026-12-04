@@ -42,6 +42,9 @@ export function mergeTracksConfig(
   };
 
   const storedDoc = docOf(stored);
+  // A tracks file derived from the CV is the candidate's own target; the
+  // shipped catalog must not append its titles to it.
+  if (storedDoc.generated === true) return null;
   const templateDoc = docOf(template);
   const storedTracks = (storedDoc.tracks ?? {}) as Record<string, Record<string, unknown>>;
   const templateTracks = (templateDoc.tracks ?? {}) as Record<string, Record<string, unknown>>;

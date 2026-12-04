@@ -31,6 +31,7 @@ import {
   loadTracks,
 } from "./engine/config.ts";
 import { fieldsTitleMatcher } from "./engine/filter/title.ts";
+import { regenerateTracks } from "./engine/tracks.ts";
 import { backupDatabase, listBackups } from "./storage/backup.ts";
 import { runAll, runCollect, runDigest, runScore } from "./engine/pipeline.ts";
 import { runEval, printStats, funnelLines } from "./engine/report.ts";
@@ -477,6 +478,13 @@ async function main(): Promise<void> {
       }
 
       const path = writeProfile(yaml, { force: args.includes("--force") });
+
+      try {
+        const tracks = await regenerateTracks(loadProfile());
+        log(`search tracks: ${tracks.map((t) => t.label).join(" · ")}`);
+      } catch (err) {
+        warn(`tracks not regenerated: ${(err as Error).message}`);
+      }
 
       log(`\n${extracted.name} — ${extracted.current_title ?? "no current title"}`);
       log(

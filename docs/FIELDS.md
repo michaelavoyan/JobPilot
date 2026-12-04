@@ -38,6 +38,12 @@ digest, site state, learning and discovery all use that selection.
 `profileHash()` includes `field` and `also_fields`, so changing either re-scores
 rather than reusing another field's scores.
 
+The tracks for a profile's field are derived from its CV: after extraction, one
+model call proposes 2–4 tracks with titles, level, brief and weights, which are
+validated and written to `tracks.yaml` with `generated: true`. The shipped tracks
+below are the fallback for a profile without a CV and remain for the fields the
+CV did not target. A generated file is never merged with the shipped catalog.
+
 Each field ships three tracks:
 
 | Field | Tracks |
