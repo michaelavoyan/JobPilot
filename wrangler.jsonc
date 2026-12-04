@@ -9,7 +9,7 @@
   "assets": {
     "directory": "./dist/web",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/llm", "/api/search"],
+    "run_worker_first": ["/api/llm", "/api/search", "/api/ats"],
     "not_found_handling": "single-page-application"
   }
 }
