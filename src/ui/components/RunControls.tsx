@@ -84,6 +84,17 @@ export function SearchRun() {
           {samples.length > 0 && (
             <p className="reject-samples">Dropped titles: {samples.join(" · ")}</p>
           )}
+          {state.data?.tracksDebug && (
+            <p className="reject-samples">
+              Tracks v{state.data.tracksDebug.version}:{" "}
+              {state.data.tracksDebug.tracks
+                .map(
+                  (track) =>
+                    `${track.key}=${track.includes}${track.enabled ? "" : " off"}`,
+                )
+                .join(" · ")}
+            </p>
+          )}
         </details>
       )}
     </>

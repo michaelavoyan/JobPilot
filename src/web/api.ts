@@ -413,6 +413,24 @@ export class Backend {
       stats: stats(this.db),
       rejects: rejectSummary(this.db, 5),
       rejectSamples: rejectTitles(this.db, "title_not_in_track"),
+      tracksDebug: (() => {
+        try {
+          const doc = parse(readFileSync(join(configDir(), "tracks.yaml"), "utf8")) as {
+            version?: number;
+            tracks?: Record<string, { title_include?: string[]; enabled?: boolean }>;
+          };
+          return {
+            version: Number(doc.version ?? 1),
+            tracks: Object.entries(doc.tracks ?? {}).map(([key, track]) => ({
+              key,
+              includes: (track.title_include ?? []).length,
+              enabled: track.enabled !== false,
+            })),
+          };
+        } catch {
+          return null;
+        }
+      })(),
       fields,
       boards: listBoards(this.db).length,
       discovery: { configured: searchConfigured() },
