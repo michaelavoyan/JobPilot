@@ -413,6 +413,16 @@ export class Backend {
       stats: stats(this.db),
       rejects: rejectSummary(this.db, 5),
       rejectSamples: rejectTitles(this.db, "title_not_in_track"),
+      activeTracks: (() => {
+        try {
+          const profile = loadProfile();
+          return enabledTracksForFields(loadTracks(), fieldsForProfile(profile)).map(
+            (track) => track.key,
+          );
+        } catch {
+          return [];
+        }
+      })(),
       tracksDebug: (() => {
         try {
           const doc = parse(readFileSync(join(configDir(), "tracks.yaml"), "utf8")) as {

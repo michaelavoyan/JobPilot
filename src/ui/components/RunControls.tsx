@@ -84,6 +84,11 @@ export function SearchRun() {
           {samples.length > 0 && (
             <p className="reject-samples">Dropped titles: {samples.join(" · ")}</p>
           )}
+          {(state.data?.activeTracks?.length ?? 0) > 0 && (
+            <p className="reject-samples">
+              Active tracks: {state.data?.activeTracks.join(" · ")}
+            </p>
+          )}
           {state.data?.tracksDebug && (
             <p className="reject-samples">
               Tracks v{state.data.tracksDebug.version}:{" "}
