@@ -193,12 +193,15 @@ test("a board with an old good score is not retired for being quiet", () => {
   assert.equal(result.rows.find((r) => r.name === "Beta")?.eligible, 1);
 });
 
-test("boards retired by the old per-run rule are re-enabled once", () => {
+test("a disabled board with stored postings is re-enabled", () => {
   const db = dbWithBoards();
   upsertJobs(db, [job("b1", "Beta")]);
   db.prepare("UPDATE boards SET enabled = 0 WHERE ident = 'b'").run();
 
   reviveProductiveBoards(db);
-
   assert.ok(listBoards(db, false).find((b) => b.ident === "b")?.enabled);
+
+  db.prepare("UPDATE boards SET enabled = 0 WHERE ident = 'b'").run();
+  reviveProductiveBoards(db);
+  assert.ok(listBoards(db, false).find((b) => b.ident === "b")?.enabled, "and again next run");
 });
