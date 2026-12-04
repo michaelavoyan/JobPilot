@@ -825,21 +825,22 @@ export function reviveBoards(db: Db, name?: string): number {
 }
 
 /**
- * One-time repair for boards retired by the old rule: it counted only scores
- * written during the run, so a board whose jobs were already scored looked
- * empty and was disabled after fourteen quiet runs, however good its matches.
- * Stored postings are the evidence. Runs before collection, or the repair would
- * only take effect on the run after it.
+ * Re-enables a disabled board that still has stored postings. The old rule
+ * retired boards for being quiet — their jobs were already scored — so a
+ * disabled board with postings is evidence of that mistake, not of a dead
+ * employer. Matching is case-insensitive because a board name and its postings
+ * can differ in case.
+ *
+ * Runs on every run, before collection. A manual prune of a board that still
+ * has postings is therefore temporary.
  */
 export function reviveProductiveBoards(db: Db): void {
-  if (getMeta(db, "yield.revive2")) return;
   db.exec(
     `UPDATE boards SET enabled = 1 WHERE enabled = 0 AND EXISTS (
        SELECT 1 FROM jobs j
-       WHERE j.source = boards.ats AND j.company = boards.name
+       WHERE j.source = boards.ats AND lower(j.company) = lower(boards.name)
      )`,
   );
-  setMeta(db, "yield.revive2", "1");
 }
 
 export function recordBoardYield(
