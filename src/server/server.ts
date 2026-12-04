@@ -23,6 +23,7 @@ import {
   STAGES,
   listDecisions,
   rejectSummary,
+  rejectTitles,
   stats,
   topScored,
   type Db,
@@ -302,6 +303,7 @@ export function startServer(options: ServerOptions = {}) {
           })(),
           stats: stats(db),
           rejects: rejectSummary(db, 5),
+          rejectSamples: rejectTitles(db, "title_not_in_track"),
           fields: (() => {
             try {
               return fieldsWithTracks(loadTracks());

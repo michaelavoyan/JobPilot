@@ -40,6 +40,7 @@ function describeRun(done: RunDone): string {
 export function SearchRun() {
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
   const rejects = state.data?.rejects ?? [];
+  const samples = state.data?.rejectSamples ?? [];
   const dropped = rejects.reduce((total, row) => total + row.n, 0);
   const { run, status } = useRunStream();
   const label = useRunStore((store) => store.label);
@@ -80,6 +81,9 @@ export function SearchRun() {
               </li>
             ))}
           </ul>
+          {samples.length > 0 && (
+            <p className="reject-samples">Dropped titles: {samples.join(" · ")}</p>
+          )}
         </details>
       )}
     </>
