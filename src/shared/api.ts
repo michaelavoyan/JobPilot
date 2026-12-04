@@ -75,6 +75,8 @@ export interface StateResponse {
   /** The stored track file's version and keyword counts, for diagnosis. */
   /** Tracks the current profile actually selects. */
   activeTracks: string[];
+  /** Their title keywords, for diagnosis. */
+  trackTerms: { key: string; include: string[] }[];
   tracksDebug: {
     version: number;
     tracks: { key: string; includes: number; enabled: boolean }[];

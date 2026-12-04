@@ -89,6 +89,14 @@ export function SearchRun() {
               Active tracks: {state.data?.activeTracks.join(" · ")}
             </p>
           )}
+          {(state.data?.trackTerms?.length ?? 0) > 0 && (
+            <p className="reject-samples">
+              Terms:{" "}
+              {state.data?.trackTerms
+                .map((track) => `${track.key}=[${track.include.join(", ")}]`)
+                .join(" · ")}
+            </p>
+          )}
           {state.data?.tracksDebug && (
             <p className="reject-samples">
               Tracks v{state.data.tracksDebug.version}:{" "}

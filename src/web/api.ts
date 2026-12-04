@@ -423,6 +423,16 @@ export class Backend {
           return [];
         }
       })(),
+      trackTerms: (() => {
+        try {
+          const profile = loadProfile();
+          return enabledTracksForFields(loadTracks(), fieldsForProfile(profile)).map(
+            (track) => ({ key: track.key, include: track.title_include }),
+          );
+        } catch {
+          return [];
+        }
+      })(),
       tracksDebug: (() => {
         try {
           const doc = parse(readFileSync(join(configDir(), "tracks.yaml"), "utf8")) as {
