@@ -5,6 +5,7 @@ import type { LearningProfile } from "../learn.ts";
 import type { Profile, Track } from "../config.ts";
 import { chat, estimateCost } from "./llm.ts";
 import { buildSystem, buildUser } from "./prompt.ts";
+import type { Field } from "../fields.ts";
 import { extractJson } from "./json.ts";
 
 
@@ -129,6 +130,8 @@ export interface ScoreOptions {
   chatFn?: typeof chat;
   /** Calibration derived from the user's own decisions, when there is enough. */
   learning?: LearningProfile;
+  /** The field the plan chose, when a plan is in use. */
+  field?: Field;
 }
 
 export async function scoreJobs(
@@ -168,7 +171,7 @@ export async function scoreJobs(
       options.learning && renderLearning(options.learning, batchTracks) !== ""
         ? options.learning
         : undefined;
-    const user = buildUser(profile, briefs, batch, learningForBatch);
+    const user = buildUser(profile, briefs, batch, learningForBatch, options.field);
     let parsed: ParsedBatch | null = null;
     let issue = "unknown";
     let truncated = false;

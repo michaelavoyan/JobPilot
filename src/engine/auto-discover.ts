@@ -7,7 +7,7 @@ import {
   loadProfile,
   loadTracks,
 } from "./config.ts";
-import { fieldsTitleMatcher } from "./filter/title.ts";
+import { fieldTitleMatcher, fieldsTitleMatcher } from "./filter/title.ts";
 import {
   buildQueries,
   discoverCompanies,
@@ -16,6 +16,7 @@ import {
   searchConfigured,
 } from "./discovery.ts";
 import { log } from "./util.ts";
+import { loadPlan } from "./plan.ts";
 
 /**
  * The directory grows without a control. The first run in a browser buys a
@@ -73,18 +74,25 @@ export async function discoverIfDue(
     return null;
   }
 
-  let profile;
-  try {
-    profile = loadProfile();
-  } catch {
-    return null;
+  // The run plan defines the target; without one there is nothing to filter
+  // discovery by, so fall back to the profile's field and stored tracks.
+  const plan = loadPlan();
+  let titles;
+  if (plan) {
+    titles = fieldTitleMatcher(plan.field, plan.tracks, market);
+  } else {
+    let profile;
+    try {
+      profile = loadProfile();
+    } catch {
+      return null;
+    }
+    titles = fieldsTitleMatcher(
+      fieldsForProfile(profile),
+      enabledTracksForFields(loadTracks(), fieldsForProfile(profile)),
+      market,
+    );
   }
-
-  const titles = fieldsTitleMatcher(
-    fieldsForProfile(profile),
-    enabledTracksForFields(loadTracks(), fieldsForProfile(profile)),
-    market,
-  );
 
   const cities = marketCities(market);
   const result = await discoverCompanies({

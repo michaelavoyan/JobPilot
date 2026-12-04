@@ -45,6 +45,8 @@ import {
 import { fieldsTitleMatcher } from "../engine/filter/title.ts";
 import { hardFilter } from "../engine/filter/rules.ts";
 import { initConfig } from "../engine/setup.ts";
+import { planRun, savePlan } from "../engine/plan.ts";
+import { SOURCES } from "../engine/ingest/index.ts";
 import { mergeShippedTracks } from "./templates.ts";
 import type {
   JobsResponse,
