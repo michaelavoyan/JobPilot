@@ -33,6 +33,7 @@ export const stateFixture: StateResponse = {
   rejects: [],
   rejectSamples: [],
   activeTracks: [],
+  trackTerms: [],
   tracksDebug: null,
   fields: [{ id: "it", label: "Hi-Tech & Software" }],
   boards: 28,
