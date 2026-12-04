@@ -5,7 +5,7 @@
 # student) live in the market file, and roles from another field (sales,
 # marketing, recruiting) are excluded by the field itself.
 
-version: 2
+version: 3
 
 tracks:
   # --- B: the volume track. Highest expected value. ---
@@ -34,6 +34,14 @@ tracks:
       - client-side lead
       - full stack lead
       - team lead
+      - engineering lead
+      - engineering team lead
+      - software engineering manager
+      - manager of engineering
+      - r&d lead
+      - development lead
+      - head of software
+      - head of platform
       - מנהל פיתוח
       - מנהלת פיתוח
       - ראש צוות
@@ -62,6 +70,9 @@ tracks:
       - סמנכ"ל מחקר ופיתוח
       - מנהל מחקר ופיתוח
       - vp engineering
+      - vp of engineering
+      - vp r&d
+      - director of engineering
       - engineering director
     title_exclude:
       - "director of product"
@@ -88,6 +99,9 @@ tracks:
       - developer experience
       - engineering enablement
       - ai adoption
+      - ai engineering manager
+      - head of ai engineering
+      - ai enablement
       - מוביל ai
       - ראש צוות ai
     title_exclude:
