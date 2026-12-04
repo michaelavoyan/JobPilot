@@ -33,6 +33,12 @@ function backend(): Promise<Backend> {
       setSqlite3(sqlite3);
 
       await hydrateFs();
+      // Allowlisted ATS hosts are fetched through the Worker route; some send
+      // no CORS headers and one needs a per-tenant header.
+      {
+        const { envObject } = await import("../engine/util.ts");
+        envObject().ATS_PROXY = "1";
+      }
       seedTemplates();
       applySettings(loadSettings());
 

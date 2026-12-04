@@ -6,11 +6,22 @@ import { greenhouse } from "./greenhouse.ts";
 import { lever } from "./lever.ts";
 import { ashby } from "./ashby.ts";
 import { remoteok } from "./remoteok.ts";
+import { workable } from "./workable.ts";
+import { hibob } from "./hibob.ts";
 import { adzuna } from "./adzuna.ts";
 import { deactivateMissing, type Db } from "../../storage/db.ts";
 import { warn } from "../util.ts";
 
-export const SOURCES: Source[] = [comeet, greenhouse, lever, ashby, adzuna, remoteok];
+export const SOURCES: Source[] = [
+  comeet,
+  greenhouse,
+  lever,
+  ashby,
+  adzuna,
+  remoteok,
+  workable,
+  hibob,
+];
 
 export interface CollectResult {
   jobs: Job[];
@@ -56,7 +67,8 @@ export async function collect(
 
     // Only company-scoped sources can infer removal from absence. A country
     // feed returns a slice, so an unseen posting is not a closed one.
-    if (db && source.name !== "adzuna") {
+    // Feed sources return a slice of the market; absence is not closure.
+    if (db && !["adzuna", "remoteok", "workable"].includes(source.name)) {
       const ids = result.jobs.filter((j) => j.source === source.name).map((j) => j.id);
       if (ids.length) deactivateMissing(db, source.name, ids);
     }

@@ -205,12 +205,59 @@ async function search(request: Request, env: Env): Promise<Response> {
   }
 }
 
+const ATS_HOSTS = new Set(["jobs.workable.com", "apply.workable.com"]);
+
+function atsAllowed(hostname: string): boolean {
+  return ATS_HOSTS.has(hostname) || hostname.endsWith(".careers.hibob.com");
+}
+
+/** A narrow proxy for ATS hosts that send no CORS headers or need a header. */
+async function ats(request: Request): Promise<Response> {
+  const target = new URL(request.url).searchParams.get("url") ?? "";
+  let url: URL;
+  try {
+    url = new URL(target);
+  } catch {
+    return json({ error: "url is required" }, 400);
+  }
+  if (url.protocol !== "https:" || !atsAllowed(url.hostname)) {
+    return json({ error: "host is not allowed" }, 400);
+  }
+
+  const headers: Record<string, string> = {
+    accept: "application/json",
+    "user-agent": "jobpilot/0.1",
+  };
+  if (url.hostname.endsWith(".careers.hibob.com")) {
+    headers.companyidentifier = url.hostname.split(".")[0];
+  }
+
+  try {
+    const res = await fetch(url.toString(), {
+      headers,
+      signal: AbortSignal.timeout(30_000),
+    });
+    return new Response(await res.text(), {
+      status: res.status,
+      headers: {
+        "content-type": res.headers.get("content-type") ?? "application/json",
+      },
+    });
+  } catch (error) {
+    return json({ error: (error as Error).message }, 502);
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/api/llm" || url.pathname === "/api/search") {
       if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
       return url.pathname === "/api/llm" ? llm(request, env) : search(request, env);
+    }
+    if (url.pathname === "/api/ats") {
+      if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
+      return ats(request);
     }
     return env.ASSETS.fetch(request);
   },

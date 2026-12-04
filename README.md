@@ -59,14 +59,15 @@ the free checks have thrown most of the market away.
 
 ### 1. Find the boards
 
-A board is a company's public ATS feed — Greenhouse, Lever, Ashby, Comeet — or
-the global RemoteOK feed.
+A board is a company's public ATS feed — Greenhouse, Lever, Ashby, Comeet,
+Workable, HiBob — or a global feed such as RemoteOK or Workable's country feed.
 
 The search is a **web search** (Serper, Brave or Google CSE), one query per city
-per domain, against four ATS domains only:
+per domain, against six ATS domains only:
 
 ```
 jobs.lever.co   boards.greenhouse.io   jobs.ashbyhq.com   comeet.com
+apply.workable.com   careers.hibob.com
 ```
 
 Each accepted link is read from the company's public ATS API, not scraped.
@@ -75,7 +76,7 @@ RemoteOK is read directly during collection.
 **The site has no company controls, and it grows its own directory.** Before
 collecting, if it has not looked in the last week, it searches for company
 career pages in every city of the market with the configured search key — 78
-municipal cities and the country, 316 queries — probes each board and keeps every one with roles
+municipal cities and the country, 474 queries — probes each board and keeps every one with roles
 in your fields. Owner mode always
 has a key; per-user mode needs one. Without a key the site reads RemoteOK only.
 A larger directory can still be built with the CLI (commands under *The CLI
