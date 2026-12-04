@@ -1,0 +1,194 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { stringify } from "yaml";
+import type { Market, Profile, Track } from "./config.ts";
+import { chat, type ChatResult } from "./score/llm.ts";
+import { extractJson } from "./score/json.ts";
+import { configDir, warn } from "./util.ts";
+
+export interface PlanField {
+  id: string;
+  label: string;
+  context: string;
+  excludeTitles: string[];
+}
+
+export interface RunPlan {
+  version: 1;
+  createdAt: string;
+  field: PlanField;
+  tracks: Track[];
+  filters: {
+    /**
+     * Free-form policy the model wants applied after the deterministic gates:
+     * a note only, until the filter layer can execute it.
+     */
+    locationPolicy: string;
+    seniorityPolicy: string;
+    payPolicy: string;
+  };
+  sources: string[];
+  discovery: { queries: string[] };
+}
+
+export interface Capabilities {
+  sources: string[];
+  countries: string[];
+}
+
+const SYSTEM = `You plan one job-search run for one candidate.
+Return ONLY JSON:
+{
+ "field": {"id":"lower_snake","label":"...","context":"...","excludeTitles":["..."]},
+ "tracks": [{"key":"lower_snake","label":"...","weight":1,"brief":"...","title_include":["..."],"title_exclude":["..."]}],
+ "filters": {"locationPolicy":"...","seniorityPolicy":"...","payPolicy":"..."},
+ "sources": ["..."],
+ "discovery": {"queries":["..."]}
+}
+
+Rules:
+1. 1-4 tracks. Titles come from the candidate's CV; include realistic equivalents and the market's other language.
+2. field.excludeTitles: roles from other functions, short lowercase phrases. Never a bare word like manager.
+3. filters describe the policy in one sentence each; they do not execute anything yet.
+4. sources: only names from the provided list.
+5. discovery.queries: at most 8 web queries that would surface employers' ATS pages.
+6. No company, product or brand names anywhere.`;
+
+function text(value: unknown, cap: number): string {
+  return typeof value === "string" ? value.trim().slice(0, cap) : "";
+}
+
+function list(value: unknown, cap: number, maxItems: number): string[] {
+  if (!Array.isArray(value)) return [];
+  const out = new Set<string>();
+  for (const item of value) {
+    const term = text(item, cap).toLowerCase();
+    if (term) out.add(term);
+    if (out.size >= maxItems) break;
+  }
+  return [...out];
+}
+
+function slug(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
+}
+
+export function parsePlan(reply: string, capabilities: Capabilities): RunPlan {
+  const parsed = extractJson(reply) as Record<string, unknown> | null;
+  if (!parsed) throw new Error("the planner returned no JSON");
+
+  const fieldRaw = (parsed.field ?? {}) as Record<string, unknown>;
+  const label = text(fieldRaw.label, 60);
+  const id = slug(text(fieldRaw.id, 40) || label);
+  if (!label || !id) throw new Error("the plan has no field");
+
+  const trackRaw = Array.isArray(parsed.tracks) ? parsed.tracks : [];
+  const tracks: Track[] = [];
+  trackRaw.slice(0, 4).forEach((raw, index) => {
+    const rec = (raw ?? {}) as Record<string, unknown>;
+    const trackLabel = text(rec.label, 60);
+    const key = slug(text(rec.key, 40) || trackLabel);
+    const include = list(rec.title_include, 80, 20);
+    if (!key || !trackLabel || include.length < 2) return;
+    const weight = Number(rec.weight);
+    tracks.push({
+      key,
+      label: trackLabel,
+      enabled: true,
+      weight: Number.isFinite(weight) ? Math.min(1.5, Math.max(0.5, weight)) : 1,
+      order: index + 1,
+      brief: text(rec.brief, 600),
+      title_include: include,
+      title_exclude: list(rec.title_exclude, 80, 20),
+      field: id,
+    });
+  });
+  if (!tracks.length) throw new Error("the plan has no usable track");
+
+  const sources = list(parsed.sources, 40, 20).filter((name) =>
+    capabilities.sources.includes(name),
+  );
+  if (!sources.length) throw new Error("the plan selected no available source");
+
+  const filters = (parsed.filters ?? {}) as Record<string, unknown>;
+  const discovery = (parsed.discovery ?? {}) as Record<string, unknown>;
+
+  return {
+    version: 1,
+    createdAt: new Date().toISOString(),
+    field: {
+      id,
+      label,
+      context: text(fieldRaw.context, 400),
+      excludeTitles: list(fieldRaw.excludeTitles, 60, 40),
+    },
+    tracks,
+    filters: {
+      locationPolicy: text(filters.locationPolicy, 300),
+      seniorityPolicy: text(filters.seniorityPolicy, 300),
+      payPolicy: text(filters.payPolicy, 300),
+    },
+    sources,
+    discovery: { queries: list(discovery.queries, 160, 8) },
+  };
+}
+
+export async function planRun(
+  profile: Profile,
+  market: Market,
+  capabilities: Capabilities,
+  chatFn: typeof chat = chat,
+): Promise<RunPlan> {
+  const user = JSON.stringify({
+    country: market.country,
+    currency: market.currency,
+    cities: Object.values(market.city_aliases ?? {}).filter(
+      (city) => city !== "Remote" && city !== "Hybrid",
+    ),
+    currentTitle: profile.current_title ?? "",
+    previousTitles: profile.previous_titles ?? [],
+    headline: profile.headline ?? "",
+    totalYears: profile.experience.total_years,
+    managementYears: profile.experience.management_years,
+    maxTeamSize: profile.experience.max_team_size ?? null,
+    peopleManagement: profile.people_management ?? [],
+    domains: profile.domains ?? [],
+    stack: profile.stack ?? [],
+    interests: profile.interests ?? [],
+    languages: profile.languages ?? {},
+    availableSources: capabilities.sources,
+  });
+
+  const reply: ChatResult = await chatFn(SYSTEM, user, 1800);
+  return parsePlan(reply.text, capabilities);
+}
+
+export function savePlan(plan: RunPlan): void {
+  writeFileSync(
+    join(configDir(), "run-plan.json"),
+    JSON.stringify(plan, null, 2),
+    "utf8",
+  );
+}
+
+export function loadPlan(): RunPlan | null {
+  try {
+    const raw = JSON.parse(readFileSync(join(configDir(), "run-plan.json"), "utf8")) as RunPlan;
+    return raw?.version === 1 ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Plans are advice, not authority: an unusable one must not start a run. */
+export function planSummary(plan: RunPlan): string {
+  return [
+    `${plan.field.label}: ${plan.tracks.map((t) => t.label).join(" · ")}`,
+    `sources ${plan.sources.join(", ")}`,
+    `${plan.discovery.queries.length} queries`,
+  ].join(" | ");
+}
+
+export function warnPlan(plan: RunPlan): void {
+  warn(planSummary(plan));
+}
