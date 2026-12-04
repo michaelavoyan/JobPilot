@@ -304,6 +304,7 @@ export function startServer(options: ServerOptions = {}) {
           stats: stats(db),
           rejects: rejectSummary(db, 5),
           rejectSamples: rejectTitles(db, "title_not_in_track"),
+          activeTracks: [],
           tracksDebug: null,
           fields: (() => {
             try {

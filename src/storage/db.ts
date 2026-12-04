@@ -1290,7 +1290,7 @@ export function rejectTitles(db: Db, reason: string, limit = 12): string[] {
   return (
     db
       .prepare(
-        `SELECT DISTINCT j.title AS title
+        `SELECT DISTINCT r.track AS track, j.title AS title
          FROM rejects r JOIN jobs j ON j.id = r.job_id
          WHERE r.reason = ?
            AND NOT EXISTS (SELECT 1 FROM scores s WHERE s.job_id = j.id)
@@ -1299,11 +1299,11 @@ export function rejectTitles(db: Db, reason: string, limit = 12): string[] {
              lower(j.title) LIKE '%director%' OR lower(j.title) LIKE '%head %' OR
              lower(j.title) LIKE '%vp%' OR lower(j.title) LIKE '%chief%'
            )
-         ORDER BY j.title
+         ORDER BY r.track, j.title
          LIMIT ?`,
       )
       .all(reason, limit) as Row[]
-  ).map((r) => String(r.title));
+  ).map((r) => `${String(r.track)}: ${String(r.title)}`);
 }
 
 export function scoreDistribution(db: Db): { track: string; bucket: number; n: number }[] {

@@ -73,6 +73,8 @@ export interface StateResponse {
   /** Distinct titles the title filter dropped, for diagnosis. */
   rejectSamples: string[];
   /** The stored track file's version and keyword counts, for diagnosis. */
+  /** Tracks the current profile actually selects. */
+  activeTracks: string[];
   tracksDebug: {
     version: number;
     tracks: { key: string; includes: number; enabled: boolean }[];
