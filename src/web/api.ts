@@ -45,9 +45,8 @@ import {
 import { fieldsTitleMatcher } from "../engine/filter/title.ts";
 import { hardFilter } from "../engine/filter/rules.ts";
 import { initConfig } from "../engine/setup.ts";
-import { plannedProfile, planRun, savePlan } from "../engine/plan.ts";
+import { loadPlan, plannedProfile, planRun, savePlan } from "../engine/plan.ts";
 import { SOURCES } from "../engine/ingest/index.ts";
-import { mergeShippedTracks } from "./templates.ts";
 import type {
   JobsResponse,
   MarketSummary,
@@ -98,9 +97,6 @@ export class Backend {
     // whatever the user already changed.
     try {
       initConfig(configDir(), "il");
-      // Fields ship in the templates; add any missing track to an install that
-      // already has a tracks.yaml, without touching the keys it has.
-      mergeShippedTracks();
     } catch {
       // A market that cannot be initialised surfaces when the engine reads it.
     }
@@ -418,6 +414,15 @@ export class Backend {
       stats: stats(this.db),
       rejects: rejectSummary(this.db, 5),
       rejectSamples: rejectTitles(this.db, "title_not_in_track"),
+      plan: (() => {
+        const plan = loadPlan();
+        return plan
+          ? {
+              field: plan.field.label,
+              tracks: plan.tracks.map((track) => ({ key: track.key, label: track.label })),
+            }
+          : null;
+      })(),
       activeTracks: (() => {
         try {
           const profile = loadProfile();

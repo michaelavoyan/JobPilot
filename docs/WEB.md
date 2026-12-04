@@ -38,12 +38,9 @@ with it export — is not rendered.
 **Show welcome** in the top-right header opens it again at any time. Clearing
 site data also brings it back.
 
-The **field** selector lists only fields that have tracks in this install: a
-directory without product tracks does not offer Product & Design. Choosing one
-changes which titles are out of scope and which tracks are scored. **Also open
-to these fields** adds up to two adjacent fields; their tracks are scored
-together and the learning panel reads only the chosen fields. A new CV upload
-keeps both the field and its adjacents, because a CV cannot express them.
+The **What** step is read-only: the target and its tracks come from the run
+plan, which the model derives from the CV. There is no selector and no shipped
+catalog; a profile without a CV has no target and cannot run.
 
 `./start.sh` (the optional Node page) uses the same gate.
 
@@ -148,7 +145,7 @@ The values are stored in this browser, like keys typed by hand.
 ## Moving an existing installation
 
 Zip the contents of `config/` — `jobs.db`, `profile.yaml`, `market.yaml`,
-`tracks.yaml` — and use **Import data** in Settings. The import replaces the
+`run-plan.json` — and use **Import data** in Settings. The import replaces the
 browser database and config; API keys are not included and must be entered
 again.
 

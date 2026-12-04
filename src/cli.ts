@@ -479,6 +479,18 @@ async function main(): Promise<void> {
 
       const path = writeProfile(yaml, { force: args.includes("--force") });
 
+      try {
+        const market = loadMarket();
+        const plan = await planRun(loadProfile(), market, {
+          sources: SOURCES.map((source) => source.name),
+          countries: [market.country],
+        });
+        savePlan(plan);
+        log(`plan: ${plan.field.label} · ${plan.tracks.map((t) => t.label).join(" · ")}`);
+      } catch (err) {
+        warn(`run plan not generated: ${(err as Error).message}`);
+      }
+
       log(`\n${extracted.name} — ${extracted.current_title ?? "no current title"}`);
       log(
         `  ${extracted.experience.total_years} years, ` +

@@ -1,135 +1,60 @@
-# Fields
+# Target and tracks
 
-A field is what the candidate searches for. It is more than a label: it decides
-which titles are out of scope, which tracks are scored and how the model is
-briefed.
+The target is planned from the CV. There is no shipped field catalog, no track
+template and no field selector.
 
-Four fields ship:
+## The run plan
 
-| id | Label |
+After a CV is read, one model call proposes a plan:
+
+- **field** — label, context and the titles that belong to another function
+- **tracks** — 1–4 searches, each with a label, a level brief, weights and
+  lowercase `title_include` / `title_exclude` phrases
+- **filters** — location, seniority and pay policy, in prose
+- **sources** — which implemented adapters the run may use
+- **discovery queries** — up to eight web queries
+
+The reply is validated: usable tracks only, 2–20 phrases per list, clamped
+weights, sources restricted to implemented adapters, queries capped. Plans are
+written to `config/run-plan.json` and a new one is generated on every run; the
+stored plan is both the run's input and its audit record.
+
+The same call is made at CV upload, so a fresh page has a target immediately.
+
+## What the plan controls
+
+| Stage | Uses |
 |---|---|
-| `it` | Hi-Tech & Software |
-| `product` | Product & Design |
-| `sales` | Sales & Customer Success |
-| `finance` | Finance & Accounting |
+| Filtering | plan field exclusions and plan tracks |
+| Scoring prompt | plan field label and context; plan track briefs |
+| Learning scope | plan tracks |
+| Automatic discovery | plan field/track matcher and plan queries, when present |
+| Sources | plan selection among implemented adapters |
 
-`DEFAULT_FIELD` is `it`, so a profile without a field keeps the old behaviour.
+## What remains deterministic
 
-## What a field contains
+The plan defines policy; the code executes it.
 
-`src/engine/fields.ts` holds one entry per field:
+- ATS adapters and parsers — the model cannot invent a new one at runtime
+- the plan schema and validation
+- hard caps on queries, boards and tokens
+- location, seniority and pay gates, in code
+- the scoring rubric
 
-- `excludeTitles` — roles from another field. Matching is a case-insensitive
-  substring, so entries are phrases (`account executive`, `software engineer`),
-  never bare words like `manager` or `sales`. A corpus test asserts that no
-  field excludes its own tracks in either direction.
-- `context` — one line for the scorer, e.g. "product management, product design
-  and user research — not the engineers who build it".
+The prose filter policies are stored and passed as context; they are not yet
+compiled into executable rules. That is the remaining gap between “the model
+plans” and “the model executes”.
 
-## Fields and tracks
+## Without a CV
 
-Tracks carry a `field` attribute (`src/engine/config.ts`). `loadTracks()` rejects
-an unknown field, and a declared field with no enabled track fails the run
-instead of scoring nothing silently.
-
-`fieldsForProfile(profile)` returns the primary field plus up to two adjacent
-ones; `enabledTracksForFields(tracks, fields)` selects their tracks. The run,
-digest, site state, learning and discovery all use that selection.
-`profileHash()` includes `field` and `also_fields`, so changing either re-scores
-rather than reusing another field's scores.
-
-Each field ships three tracks:
-
-| Field | Tracks |
-|---|---|
-| `it` | senior EM / group lead, director / head of engineering, AI enablement |
-| `product` | group/lead product manager, product designer, UX researcher |
-| `sales` | account executive, SDR/BDR, customer success |
-| `finance` | FP&A analyst, accounting/controller, finance leadership |
-
-Write track keywords in every language the market publishes in. Hebrew titles
-are in the corpus because English-only keywords silently drop them.
-
-## The page
-
-The **What** selector lists only fields that have enabled tracks
-(`fieldsWithTracks`), so it cannot offer a field the run would reject. It is
-locked while there is one option.
-
-**Also open to these fields** adds up to two adjacents. The write path validates
-known ids, no duplicates, the primary not also adjacent, and the cap
-(`invalidFieldSelection`). A new CV upload keeps the selection with locations,
-salary floor, interests and authorisation.
-
-## Filtering
-
-`hardFilter` applies, in order:
-
-1. track title exclusions, then track includes (explicit interests widen it);
-2. field exclusions;
-3. market seniority traps;
-4. clearance requirements;
-5. location and remote scope;
-6. the salary floor — skipped, with a `commission_heavy` flag, when the posting
-   quotes OTE or commission, because that number is a total, not a base.
-
-## Discovery
-
-A board is accepted only when it has at least one role in the chosen fields,
-counted by title rather than by headcount. `countRoles()` handles Lever,
-Greenhouse, Ashby and Comeet payloads; `matchedRoles` is reported next to
-`openRoles` and reaches the page's run summary. Without a readable profile every
-role counts, which keeps directory seeding unchanged.
-
-Queries are still `ATS host + city`; a field keyword was considered and is not
-used. The site exposes no company controls: a small or stale directory is topped
-up automatically before a run (`discoverIfDue`) when a search key exists — at
-most weekly, covering every municipal city in the market (78 × six ATS, plus the country, 474
-queries for Israel), whatever the directory size. Without a key the site reads
-RemoteOK only.
-
-## Scoring and pay
-
-- `buildSystem(country, field)` names the field; the rubric talks about a
-  toolset, not a stack.
-- Extraction records tools, systems and platforms under `stack` — CRM, ERP,
-  spreadsheets, BI — not technology names only.
-- Commission-heavy postings carry `commission_heavy` and skip the floor; a plain
-  salary below the floor is still rejected.
-
-## Learning and measurement
-
-`buildLearning(db, profile, tracks)` reads only the chosen fields: calibration,
-examples and preferences cannot leak from Hi-Tech into Finance. Without a
-profile the whole history is used (CLI-only case).
-
-`npm run eval -- --field <id>` ranks one field and scopes labels to postings
-scored there; the 30-label gate cannot pass on another field's decisions.
-
-**The per-field numbers do not exist yet.** The harness is in place; it needs 30
-labelled postings per field (applied or skipped) before a threshold means
-anything. Until then this repository does not claim that the new fields rank as
-well as Hi-Tech.
-
-## Adding a field
-
-1. Add an entry to `FIELDS` with phrase exclusions and a context line.
-2. Add three tracks to `templates/tracks.yaml`, each with `field: <id>`.
-3. Add a corpus of 40 titles to `tests/fields.test.ts`, including 10 in Hebrew.
-4. Run `npm test`: the corpus, the field-vs-track invariant and the selection
-   tests must pass.
-5. Label 30 postings in the field before quoting a score threshold.
-
-Existing installs gain the field automatically: on boot the web backend appends
-tracks that are missing from the stored `tracks.yaml` and leaves the rest
-untouched (`mergeTracksConfig`). A template `version` bump also appends shipped
-title keywords that the stored track lacks — this is how the Hebrew terms reach
-an install created before they existed. Nothing the user added is removed; a
-keyword they deleted returns on a version bump. A local CLI install copies the
-template or reruns `init`.
+There is no target. The What step says so, no tracks exist, and a run cannot
+start. Upload a CV first; that is the only source of a target.
 
 ## Limits
 
-- Israel only: one `market.yaml`, ILS monthly pay, no other language keywords.
-- One primary field plus two adjacents; a third is a different search.
-- No per-field ranking evidence yet.
+- Non-deterministic: two runs can produce different plans; the stored plan is
+  the only record of what ran.
+- Cost: one planner call per run and per CV upload, plus scoring.
+- A wrong plan can be corrected only by uploading a better CV or editing
+  `run-plan.json`; there is no selector.
+- Israel market configuration (country, currency, cities) is still code.

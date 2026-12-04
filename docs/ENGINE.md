@@ -9,7 +9,7 @@ package rules see [`../AGENTS.md`](../AGENTS.md); for learning see
 ## 1. A run
 
 ```
-                     config/profile.yaml · market.yaml · tracks.yaml
+                     config/profile.yaml · market.yaml · run-plan.json
                                      │
                                      ▼
    storage/backup.ts ──▶ config/backups/jobs-<stamp>.db   (seven kept)

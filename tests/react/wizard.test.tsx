@@ -71,77 +71,15 @@ test("the form has no step numbers and separates what from where", async () => {
   const headings = [...container.querySelectorAll(".wizard h2")].map((h) => h.textContent?.trim());
   expect(headings.slice(0, 3)).toEqual(["Your CV", "What", "Where"]);
 
-  const field = container.querySelector("#field")!.closest(".step");
-  const market = container.querySelector("#market")!.closest(".step");
-  expect(field).not.toBe(market);
+  expect(container.querySelector("#market")).toBeTruthy();
 });
 
-test("the field selector shows the single supported field and is locked", async () => {
+test("the target is shown from the plan, with its tracks", async () => {
   fakeServer();
   renderWithClient(<App />);
 
-  const select = (await screen.findByLabelText("Field")) as HTMLSelectElement;
-  await waitFor(() => expect(select.options.length).toBe(1));
-  expect(select.options[0].textContent).toBe("Hi-Tech & Software");
-  expect(select.value).toBe("it");
-  expect(select.disabled).toBe(true);
-});
-
-test("adjacent fields can be added, up to two", async () => {
-  fakeServer({
-    state: {
-      ...stateFixture,
-      fields: [
-        { id: "it", label: "Hi-Tech & Software" },
-        { id: "product", label: "Product & Design" },
-        { id: "sales", label: "Sales & Customer Success" },
-        { id: "finance", label: "Finance & Accounting" },
-      ],
-    },
-  });
-  renderWithClient(<App />);
-
-  const product = (await screen.findByRole("checkbox", {
-    name: "Product & Design",
-  })) as HTMLInputElement;
-  const sales = screen.getByRole("checkbox", {
-    name: "Sales & Customer Success",
-  }) as HTMLInputElement;
-  const finance = screen.getByRole("checkbox", {
-    name: "Finance & Accounting",
-  }) as HTMLInputElement;
-
-  expect(finance.disabled).toBe(false);
-  fireEvent.click(product);
-  fireEvent.click(sales);
-  await waitFor(() => expect(product.checked).toBe(true));
-  await waitFor(() => expect(sales.checked).toBe(true));
-  await waitFor(() => expect(finance.disabled).toBe(true), { timeout: 3000 });
-
-  fireEvent.click(product);
-  await waitFor(() => expect(finance.disabled).toBe(false), { timeout: 3000 });
-});
-
-test("a second field unlocks the selector and can be chosen", async () => {
-  fakeServer({
-    state: {
-      ...stateFixture,
-      fields: [
-        { id: "it", label: "Hi-Tech & Software" },
-        { id: "product", label: "Product & Design" },
-      ],
-    },
-  });
-  renderWithClient(<App />);
-
-  const select = (await screen.findByLabelText("Field")) as HTMLSelectElement;
-  await waitFor(() => expect(select.options.length).toBe(2));
-  expect(select.disabled).toBe(false);
-  expect(select.options[1].textContent).toBe("Product & Design");
-
-  fireEvent.change(select, { target: { value: "product" } });
-  await waitFor(() => expect(select.value).toBe("product"));
-  expect(screen.getByText(/Sets which titles are out of scope/)).toBeTruthy();
+  expect(await screen.findByText("Hi-Tech & Software")).toBeTruthy();
+  expect(screen.getByText(/Tracks: Engineering Manager/)).toBeTruthy();
 });
 
 test("the country dropdown offers the configured markets and selects the active one", async () => {

@@ -169,7 +169,13 @@ export function loadProfile(): Profile {
 }
 
 export function loadTracks(): Track[] {
-  const raw = readYaml<{ tracks: Record<string, Omit<Track, "key">> }>("tracks.yaml");
+  let raw: { tracks?: Record<string, Omit<Track, "key">> };
+  try {
+    raw = readYaml<{ tracks: Record<string, Omit<Track, "key">> }>("tracks.yaml");
+  } catch {
+    // The catalog is gone; a profile without a plan simply has no tracks yet.
+    return [];
+  }
   if (!raw.tracks) throw new Error("config/tracks.yaml: tracks block is required");
   return Object.entries(raw.tracks).map(([key, t]) => {
     const field = t.field ?? DEFAULT_FIELD;

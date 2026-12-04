@@ -205,7 +205,7 @@ App
 ├─ main
 │  ├─ Wizard
 │  │  ├─ CvStep           upload, drag-and-drop, read status
-│  │  ├─ FieldStep        field select, adjacent-field checkboxes
+│  │  ├─ FieldStep        read-only plan target and tracks
 │  │  ├─ MarketStep       country, currency and period
 │  │  ├─ InterestsStep    chips: comma, Enter, blur, backspace
 │  │  └─ SearchRun        Find jobs, live status, funnel

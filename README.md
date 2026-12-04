@@ -93,12 +93,12 @@ A source that fails is reported and skipped; it never takes the run down.
 
 ### 3. Filter, before any model call
 
-Each posting is tested against every enabled track of the field you chose:
+Each posting is tested against every track in the plan derived from your CV:
 
 | Check | Rejects |
 |---|---|
 | title include / exclude | "Sales Manager", "VP", "Data Scientist" |
-| field | per field: Hi-Tech rejects sales, legal, finance, support and design; Product & Design rejects engineering, sales, recruiting and finance; Sales rejects engineering, product and finance; Finance rejects engineering, product, sales and marketing |
+| field | titles from another function, as defined by the plan |
 | seniority traps | intern, junior, student |
 | location | outside your commute radius (when one is set); a remote role must be worldwide or scoped to Israel, not to a foreign city or region |
 | clearance | roles that require one you do not hold |
@@ -201,7 +201,7 @@ owner mode says the keys are already supplied.
 
 1. **Add your model key** in Settings. It stays in the browser. (Owner-mode deployments hide Settings and use the Worker proxy.)
 2. **Drop your CV** — PDF, Word or Markdown.
-3. **Choose your field** — Hi-Tech & Software, Product & Design, Sales & Customer Success, or Finance & Accounting — and up to two adjacent fields if you are open to them.
+3. **The target is planned from your CV** — the field, the tracks and the titles that belong to another function.
 4. **Choose your country.**
 5. **Press Find jobs.**
 
@@ -212,7 +212,7 @@ that for Netlify and Cloudflare Pages. The full picture, including export and
 import, is in [`docs/WEB.md`](./docs/WEB.md).
 
 To migrate an existing installation, zip the contents of `config/` — `jobs.db`,
-`profile.yaml`, `market.yaml`, `tracks.yaml` — and use **Import data** in
+`profile.yaml`, `market.yaml`, `run-plan.json` — and use **Import data** in
 Settings. API keys are not in the export and must be entered again.
 
 ### The local server (optional)
@@ -313,7 +313,7 @@ The code is seven packages — `ui`, `web`, `worker`, `shared`, `server`,
 |---|---|
 | [`AGENTS.md`](./AGENTS.md) | the package rules, and where new code goes |
 | [`docs/ENGINE.md`](./docs/ENGINE.md) | diagrams: a run, discovery, the profile path |
-| [`docs/FIELDS.md`](./docs/FIELDS.md) | the four fields: tracks, filtering, discovery and measurement |
+| [`docs/FIELDS.md`](./docs/FIELDS.md) | the run plan: target, tracks, filters and limits |
 | [`docs/SERVER.md`](./docs/SERVER.md) | diagrams: routes and the live run stream |
 | [`docs/STORAGE.md`](./docs/STORAGE.md) | diagrams: the schema and its two key queries |
 | [`docs/LEARNING.md`](./docs/LEARNING.md) | how decisions become calibration, and how that is measured |
