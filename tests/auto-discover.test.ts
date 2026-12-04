@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { discoverIfDue, dueForDiscovery } from "../src/engine/auto-discover.ts";
 import { loadMarket } from "../src/engine/config.ts";
-import { marketCities } from "../src/engine/discovery.ts";
+import { buildQueries, marketCities } from "../src/engine/discovery.ts";
 import { getMeta, listBoards, open, setMeta, upsertBoards } from "../src/storage/db.ts";
 import { configDir, setConfigDir, templatesDir } from "../src/engine/util.ts";
 
@@ -65,7 +65,11 @@ test("a directory above ten boards still refreshes, because the timer was never 
     const result = await discoverIfDue(db, loadMarket());
     assert.deepEqual(result, { added: 1, matchedRoles: 1 });
     assert.equal(listBoards(db, false).length, 13);
-    assert.equal(searches, marketCities(loadMarket()).length * 4, "every market city × 4 ATS domains");
+    assert.equal(
+      searches,
+      buildQueries(loadMarket(), marketCities(loadMarket())).length,
+      "every city and the country, across four ATS domains",
+    );
   } finally {
     globalThis.fetch = realFetch;
     setConfigDir(before);

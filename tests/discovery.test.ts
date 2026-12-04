@@ -107,11 +107,12 @@ test("a Comeet board keeps its token, which the API requires", () => {
   );
 });
 
-test("queries cover every ATS for every city", () => {
+test("queries cover every ATS for every city, plus the country", () => {
   const queries = buildQueries(market, ["Tel Aviv", "Herzliya"]);
-  assert.equal(queries.length, 8);
+  assert.equal(queries.length, 12);
   assert.ok(queries.some((q) => q === "jobs.lever.co Tel Aviv"));
   assert.ok(queries.some((q) => q === "comeet.com Herzliya"));
+  assert.ok(queries.some((q) => q === "boards.greenhouse.io IL"));
 });
 
 test("a search failure is reported and stops the run", async () => {

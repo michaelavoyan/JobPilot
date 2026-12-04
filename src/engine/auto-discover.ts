@@ -9,6 +9,7 @@ import {
 } from "./config.ts";
 import { fieldsTitleMatcher } from "./filter/title.ts";
 import {
+  buildQueries,
   discoverCompanies,
   marketCities,
   parseBands,
@@ -90,8 +91,8 @@ export async function discoverIfDue(
     market,
     cities,
     bands: parseBands("1-20,21-100"),
-    // All cities, every domain. A cap here is what skipped nine of twelve.
-    maxQueries: cities.length * 4,
+    // Every city, every domain, plus one country query per domain.
+    maxQueries: buildQueries(market, cities).length,
     titles,
   });
 

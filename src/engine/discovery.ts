@@ -183,6 +183,10 @@ export function buildQueries(market: Market, cities: string[]): string[] {
       queries.push(`${host} ${place}`);
     }
   }
+  // One query per platform for the country itself. City queries miss boards
+  // that rank for the country rather than a city; this is cheap and finds them.
+  const country = market.country_names?.[0] ?? market.country;
+  for (const { host } of ATS_HOSTS) queries.push(`${host} ${country}`);
   return queries;
 }
 
