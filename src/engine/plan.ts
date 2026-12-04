@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { stringify } from "yaml";
 import type { Market, Profile, Track } from "./config.ts";
+import { loadTracks } from "./config.ts";
 import { chat, type ChatResult } from "./score/llm.ts";
 import { extractJson } from "./score/json.ts";
 import { configDir, warn } from "./util.ts";
@@ -178,6 +179,16 @@ export function loadPlan(): RunPlan | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * The profile and tracks a command should use: the plan when there is one,
+ * otherwise the stored catalog (legacy and no-CV paths).
+ */
+export function plannedProfile(profile: Profile): { profile: Profile; tracks: Track[] } {
+  const plan = loadPlan();
+  if (plan) return { profile: { ...profile, field: plan.field.id }, tracks: plan.tracks };
+  return { profile, tracks: loadTracks() };
 }
 
 /** Plans are advice, not authority: an unusable one must not start a run. */
