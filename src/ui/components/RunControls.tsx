@@ -6,6 +6,25 @@ import { keys } from "../state/queries.ts";
 import { useRunStore } from "../state/run.ts";
 
 /** The funnel, in one line: what was fetched, filtered, scored, skipped. */
+const REJECT_LABELS: Record<string, string> = {
+  title_not_in_track: "Title not in a track",
+  title_exclude: "Title excluded by the track",
+  field_exclude: "Role from another field",
+  seniority_trap: "Wrong seniority",
+  location: "Outside the commute area",
+  location_country: "Outside the market's country",
+  remote_outside: "Remote, tied to another country",
+  remote_region: "Remote, tied to another region",
+  comp_below_floor: "Below the salary floor",
+  clearance_required: "Clearance required",
+};
+
+export function rejectLabel(reason: string): string {
+  const [kind, detail] = reason.split(":");
+  const label = REJECT_LABELS[kind] ?? kind.replace(/_/g, " ");
+  return detail ? `${label}: ${detail}` : label;
+}
+
 function describeRun(done: RunDone): string {
   if (done.code !== 0) return "Finished with errors — see runs/ for the log.";
   const summary = done.summary;
@@ -20,6 +39,8 @@ function describeRun(done: RunDone): string {
 
 export function SearchRun() {
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
+  const rejects = state.data?.rejects ?? [];
+  const dropped = rejects.reduce((total, row) => total + row.n, 0);
   const { run, status } = useRunStream();
   const label = useRunStore((store) => store.label);
   const kind = useRunStore((store) => store.kind);
@@ -48,6 +69,19 @@ export function SearchRun() {
       <p id="searchStatus" className={"note" + (kind ? " bad" : "")}>
         {label}
       </p>
+      {dropped > 0 && (
+        <details className="rejects">
+          <summary>{dropped} posting(s) dropped — why</summary>
+          <ul>
+            {rejects.slice(0, 8).map((row) => (
+              <li key={row.reason}>
+                <span>{rejectLabel(row.reason)}</span>
+                <b>{row.n}</b>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </>
   );
 }
