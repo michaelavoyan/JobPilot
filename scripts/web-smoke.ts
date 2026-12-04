@@ -68,8 +68,32 @@ page.on("pageerror", (error) => pageErrors.push(String(error)));
 try {
   await waitForServer();
 
+  const PLAN = {
+    field: {
+      id: "it",
+      label: "Hi-Tech & Software",
+      context: "software and platform leadership",
+      excludeTitles: ["sales", "recruiter"],
+    },
+    tracks: [
+      {
+        key: "b_senior_em",
+        label: "Engineering Manager",
+        weight: 1,
+        brief: "Leads a product engineering team.",
+        title_include: ["engineering manager", "team lead"],
+        title_exclude: ["junior"],
+      },
+    ],
+    filters: { locationPolicy: "Israel", seniorityPolicy: "none", payPolicy: "none" },
+    sources: ["greenhouse", "lever", "ashby", "comeet", "remoteok", "workable"],
+    discovery: { queries: [] },
+  };
+
   const contentFor = (body: string) =>
-    body.includes("Extract the profile")
+    body.includes("You plan one job-search run")
+      ? JSON.stringify(PLAN)
+      : body.includes("Extract the profile")
       ? JSON.stringify(PROFILE)
       : JSON.stringify({
           results: [

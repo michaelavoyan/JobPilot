@@ -425,20 +425,17 @@ export class Backend {
       })(),
       activeTracks: (() => {
         try {
-          const profile = loadProfile();
-          return enabledTracksForFields(loadTracks(), fieldsForProfile(profile)).map(
-            (track) => track.key,
-          );
+          return plannedProfile(loadProfile()).tracks.map((track) => track.key);
         } catch {
           return [];
         }
       })(),
       trackTerms: (() => {
         try {
-          const profile = loadProfile();
-          return enabledTracksForFields(loadTracks(), fieldsForProfile(profile)).map(
-            (track) => ({ key: track.key, include: track.title_include }),
-          );
+          return plannedProfile(loadProfile()).tracks.map((track) => ({
+            key: track.key,
+            include: track.title_include,
+          }));
         } catch {
           return [];
         }
