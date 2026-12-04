@@ -34,6 +34,20 @@ tracks:
       - client-side lead
       - full stack lead
       - team lead
+      - team leader
+      - engineering team leader
+      - software team lead
+      - software team leader
+      - development team lead
+      - development team leader
+      - r&d team lead
+      - r&d team leader
+      - technical lead
+      - tech lead
+      - group manager
+      - group engineering manager
+      - engineering group manager
+      - manager, engineering
       - engineering lead
       - engineering team lead
       - software engineering manager
@@ -47,6 +61,11 @@ tracks:
       - ראש צוות
       - ראש צוות פיתוח
       - מנהל הנדסה
+      - מנהל צוות
+      - מנהלת צוות
+      - מוביל צוות
+      - מנהל קבוצה
+      - ראש קבוצה
     title_exclude:
       - "vp "
       - chief

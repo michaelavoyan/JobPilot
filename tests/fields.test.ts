@@ -98,6 +98,13 @@ const CASES: Record<string, [string, string, string][]> = {
     ["Director of Engineering", "a_director", "ok"],
     ["VP R&D", "a_director", "ok"],
     ["Head of AI Engineering", "c_ai_lead", "ok"],
+    ["Group Manager", "b_senior_em", "ok"],
+    ["Group Engineering Manager", "b_senior_em", "ok"],
+    ["Team Leader", "b_senior_em", "ok"],
+    ["Software Team Leader", "b_senior_em", "ok"],
+    ["R&D Team Lead", "b_senior_em", "ok"],
+    ["Tech Lead", "b_senior_em", "ok"],
+    ["מנהל צוות", "b_senior_em", "ok"],
   ],
   product: [
     ["Senior Product Manager", "p_group_pm", "ok"],
