@@ -157,6 +157,7 @@ export async function runScore(
   const d = withDeps(deps);
   const profile = d.loadProfile();
   const plan = loadPlan();
+  console.error("runScore plan?", Boolean(plan));
   const tracks = plan
     ? plan.tracks.filter((track) => track.enabled)
     : enabledTracksForFields(d.loadTracks(), fieldsForProfile(profile));
@@ -374,7 +375,10 @@ export interface DigestSummary {
 export async function runDigest(db: Db, deps: Partial<PipelineDeps> = {}): Promise<DigestSummary> {
   const d = withDeps(deps);
   const profile = d.loadProfile();
-  const tracks = enabledTracksForFields(d.loadTracks(), fieldsForProfile(profile));
+  const plan = loadPlan();
+  const tracks = plan
+    ? plan.tracks.filter((track) => track.enabled)
+    : enabledTracksForFields(d.loadTracks(), fieldsForProfile(profile));
   const minScore = numEnv("MIN_SCORE", 65);
   const maxRows = numEnv("MAX_DIGEST_ROWS", 15);
 
