@@ -48,52 +48,31 @@ export function mergeTracksConfig(
   const storedVersion = Number(storedDoc.version ?? 1);
   const templateVersion = Number(templateDoc.version ?? 1);
 
-  const missing = Object.keys(templateTracks).filter((key) => !(key in storedTracks));
-  const upgrade = templateVersion > storedVersion;
-  if (!missing.length && !upgrade) return null;
+  let changed = false;
 
-  if (upgrade) {
-    // Additive: a shipped keyword that is absent is appended, so an install
-    // from before a language was added starts matching it. Nothing the user
-    // added is removed; a keyword they removed will return on an upgrade.
-    for (const [key, track] of Object.entries(templateTracks)) {
-      const target = storedTracks[key];
-      if (!target) {
-        storedTracks[key] = track;
-        continue;
-      }
-      for (const field of ["title_include", "title_exclude"]) {
-        const have = Array.isArray(target[field]) ? (target[field] as string[]) : [];
-        for (const term of (track[field] as string[]) ?? []) {
-          if (!have.includes(term)) have.push(term);
-        }
-        target[field] = have;
-      }
+  for (const [key, track] of Object.entries(templateTracks)) {
+    const target = storedTracks[key];
+    if (!target) {
+      storedTracks[key] = track;
+      changed = true;
+      continue;
     }
-    return stringify(
-      { ...storedDoc, version: templateVersion, tracks: storedTracks },
-      { lineWidth: 0 },
-    );
-  }
-
-  // Same version: append only the new tracks, keeping the file's formatting.
-  const blocks = missing.map((key) => trackBlock(template, key)).filter(Boolean);
-  if (!blocks.length) return null;
-
-  const lines = stored.split(/\r?\n/);
-  const start = lines.findIndex((line) => /^tracks:\s*$/.test(line));
-  if (start < 0) return null;
-
-  let end = lines.length;
-  for (let i = start + 1; i < lines.length; i++) {
-    if (lines[i].trim() !== "" && !/^\s/.test(lines[i])) {
-      end = i;
-      break;
+    for (const field of ["title_include", "title_exclude"]) {
+      const have = Array.isArray(target[field]) ? (target[field] as string[]) : [];
+      const missing = ((track[field] as string[]) ?? []).filter((term) => !have.includes(term));
+      if (missing.length) {
+        target[field] = [...have, ...missing];
+        changed = true;
+      }
     }
   }
 
-  lines.splice(end, 0, "", ...blocks.join("\n\n").split("\n"));
-  return lines.join("\n");
+  if (!changed && storedVersion >= templateVersion) return null;
+
+  return stringify(
+    { ...storedDoc, version: Math.max(storedVersion, templateVersion), tracks: storedTracks },
+    { lineWidth: 0 },
+  );
 }
 
 export interface InitResult {
