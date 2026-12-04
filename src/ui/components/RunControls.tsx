@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { RunDone } from "../../shared/api.ts";
 import { api } from "../api/client.ts";
@@ -41,6 +42,10 @@ export function SearchRun() {
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
   const rejects = state.data?.rejects ?? [];
   const samples = state.data?.rejectSamples ?? [];
+  const [probe, setProbe] = useState("");
+  const [verdicts, setVerdicts] = useState<
+    { track: string; ok: boolean; reason: string | null }[] | null
+  >(null);
   const dropped = rejects.reduce((total, row) => total + row.n, 0);
   const { run, status } = useRunStream();
   const label = useRunStore((store) => store.label);
@@ -94,6 +99,32 @@ export function SearchRun() {
               Terms:{" "}
               {state.data?.trackTerms
                 .map((track) => `${track.key}=[${track.include.join(", ")}]`)
+                .join(" · ")}
+            </p>
+          )}
+          <form
+            className="check-title"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              if (!probe.trim()) return;
+              const result = await api.checkTitle(probe.trim());
+              setVerdicts(result.results);
+            }}
+          >
+            <input
+              aria-label="Check a title"
+              placeholder="Check a title against the current filters"
+              value={probe}
+              onChange={(event) => setProbe(event.target.value)}
+            />
+            <button type="submit" className="ghost">
+              Check
+            </button>
+          </form>
+          {verdicts && (
+            <p className="reject-samples">
+              {verdicts
+                .map((row) => `${row.track}: ${row.ok ? "PASS" : row.reason}`)
                 .join(" · ")}
             </p>
           )}

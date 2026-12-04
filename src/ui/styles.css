@@ -245,6 +245,8 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
 .rejects li { display: flex; justify-content: space-between; gap: 16px; }
 .rejects b { color: var(--text); font-weight: 600; }
 .reject-samples { margin: 8px 0 0; line-height: 1.5; }
+.check-title { display: flex; gap: 8px; margin-top: 10px; }
+.check-title input { flex: 1; min-width: 0; }
 .also-fields {
   margin: 10px 0 0; padding: 0; border: 0;
   display: flex; gap: 14px; flex-wrap: wrap; align-items: center;

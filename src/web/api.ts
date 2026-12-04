@@ -43,6 +43,7 @@ import {
   loadTracks,
 } from "../engine/config.ts";
 import { fieldsTitleMatcher } from "../engine/filter/title.ts";
+import { hardFilter } from "../engine/filter/rules.ts";
 import { initConfig } from "../engine/setup.ts";
 import { mergeShippedTracks } from "./templates.ts";
 import type {
@@ -134,6 +135,7 @@ export class Backend {
     if (path === "/api/market" && method === "POST") return this.market(body);
     if (path === "/api/interests" && method === "POST") return this.interests(body);
     if (path === "/api/discover" && method === "POST") return this.discover(body);
+    if (path === "/api/check" && method === "POST") return this.check(body);
     if (path === "/api/settings" && method === "GET") {
       return { status: 200, body: settingsView(loadSettings()) };
     }
@@ -622,6 +624,41 @@ export class Backend {
     current.interests = interests;
     writeFileSync(target, stringify(current, { lineWidth: 0 }), "utf8");
     return { status: 200, body: { interests } };
+  }
+
+  /** Evaluate one title against the current profile's tracks. Diagnostic only. */
+  private check(body: Body): ApiResponse {
+    const title = String(body.title ?? "").trim();
+    if (!title) return { status: 400, body: { error: "title is required" } };
+
+    try {
+      const profile = loadProfile();
+      const tracks = enabledTracksForFields(loadTracks(), fieldsForProfile(profile));
+      const market = loadMarket();
+      const job = {
+        id: "check",
+        source: "check",
+        company: "",
+        title,
+        url: "",
+        locations: [],
+        remote: false,
+        description: "",
+        lang: "en" as const,
+        country: market.country,
+      };
+      return {
+        status: 200,
+        body: {
+          results: tracks.map((track) => {
+            const verdict = hardFilter(job, track, profile, market);
+            return { track: track.key, ok: verdict.ok, reason: verdict.reason ?? null };
+          }),
+        },
+      };
+    } catch (error) {
+      return { status: 400, body: { error: (error as Error).message } };
+    }
   }
 
   private async discover(body: Body): Promise<ApiResponse> {
