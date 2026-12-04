@@ -1282,6 +1282,21 @@ export function rejectSummary(db: Db, limit = 20): { reason: string; n: number }
   ).map((r) => ({ reason: String(r.reason), n: Number(r.n) }));
 }
 
+/** Distinct titles dropped for one reason, for the page's diagnostic. */
+export function rejectTitles(db: Db, reason: string, limit = 12): string[] {
+  return (
+    db
+      .prepare(
+        `SELECT DISTINCT j.title AS title
+         FROM rejects r JOIN jobs j ON j.id = r.job_id
+         WHERE r.reason = ?
+         ORDER BY j.title
+         LIMIT ?`,
+      )
+      .all(reason, limit) as Row[]
+  ).map((r) => String(r.title));
+}
+
 export function scoreDistribution(db: Db): { track: string; bucket: number; n: number }[] {
   return (
     db

@@ -70,6 +70,8 @@ export interface StateResponse {
   interests: string[];
   stats: Stats;
   rejects: RejectCount[];
+  /** Distinct titles the title filter dropped, for diagnosis. */
+  rejectSamples: string[];
   fields: FieldInfo[];
   boards: number;
   discovery: { configured: boolean };

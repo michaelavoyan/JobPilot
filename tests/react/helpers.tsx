@@ -31,6 +31,7 @@ export const stateFixture: StateResponse = {
   interests: [],
   stats: { jobs: 1619, active: 1619, scored: 65, decisions: 2, rejects: 4810 },
   rejects: [],
+  rejectSamples: [],
   fields: [{ id: "it", label: "Hi-Tech & Software" }],
   boards: 28,
   discovery: { configured: false },
