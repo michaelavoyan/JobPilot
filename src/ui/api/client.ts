@@ -75,6 +75,9 @@ export const api = {
       body: file,
     }),
 
+  checkTitle: (title: string): Promise<{ results: { track: string; ok: boolean; reason: string | null }[] }> =>
+    postJson("/api/check", { title }),
+
   setField: (field: string, also: string[] = []): Promise<FieldResponse> =>
     postJson("/api/field", { field, also }),
 
