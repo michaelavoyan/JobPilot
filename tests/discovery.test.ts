@@ -40,6 +40,17 @@ test("career URLs give up the ATS tenant", () => {
   assert.deepEqual(parseAtsUrl("https://jobs.ashbyhq.com/acme/abc"), { ats: "ashby", slug: "acme" });
 });
 
+test("Workable and HiBob career URLs yield their tenant", () => {
+  assert.deepEqual(parseAtsUrl("https://apply.workable.com/example-name/"), {
+    ats: "workable",
+    slug: "example-name",
+  });
+  assert.deepEqual(parseAtsUrl("https://example-name.careers.hibob.com/jobs/1"), {
+    ats: "hibob",
+    slug: "example-name",
+  });
+});
+
 test("a comeet URL yields the company UID, not the slug", () => {
   assert.deepEqual(parseAtsUrl("https://www.comeet.com/jobs/drivenets/72.006"), {
     ats: "comeet",
@@ -109,10 +120,12 @@ test("a Comeet board keeps its token, which the API requires", () => {
 
 test("queries cover every ATS for every city, plus the country", () => {
   const queries = buildQueries(market, ["Tel Aviv", "Herzliya"]);
-  assert.equal(queries.length, 12);
+  assert.equal(queries.length, 18);
   assert.ok(queries.some((q) => q === "jobs.lever.co Tel Aviv"));
   assert.ok(queries.some((q) => q === "comeet.com Herzliya"));
   assert.ok(queries.some((q) => q === "boards.greenhouse.io IL"));
+  assert.ok(queries.some((q) => q === "apply.workable.com Tel Aviv"));
+  assert.ok(queries.some((q) => q === "careers.hibob.com Tel Aviv"));
 });
 
 test("a search failure is reported and stops the run", async () => {

@@ -53,7 +53,7 @@ The page has no company management, and it does not need one. Before a run
 collects, `discoverIfDue` tops the directory up: when the last look was more than
 seven days ago it searches for company career pages with the configured search
 key, probes each board and keeps those with roles in the chosen fields. It
-covers every municipal city in the market — 78 cities × four ATS domains plus one country query each, 316
+covers every municipal city in the market — 78 cities × six ATS domains plus one country query each, 474
 queries for Israel. The first run in a browser therefore takes longer; the line
 under **Find jobs** says what was added.
 
@@ -114,14 +114,16 @@ In owner mode (`IS_SETTINGS_ON=false`) model and search calls go to `/api/llm`
 and `/api/search` on the Cloudflare Worker, which adds the owner key; see
 [`PROXY.md`](./PROXY.md). The provider list is the same:
 
-- Greenhouse, Lever, Ashby, Comeet, RemoteOK: CORS allowed
+- Greenhouse, Lever, Ashby, Comeet, Workable per company, RemoteOK: CORS allowed
+- Workable's country feed and HiBob: forwarded by the Worker's `/api/ats`,
+  which is allowlisted and adds HiBob's tenant header
 - Serper, Google CSE: CORS allowed
 - OpenAI, Anthropic, DeepSeek: CORS allowed; Anthropic needs its
   direct-browser header, which the client sends
 
 Adzuna and Brave do not allow browser origins and are not available in this
-build. There is no JobPilot application server; in owner mode the only relay is
-the Worker proxy, which forwards and does not store.
+build. There is no JobPilot application server; the Worker relays model, search
+and the two ATS hosts above, and stores nothing.
 
 ## Importing a `.env`
 

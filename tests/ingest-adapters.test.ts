@@ -4,6 +4,8 @@ import { ashby } from "../src/engine/ingest/ashby.ts";
 import { greenhouse } from "../src/engine/ingest/greenhouse.ts";
 import { lever } from "../src/engine/ingest/lever.ts";
 import { remoteok } from "../src/engine/ingest/remoteok.ts";
+import { workable } from "../src/engine/ingest/workable.ts";
+import { hibob } from "../src/engine/ingest/hibob.ts";
 import type { IngestCtx } from "../src/engine/ingest/types.ts";
 import type { Market } from "../src/engine/config.ts";
 
@@ -211,4 +213,82 @@ test("a non-200 answer becomes an error, not a crash", async (t) => {
   const result = await ashby.fetch(ctx("ashby"));
   assert.equal(result.jobs.length, 0);
   assert.match(result.errors[0].message, /HTTP 503/);
+});
+
+/* ---------- Workable global feed ---------- */
+
+test("Workable pages through the country feed", async () => {
+  const real = globalThis.fetch;
+  const seen: string[] = [];
+  globalThis.fetch = (async (input: unknown) => {
+    const url = String(input);
+    seen.push(url);
+    return respond(
+      seen.length === 1
+        ? {
+            jobs: [
+              {
+                id: "job-1",
+                title: "Engineering Manager",
+                url: "https://jobs.workable.com/view/1",
+                description: "<p>Lead.</p>",
+                locations: ["Tel Aviv, Israel"],
+                location: { city: "Tel Aviv", countryName: "Israel" },
+                workplace: "on_site",
+                company: { title: "Example Name" },
+                created: "2026-12-01T00:00:00Z",
+              },
+            ],
+            nextPageToken: "next",
+          }
+        : { jobs: [] },
+    );
+  }) as typeof fetch;
+
+  try {
+    const full = { ...ctx("workable"), market: { ...market, country_names: ["Israel"] } };
+    const result = await workable.fetch(full);
+    assert.equal(result.jobs.length, 1);
+    assert.equal(result.jobs[0].company, "Example Name");
+    assert.deepEqual(result.jobs[0].locations, ["Tel Aviv, Israel"]);
+    assert.match(seen[0], /location=Israel/);
+    assert.match(seen[1], /pageToken=next/);
+    assert.equal(result.errors.length, 0);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+/* ---------- HiBob ---------- */
+
+test("HiBob reads a tenant with the company header", async () => {
+  const real = globalThis.fetch;
+  let header = "";
+  globalThis.fetch = (async (_input: unknown, init?: RequestInit) => {
+    header = new Headers(init?.headers).get("companyidentifier") ?? "";
+    return respond({
+      jobAdDetails: [
+        {
+          id: "job-1",
+          title: "Engineering Manager",
+          description: "<p>Lead.</p>",
+          country: "Israel",
+          site: "Tel Aviv",
+          workspaceType: "on_site",
+          publishedAt: "2026-12-01",
+          postingLocations: [{ city: "Tel Aviv", country: "Israel" }],
+        },
+      ],
+    });
+  }) as typeof fetch;
+
+  try {
+    const result = await hibob.fetch(ctx("hibob", "example-name"));
+    assert.equal(header, "example-name");
+    assert.equal(result.jobs.length, 1);
+    assert.equal(result.jobs[0].url, "https://example-name.careers.hibob.com/jobs/job-1");
+    assert.deepEqual(result.jobs[0].locations, ["Tel Aviv, Israel"]);
+  } finally {
+    globalThis.fetch = real;
+  }
 });

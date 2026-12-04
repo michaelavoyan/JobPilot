@@ -57,6 +57,10 @@ export function apiUrl(company: Company): string {
       return `https://api.lever.co/v0/postings/${encodeURIComponent(company.slug ?? "")}?mode=json`;
     case "ashby":
       return `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(company.slug ?? "")}?includeCompensation=true`;
+    case "workable":
+      return `https://apply.workable.com/api/v1/widget/accounts/${encodeURIComponent(company.slug ?? "")}?details=true`;
+    case "hibob":
+      return `https://${encodeURIComponent(company.slug ?? "")}.careers.hibob.com/api/job-ad`;
     case "remoteok":
       return "https://remoteok.com/api";
     default:

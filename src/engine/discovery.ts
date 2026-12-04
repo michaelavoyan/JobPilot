@@ -26,6 +26,8 @@ const ATS_HOSTS: { ats: string; host: string }[] = [
   { ats: "greenhouse", host: "boards.greenhouse.io" },
   { ats: "ashby", host: "jobs.ashbyhq.com" },
   { ats: "comeet", host: "comeet.com" },
+  { ats: "workable", host: "apply.workable.com" },
+  { ats: "hibob", host: "careers.hibob.com" },
 ];
 
 /**
@@ -46,6 +48,11 @@ export function parseAtsUrl(raw: string): Candidate | null {
   if ((host === "boards.greenhouse.io" || host === "job-boards.greenhouse.io") && parts[0])
     return { ats: "greenhouse", slug: parts[0] };
   if (host === "jobs.ashbyhq.com" && parts[0]) return { ats: "ashby", slug: parts[0] };
+  if (host === "apply.workable.com" && parts[0]) return { ats: "workable", slug: parts[0] };
+  if (host.endsWith(".careers.hibob.com")) {
+    const tenant = host.slice(0, -".careers.hibob.com".length);
+    if (tenant) return { ats: "hibob", slug: tenant };
+  }
   if (host.endsWith("comeet.com")) {
     const uid = url.pathname.match(/([A-Z0-9]{1,4}\.[A-Z0-9]{3})\b/i)?.[1];
     if (!uid) return null;

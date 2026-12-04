@@ -33,6 +33,12 @@ sources:
   remoteok:
     enabled: true
     note: "Global remote feed. Noisy; filters do the work."
+  workable:
+    enabled: true
+    note: "Global feed, filtered by the market country."
+  hibob:
+    enabled: true
+    note: "Per-tenant JSON through the Worker route; header required."
   adzuna:
     enabled: false
     note: "No Israeli coverage; the API covers 16 other markets."

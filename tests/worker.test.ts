@@ -155,3 +155,37 @@ test("the proxy refuses a GET", async () => {
   );
   assert.equal(response.status, 405);
 });
+
+test("the ATS proxy forwards only allowlisted hosts", async () => {
+  let seen = "";
+  let header = "";
+  stubFetch((url, init) => {
+    seen = url;
+    header = new Headers(init?.headers).get("companyidentifier") ?? "";
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  });
+
+  try {
+    const target = "https://example-name.careers.hibob.com/api/job-ad";
+    const response = await worker.fetch(
+      new Request(`https://jobpilot.example/api/ats?url=${encodeURIComponent(target)}`),
+      env({}),
+    );
+    assert.equal(response.status, 200);
+    assert.equal(seen, target);
+    assert.equal(header, "example-name", "the tenant header comes from the host");
+
+    const rejected = await worker.fetch(
+      new Request(
+        `https://jobpilot.example/api/ats?url=${encodeURIComponent("https://example.com/x")}`,
+      ),
+      env({}),
+    );
+    assert.equal(rejected.status, 400);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
