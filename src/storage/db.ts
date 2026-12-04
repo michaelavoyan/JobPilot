@@ -1282,7 +1282,10 @@ export function rejectSummary(db: Db, limit = 20): { reason: string; n: number }
   ).map((r) => ({ reason: String(r.reason), n: Number(r.n) }));
 }
 
-/** Distinct titles dropped for one reason, for the page's diagnostic. */
+/**
+ * Management-flavoured titles that the title filter dropped. A random sample is
+ * useless: alphabetically the first twelve are recruiters and artists.
+ */
 export function rejectTitles(db: Db, reason: string, limit = 12): string[] {
   return (
     db
@@ -1290,6 +1293,11 @@ export function rejectTitles(db: Db, reason: string, limit = 12): string[] {
         `SELECT DISTINCT j.title AS title
          FROM rejects r JOIN jobs j ON j.id = r.job_id
          WHERE r.reason = ?
+           AND (
+             lower(j.title) LIKE '%manager%' OR lower(j.title) LIKE '%lead%' OR
+             lower(j.title) LIKE '%director%' OR lower(j.title) LIKE '%head %' OR
+             lower(j.title) LIKE '%vp%' OR lower(j.title) LIKE '%chief%'
+           )
          ORDER BY j.title
          LIMIT ?`,
       )
