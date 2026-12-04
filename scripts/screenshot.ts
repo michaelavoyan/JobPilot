@@ -113,11 +113,40 @@ const snapshot = join(dir, "jobs.db");
 db.exec(`VACUUM INTO '${snapshot.replace(/'/g, "''")}'`);
 db.close();
 
+// The target is a run plan, not a shipped track catalog.
+const plan = {
+  version: 1,
+  createdAt: "2026-12-04T00:00:00.000Z",
+  field: {
+    id: "it",
+    label: "Hi-Tech & Software",
+    context: "software and technology leadership",
+    excludeTitles: ["sales", "recruiter"],
+  },
+  tracks: [
+    {
+      key: "em",
+      label: "Engineering Manager",
+      enabled: true,
+      weight: 1,
+      order: 1,
+      brief: "Leads a product engineering team with 3-8 reports.",
+      title_include: ["engineering manager", "team lead", "engineering lead"],
+      title_exclude: ["junior"],
+      field: "it",
+    },
+  ],
+  filters: { locationPolicy: "Israel", seniorityPolicy: "No juniors", payPolicy: "None" },
+  sources: ["greenhouse", "lever", "ashby", "comeet", "remoteok", "workable"],
+  discovery: { queries: [] },
+};
+writeFileSync(join(config, "run-plan.json"), JSON.stringify(plan, null, 2));
+
 const bundle = zipSync({
   "jobs.db": new Uint8Array(readFileSync(snapshot)),
   "profile.yaml": strToU8(readFileSync(join(config, "profile.yaml"), "utf8")),
   "market.yaml": strToU8(readFileSync(join(config, "market.yaml"), "utf8")),
-  "tracks.yaml": strToU8(readFileSync(join(config, "tracks.yaml"), "utf8")),
+  "run-plan.json": strToU8(readFileSync(join(config, "run-plan.json"), "utf8")),
 });
 const zipPath = join(dir, "demo.zip");
 writeFileSync(zipPath, bundle);
