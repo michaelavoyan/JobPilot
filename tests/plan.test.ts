@@ -1,0 +1,155 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { Market, Profile } from "../src/engine/config.ts";
+import {
+  loadPlan,
+  parsePlan,
+  planRun,
+  savePlan,
+  type Capabilities,
+} from "../src/engine/plan.ts";
+import { configDir, setConfigDir } from "../src/engine/util.ts";
+
+const capabilities: Capabilities = {
+  sources: ["greenhouse", "lever", "workable"],
+  countries: ["IL"],
+};
+
+const market = {
+  country: "IL",
+  currency: "ILS",
+  comp_period: "month",
+  sources: {},
+  clearance_patterns: [],
+  exclude_title_patterns: [],
+  city_aliases: { "תל אביב": "Tel Aviv" },
+  currency_markers: {},
+  remote_deny_regions: [],
+  country_names: ["Israel"],
+} as unknown as Market;
+
+const profile = {
+  name: "Test",
+  country: "IL",
+  current_title: "Engineering Manager",
+  previous_titles: ["Team Lead"],
+  headline: "Platform leader",
+  experience: { total_years: 19, management_years: 9, max_team_size: 10 },
+  domains: ["platform"],
+  stack: ["TypeScript"],
+  ai_practice: [],
+  people_management: ["10 engineers"],
+  languages: { English: "fluent" },
+  interests: [],
+} as unknown as Profile;
+
+const reply = JSON.stringify({
+  field: {
+    id: "Platform Engineering",
+    label: "Platform Engineering",
+    context: "platform and infrastructure leadership",
+    excludeTitles: ["sales", "designer"],
+  },
+  tracks: [
+    {
+      key: "em",
+      label: "Engineering Manager",
+      weight: 3,
+      brief: "Leads a platform team.",
+      title_include: ["Engineering Manager", "Team Lead"],
+      title_exclude: ["Junior"],
+    },
+    { key: "", label: "", title_include: [] },
+  ],
+  filters: {
+    locationPolicy: "Israel only.",
+    seniorityPolicy: "No juniors.",
+    payPolicy: "No floor.",
+  },
+  sources: ["greenhouse", "not-a-source"],
+  discovery: {
+    queries: Array.from({ length: 12 }, (_, i) => `q${i}`),
+  },
+});
+
+test("a planner reply becomes a validated plan", () => {
+  const plan = parsePlan(reply, capabilities);
+  assert.equal(plan.field.id, "platform_engineering");
+  assert.deepEqual(plan.field.excludeTitles, ["sales", "designer"]);
+  assert.equal(plan.tracks.length, 1);
+  assert.equal(plan.tracks[0].weight, 1.5, "weights are clamped");
+  assert.equal(plan.tracks[0].field, plan.field.id);
+  assert.deepEqual(plan.sources, ["greenhouse"], "unknown sources are removed");
+  assert.equal(plan.discovery.queries.length, 8, "queries are capped");
+  assert.equal(plan.filters.locationPolicy, "Israel only.");
+});
+
+test("a plan without a usable track or source is rejected", () => {
+  assert.throws(() => parsePlan("{}", capabilities), /no field|no JSON/);
+  assert.throws(
+    () =>
+      parsePlan(
+        JSON.stringify({
+          field: { id: "x", label: "X" },
+          tracks: [{ key: "t", label: "T", title_include: ["one"] }],
+          sources: ["greenhouse"],
+        }),
+        capabilities,
+      ),
+    /no usable track/,
+  );
+  assert.throws(
+    () =>
+      parsePlan(
+        JSON.stringify({
+          field: { id: "x", label: "X" },
+          tracks: [{ key: "t", label: "T", title_include: ["a", "b"] }],
+          sources: ["unknown"],
+        }),
+        capabilities,
+      ),
+    /no available source/,
+  );
+});
+
+test("the planner prompt carries the CV titles and the available sources", async () => {
+  let system = "";
+  let user = "";
+  const plan = await planRun(profile, market, capabilities, async (s, u) => {
+    system = s;
+    user = u;
+    return { text: reply, model: "m", tokensIn: 1, tokensOut: 1 };
+  });
+
+  assert.equal(plan.field.id, "platform_engineering");
+  assert.match(system, /No company, product or brand names/);
+  const input = JSON.parse(user) as {
+    currentTitle: string;
+    previousTitles: string[];
+    availableSources: string[];
+    cities: string[];
+  };
+  assert.equal(input.currentTitle, "Engineering Manager");
+  assert.deepEqual(input.previousTitles, ["Team Lead"]);
+  assert.deepEqual(input.availableSources, capabilities.sources);
+  assert.deepEqual(input.cities, ["Tel Aviv"]);
+});
+
+test("a plan round-trips through the config directory", () => {
+  const dir = mkdtempSync(join(tmpdir(), "jobpilot-plan-"));
+  const before = configDir();
+  setConfigDir(dir);
+  try {
+    const plan = parsePlan(reply, capabilities);
+    savePlan(plan);
+    const loaded = loadPlan();
+    assert.equal(loaded?.field.id, plan.field.id);
+    assert.equal(loaded?.tracks[0].key, "em");
+  } finally {
+    setConfigDir(before);
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
