@@ -2,6 +2,7 @@ import type { Profile, Track } from "../config.ts";
 import type { Job } from "../types.ts";
 import { formatComp } from "../enrich/comp.ts";
 import { excerpt } from "../enrich/normalize.ts";
+import type { Field } from "../fields.ts";
 import { fieldById } from "../fields.ts";
 import { renderLearning } from "../learn.ts";
 import type { LearningProfile } from "../learn.ts";
@@ -49,9 +50,9 @@ Return ONLY JSON, no prose and no markdown fences:
 Include an entry for every job index and every track key requested for it.
 `.trim();
 
-export function buildProfileBlock(p: Profile): string {
+export function buildProfileBlock(p: Profile, fieldOverride?: Field): string {
   const lines: string[] = [];
-  const field = fieldById(p.field);
+  const field = fieldOverride ?? fieldById(p.field);
   if (field) lines.push(`Target field: ${field.label} — ${field.context}`);
   lines.push(`Name: ${p.name}`);
   if (p.headline) lines.push(`Headline: ${p.headline}`);
@@ -101,10 +102,11 @@ export function buildUser(
   tracks: Track[],
   items: { job: Job; tracks: string[] }[],
   learning?: LearningProfile,
+  field?: Field,
 ): string {
   const parts: string[] = [];
 
-  parts.push("# CANDIDATE PROFILE\n" + buildProfileBlock(profile));
+  parts.push("# CANDIDATE PROFILE\n" + buildProfileBlock(profile, field));
 
   const batchTracks = [...new Set(items.flatMap((i) => i.tracks))];
   const learned = renderLearning(learning, batchTracks);

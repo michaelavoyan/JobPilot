@@ -2,6 +2,7 @@ import type { Job, Verdict } from "../types.ts";
 import type { Market, Profile, Track } from "../config.ts";
 import { commissionHeavy, toMonthly } from "../enrich/comp.ts";
 import { inRadius } from "../enrich/location.ts";
+import type { Field } from "../fields.ts";
 import { fieldById } from "../fields.ts";
 import { matchesAny } from "./title.ts";
 
@@ -18,6 +19,7 @@ export function hardFilter(
   track: Track,
   profile: Profile,
   market: Market,
+  fieldOverride?: Field,
 ): Verdict {
   const flags: string[] = [];
   const title = norm(job.title);
@@ -36,7 +38,7 @@ export function hardFilter(
   // 3. Field exclusions. A track keyword can match a role that belongs to a
   //    different field entirely — "sales" inside "Sales Engineer" is the classic
   //    case — so the field is consulted before anything expensive runs.
-  const field = fieldById(profile.field);
+  const field = fieldOverride ?? fieldById(profile.field);
   if (field) {
     const outsideField = matchesAny(title, field.excludeTitles);
     if (outsideField) return { ok: false, reason: `field_exclude:${outsideField}`, flags };

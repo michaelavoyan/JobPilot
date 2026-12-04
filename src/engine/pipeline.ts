@@ -28,7 +28,8 @@ import {
   loadTracks,
   profileHash,
 } from "./config.ts";
-import { collect } from "./ingest/index.ts";
+import { collect, SOURCES } from "./ingest/index.ts";
+import { loadPlan, planRun, savePlan } from "./plan.ts";
 import { discoverIfDue } from "./auto-discover.ts";
 import { boardToCompany } from "./discovery.ts";
 import { hardFilter } from "./filter/rules.ts";
@@ -155,8 +156,13 @@ export async function runScore(
 ): Promise<ScoreSummary> {
   const d = withDeps(deps);
   const profile = d.loadProfile();
-  const tracks = enabledTracksForFields(d.loadTracks(), fieldsForProfile(profile));
-  const pHash = profileHash(profile, tracks);
+  const plan = loadPlan();
+  const tracks = plan
+    ? plan.tracks.filter((track) => track.enabled)
+    : enabledTracksForFields(d.loadTracks(), fieldsForProfile(profile));
+  const scheduled = plan ? { ...profile, field: plan.field.id } : profile;
+  const field = plan?.field;
+  const pHash = profileHash(scheduled, tracks);
 
   // No score reuse. Every run re-filters and re-scores the whole directory, so
   // a profile, track or prompt change is reflected in the same run. The stored
@@ -191,7 +197,7 @@ export async function runScore(
   for (const job of jobs) {
     const eligibleFor: string[] = [];
     for (const track of tracks) {
-      const verdict = d.hardFilter(job, track, profile, market);
+      const verdict = d.hardFilter(job, track, scheduled, market, field);
       if (verdict.ok) {
         eligibleFor.push(track.key);
       } else {
@@ -230,7 +236,7 @@ export async function runScore(
     return summary;
   }
 
-  const learning = buildLearning(db, profile, tracks);
+  const learning = buildLearning(db, scheduled, tracks);
   // Constraints or preferences alone are learning too: a confirmed note must
   // reach the scorer even before there are enough labels for examples.
   const usingLearning = hasLearning(learning, tracks.map((t) => t.key));
@@ -252,16 +258,17 @@ export async function runScore(
     batchSize: numEnv("BATCH_SIZE", 6),
     concurrency: numEnv("LLM_CONCURRENCY", 2),
     learning: usingLearning ? learning : undefined,
+    field,
   };
 
   const scoreWithSamples = async (
     reqs: typeof requests,
     opts: Parameters<typeof scoreJobs>[3],
   ) => {
-    if (samples === 1) return d.scoreJobs(reqs, tracks, profile, opts);
+    if (samples === 1) return d.scoreJobs(reqs, tracks, scheduled, opts);
     const runs = [];
     for (let i = 0; i < samples; i++) {
-      runs.push(await d.scoreJobs(reqs, tracks, profile, opts));
+      runs.push(await d.scoreJobs(reqs, tracks, scheduled, opts));
     }
     return combineScoreOutcomes(runs);
   };
@@ -413,6 +420,21 @@ export async function runAll(
   let digestPath: string | undefined;
 
   try {
+    // Plan this run with the model before touching the directory. A failure
+    // keeps the previous plan; the run is not blocked by a bad reply.
+    try {
+      const profile = d.loadProfile();
+      const market = d.loadMarket();
+      const plan = await planRun(profile, market, {
+        sources: SOURCES.map((source) => source.name),
+        countries: [market.country],
+      });
+      savePlan(plan);
+      log(`plan: ${plan.field.label} · ${plan.tracks.map((t) => t.label).join(" · ")}`);
+    } catch (err) {
+      warn(`run plan not generated: ${(err as Error).message}`);
+    }
+
     // One consistent snapshot per run, seven kept. A job search is months of
     // decisions; losing the file should never mean losing them.
     const backup = backupDatabase(db, join(configDir(), "backups"));
