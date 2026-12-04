@@ -289,3 +289,32 @@ test("the report counts the roles that matched the field", () => {
   );
   assert.equal(detail.matchedRoles, 5);
 });
+
+test("a plan's queries replace the generated city loop", async () => {
+  const original = globalThis.fetch;
+  const asked: string[] = [];
+  globalThis.fetch = (async (input: unknown) => {
+    asked.push(String(input));
+    return new Response(JSON.stringify({ jobs: [] }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  }) as typeof fetch;
+  try {
+    const result = await discoverCompanies({
+      market,
+      cities: ["Tel Aviv"],
+      bands: parseBands("1-20"),
+      maxQueries: 2,
+      queries: ["plan query one", "plan query two"],
+      searchFn: async (query) => {
+        asked.push(query);
+        return [];
+      },
+    });
+    assert.deepEqual(asked, ["plan query one", "plan query two"]);
+    assert.equal(result.stats.queries, 2);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

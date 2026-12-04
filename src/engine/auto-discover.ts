@@ -95,12 +95,14 @@ export async function discoverIfDue(
   }
 
   const cities = marketCities(market);
+  const planned = plan?.discovery.queries ?? [];
   const result = await discoverCompanies({
     market,
     cities,
     bands: parseBands("1-20,21-100"),
-    // Every city, every domain, plus one country query per domain.
-    maxQueries: buildQueries(market, cities).length,
+    // The plan's queries when it has any, otherwise every city and domain.
+    queries: planned.length ? planned : undefined,
+    maxQueries: planned.length ? planned.length : buildQueries(market, cities).length,
     titles,
   });
 
