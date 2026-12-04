@@ -97,6 +97,14 @@ suite.
 - Every post starts at the directory in the database, never a file in the repo.
 - Tests are offline by default: no network, no model calls.
 
+## Public content
+
+The repository is public. Never put a real employer or customer name in
+documentation, screenshots, examples, tests, commit messages or pull-request
+text. Use **Example Name** and **example name**. Integration providers (ATS
+platforms, search and model vendors) are named only where a document cannot be
+accurate without them.
+
 ## Branching and delivery (trunk-based)
 
 `main` is the trunk. It is always releasable. Work that is not ready to face
