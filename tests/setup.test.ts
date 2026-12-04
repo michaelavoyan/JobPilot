@@ -80,7 +80,8 @@ test("a new field's tracks are added to an existing tracks file", () => {
 
   const merged = mergeTracksConfig(stored, template);
   assert.ok(merged, "the missing track should be appended");
-  assert.match(merged, /label: "Mine, renamed"/, "the user's track is untouched");
+  const doc = parse(merged) as { tracks: { b: { label: string } } };
+  assert.equal(doc.tracks.b.label, "Mine, renamed", "the user's track is untouched");
   assert.match(merged, /p_design:/);
   assert.match(merged, /field: product/);
 });
@@ -145,4 +146,25 @@ test("an upgraded file is not rewritten on the next boot", () => {
   const upgraded = mergeTracksConfig("tracks:\n  b:\n    title_include: [a]\n", template);
   assert.ok(upgraded);
   assert.equal(mergeTracksConfig(upgraded, template), null);
+});
+
+test("a stale version 3 file still gains a missing keyword", () => {
+  const stored = [
+    "version: 3",
+    "tracks:",
+    "  b:",
+    "    title_include: [engineering manager]",
+    "",
+  ].join("\n");
+  const template = [
+    "version: 3",
+    "tracks:",
+    "  b:",
+    "    title_include: [engineering manager, director]",
+    "",
+  ].join("\n");
+
+  const merged = mergeTracksConfig(stored, template);
+  assert.ok(merged, "the keyword is added even without a version bump");
+  assert.match(merged, /director/);
 });
