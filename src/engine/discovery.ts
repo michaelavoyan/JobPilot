@@ -286,6 +286,8 @@ export interface DiscoverOptions {
   searchFn?: (query: string) => Promise<string[]>;
   /** Restricts acceptance to boards with at least one role in this field. */
   titles?: (title: string) => boolean;
+  /** The run plan's own queries; when present they replace the city loop. */
+  queries?: string[];
 }
 
 export interface DiscoverResult {
@@ -306,7 +308,10 @@ export interface DiscoverResult {
  */
 export async function discoverCompanies(opts: DiscoverOptions): Promise<DiscoverResult> {
   const errors: string[] = [];
-  const queries = buildQueries(opts.market, opts.cities).slice(0, opts.maxQueries ?? 40);
+  const generated = opts.queries?.length
+    ? opts.queries
+    : buildQueries(opts.market, opts.cities);
+  const queries = generated.slice(0, opts.maxQueries ?? 40);
 
   const find = opts.searchFn ?? search;
   const urls: string[] = [];
