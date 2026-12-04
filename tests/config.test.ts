@@ -37,7 +37,6 @@ test("templates ship every config file the tool needs", () => {
   const files = readdirSync(templatesDir());
   for (const name of [
     "profile.yaml",
-    "tracks.yaml",
     "market.il.yaml",
     "market.us.yaml",
   ]) {

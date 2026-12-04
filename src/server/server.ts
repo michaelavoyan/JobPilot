@@ -37,7 +37,7 @@ import {
   loadProfile,
   loadTracks,
 } from "../engine/config.ts";
-import { plannedProfile, planRun, savePlan } from "../engine/plan.ts";
+import { loadPlan, plannedProfile, planRun, savePlan } from "../engine/plan.ts";
 import { SOURCES } from "../engine/ingest/index.ts";
 import type {
   JobsResponse,
@@ -306,6 +306,15 @@ export function startServer(options: ServerOptions = {}) {
           stats: stats(db),
           rejects: rejectSummary(db, 5),
           rejectSamples: rejectTitles(db, "title_not_in_track"),
+          plan: (() => {
+            const plan = loadPlan();
+            return plan
+              ? {
+                  field: plan.field.label,
+                  tracks: plan.tracks.map((track) => ({ key: track.key, label: track.label })),
+                }
+              : null;
+          })(),
           activeTracks: [],
           trackTerms: [],
           tracksDebug: null,
