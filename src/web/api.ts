@@ -45,7 +45,7 @@ import {
 import { fieldsTitleMatcher } from "../engine/filter/title.ts";
 import { hardFilter } from "../engine/filter/rules.ts";
 import { initConfig } from "../engine/setup.ts";
-import { planRun, savePlan } from "../engine/plan.ts";
+import { plannedProfile, planRun, savePlan } from "../engine/plan.ts";
 import { SOURCES } from "../engine/ingest/index.ts";
 import { mergeShippedTracks } from "./templates.ts";
 import type {
@@ -375,7 +375,8 @@ export class Backend {
     }
     try {
       const p = loadProfile();
-      const tracks = enabledTracksForFields(loadTracks(), fieldsForProfile(p));
+      const planned = plannedProfile(p);
+      const tracks = planned.tracks.filter((track) => track.enabled);
       profile = {
         cvFile: p.cv_file ?? null,
         field: p.field ?? "it",
@@ -485,7 +486,12 @@ export class Backend {
     } catch {
       profile = undefined;
     }
-    const learning = buildLearning(this.db, profile, loadTracks());
+    const planned = profile ? plannedProfile(profile) : null;
+    const learning = buildLearning(
+      this.db,
+      planned?.profile,
+      planned?.tracks,
+    );
     const pairs = shadowPairs(this.db, LEARNING_VERSION);
     const labels = listDecisions(this.db);
     const compared = pairs.length

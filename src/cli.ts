@@ -31,6 +31,7 @@ import {
   loadTracks,
 } from "./engine/config.ts";
 import { fieldsTitleMatcher } from "./engine/filter/title.ts";
+import { loadPlan, plannedProfile, planRun, savePlan } from "./engine/plan.ts";
 import { backupDatabase, listBackups } from "./storage/backup.ts";
 import { runAll, runCollect, runDigest, runScore } from "./engine/pipeline.ts";
 import { runEval, printStats, funnelLines } from "./engine/report.ts";
@@ -651,7 +652,8 @@ async function main(): Promise<void> {
       } catch {
         profile = undefined;
       }
-      const learning = buildLearning(db, profile, loadTracks());
+      const planned = profile ? plannedProfile(profile) : null;
+      const learning = buildLearning(db, planned?.profile, planned?.tracks);
       const proposed = listConstraints(db, "proposed");
       if (!learning.applied && !learning.skipped && !proposed.length) {
         log("no labels yet. Label a few postings: npm run feedback -- <id> applied");
@@ -715,7 +717,11 @@ async function main(): Promise<void> {
       if (field && !FIELDS.some((entry) => entry.id === field)) {
         fail(`unknown field "${field}". Known: ${FIELDS.map((f) => f.id).join(", ")}`);
       }
-      runEval(db, loadTracks(), { holdoutDays, field });
+      const plan = loadPlan();
+      runEval(db, plan ? plan.tracks : loadTracks(), {
+        holdoutDays,
+        field: plan ? plan.field.id : field,
+      });
       return;
     }
 
