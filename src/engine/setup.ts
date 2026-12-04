@@ -67,6 +67,21 @@ export function mergeTracksConfig(
     }
   }
 
+  // A version bump also refreshes the shipped guidance: brief, label, weight
+  // and order. `enabled` stays as the user set it.
+  if (templateVersion > storedVersion) {
+    for (const [key, track] of Object.entries(templateTracks)) {
+      const target = storedTracks[key];
+      if (!target) continue;
+      for (const field of ["brief", "label", "weight", "order"]) {
+        if (track[field] !== undefined && target[field] !== track[field]) {
+          target[field] = track[field];
+          changed = true;
+        }
+      }
+    }
+  }
+
   if (!changed && storedVersion >= templateVersion) return null;
 
   return stringify(

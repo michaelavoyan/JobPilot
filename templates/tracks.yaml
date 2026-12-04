@@ -5,20 +5,22 @@
 # student) live in the market file, and roles from another field (sales,
 # marketing, recruiting) are excluded by the field itself.
 
-version: 3
+version: 4
 
 tracks:
   # --- B: the volume track. Highest expected value. ---
   b_senior_em:
     field: it
-    label: "Senior EM / Group Lead"
+    label: "Engineering Manager / Team Lead"
     enabled: true
     weight: 1.0
     order: 1
     brief: >
-      A hands-on-but-managerial engineering leadership role with roughly 5-20
-      reports, owning a mobile, platform, or client-side group. Must be a real
-      people-management position, not a tech-lead-with-one-report role.
+      A hands-on engineering manager or team lead with roughly 3-8 direct
+      reports, owning a product engineering team. Mobile, platform or
+      client-side depth is a plus, not a requirement. Must carry real
+      people-management responsibility; an IC tech lead with no reports does
+      not qualify.
     # Match titles in the language your market publishes in: English-only
     # keywords silently drop postings whose title is Hebrew, German, and so on.
     title_include:

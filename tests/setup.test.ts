@@ -168,3 +168,36 @@ test("a stale version 3 file still gains a missing keyword", () => {
   assert.ok(merged, "the keyword is added even without a version bump");
   assert.match(merged, /director/);
 });
+
+test("a version bump refreshes the track brief and label", () => {
+  const stored = [
+    "version: 3",
+    "tracks:",
+    "  b:",
+    "    label: Old",
+    "    brief: old brief",
+    "    enabled: false",
+    "",
+  ].join("\n");
+  const template = [
+    "version: 4",
+    "tracks:",
+    "  b:",
+    "    label: New",
+    "    brief: new brief",
+    "    weight: 1",
+    "    order: 1",
+    "",
+  ].join("\n");
+
+  const merged = mergeTracksConfig(stored, template);
+  assert.ok(merged);
+  const doc = parse(merged) as {
+    version: number;
+    tracks: { b: { label: string; brief: string; enabled: boolean } };
+  };
+  assert.equal(doc.version, 4);
+  assert.equal(doc.tracks.b.label, "New");
+  assert.equal(doc.tracks.b.brief, "new brief");
+  assert.equal(doc.tracks.b.enabled, false, "the user's enable choice survives");
+});

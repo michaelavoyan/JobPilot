@@ -42,7 +42,7 @@ Each field ships three tracks:
 
 | Field | Tracks |
 |---|---|
-| `it` | senior EM / group lead, director / head of engineering, AI enablement |
+| `it` | engineering manager / team lead (3–8 reports), director / head of engineering, AI enablement |
 | `product` | group/lead product manager, product designer, UX researcher |
 | `sales` | account executive, SDR/BDR, customer success |
 | `finance` | FP&A analyst, accounting/controller, finance leadership |
