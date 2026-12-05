@@ -161,8 +161,26 @@ export async function planRun(
     availableSources: capabilities.sources,
   });
 
-  const reply: ChatResult = await chatFn(SYSTEM, user, 1800);
-  return parsePlan(reply.text, capabilities);
+  // Reasoning models can spend a small budget before writing anything, and a
+  // prose preamble happens. One retry with a larger budget and a blunt
+  // instruction is cheaper than failing the plan.
+  const reply: ChatResult = await chatFn(SYSTEM, user, 4096);
+  try {
+    return parsePlan(reply.text, capabilities);
+  } catch (first) {
+    const retry: ChatResult = await chatFn(
+      `${SYSTEM}\nReturn ONLY the JSON object. No prose, no fences.`,
+      user,
+      4096,
+    );
+    try {
+      return parsePlan(retry.text, capabilities);
+    } catch {
+      throw new Error(
+        `${(first as Error).message}; reply starts: ${retry.text.trim().slice(0, 120) || "(empty)"}`,
+      );
+    }
+  }
 }
 
 export function savePlan(plan: RunPlan): void {
