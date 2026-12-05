@@ -12,11 +12,20 @@ The flag is required; a build without it fails.
 ## Diagnostics flag
 
 `DEBUG_UI` is a Worker variable, not a build flag: the page asks `/debug` once
-per load and hides the owner's diagnostics when the answer is false. It controls
-the CV's years line, the `What` plan block (field, tracks, exclusions), the run
-funnel and the reject reasons. It defaults to `"true"` in `wrangler.jsonc`;
-set it to `"false"` before the site faces visitors. A local page can ask for it
-with `?debug=1`.
+per load. It controls the CV's years line, the `What` plan block (field, tracks,
+exclusions), the run funnel and the reject reasons.
+
+The answer is true only when `DEBUG_UI` is `"true"` **and** the caller's
+`CF-Connecting-IP` appears in `DEBUG_IPS`, a comma-separated allowlist. The
+allowlist is a secret, not config, so it stays out of the repository and
+survives deploys:
+
+```bash
+npx wrangler secret put DEBUG_IPS   # your public address, then another
+```
+
+With the list empty, nobody sees diagnostics. There is no query-parameter
+override; the local dev and preview servers answer `/debug` with true instead.
 
 The second mode uses the Worker proxy in `src/worker/`. The browser calls
 `/api/llm` and `/api/search`; the Worker adds the key and forwards to the

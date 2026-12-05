@@ -189,3 +189,27 @@ test("the ATS proxy forwards only allowlisted hosts", async () => {
     globalThis.fetch = realFetch;
   }
 });
+
+test("diagnostics are for the owner's address only", async () => {
+  const fetchDebug = (headers: Record<string, string>, envExtra: Partial<Env>) =>
+    worker.fetch(
+      new Request("https://jobpilot.example/debug", { headers }),
+      env(envExtra),
+    );
+
+  const allowed = { DEBUG_UI: "true", DEBUG_IPS: "203.0.113.7, 198.51.100.2" };
+  const own = await (await fetchDebug({ "CF-Connecting-IP": "203.0.113.7" }, allowed)).json();
+  assert.deepEqual(own, { debug: true });
+
+  const other = await (await fetchDebug({ "CF-Connecting-IP": "192.0.2.1" }, allowed)).json();
+  assert.deepEqual(other, { debug: false }, "another address sees production");
+
+  const noList = await (await fetchDebug({ "CF-Connecting-IP": "203.0.113.7" }, { DEBUG_UI: "true" })).json();
+  assert.deepEqual(noList, { debug: false }, "an empty list admits nobody");
+
+  const off = await (await fetchDebug({ "CF-Connecting-IP": "203.0.113.7" }, { DEBUG_UI: "false", DEBUG_IPS: "203.0.113.7" })).json();
+  assert.deepEqual(off, { debug: false });
+
+  const spoofed = await (await fetchDebug({ "X-Forwarded-For": "203.0.113.7" }, allowed)).json();
+  assert.deepEqual(spoofed, { debug: false }, "only Cloudflare's header counts");
+});

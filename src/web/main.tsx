@@ -14,13 +14,10 @@ if (!container) throw new Error("#root is missing");
 const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
 installBridge(worker);
 
-// The Worker owns DEBUG_UI, so the flag is runtime: a missing route (the dev
-// server) or a failed request leaves diagnostics off.
+// The Worker owns the flag and decides by address; a missing route or a failed
+// request leaves diagnostics off. There is no client-side override: an address
+// that is not the owner's must not be able to ask for them.
 async function loadDebug(): Promise<void> {
-  if (new URLSearchParams(location.search).get("debug") === "1") {
-    useDebugStore.getState().set(true);
-    return;
-  }
   try {
     const response = await fetch("/debug");
     if (!response.ok) return;

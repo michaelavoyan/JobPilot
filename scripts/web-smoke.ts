@@ -154,8 +154,7 @@ try {
     });
   });
 
-  // Diagnostics are off by default, so the test asks for them.
-  await page.goto(`${BASE}?debug=1`, { waitUntil: "domcontentloaded" });
+  await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await page.waitForSelector('[role="dialog"]');
   await page.getByRole("button", { name: "Skip" }).click();
   // Per-user mode has Settings; owner mode hides it and calls the proxy.

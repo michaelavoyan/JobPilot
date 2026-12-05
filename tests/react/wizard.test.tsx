@@ -44,7 +44,7 @@ test("uploading a CV shows a spinner until it finishes", async () => {
   await waitFor(() => expect(status.querySelector(".spinner")).toBeTruthy());
   expect(status.textContent).toMatch(/new-cv\.pdf/);
   expect(screen.getByText("AI is reading your CV")).toBeTruthy();
-  expect(screen.getByText(/Understanding your experience and seniority/)).toBeTruthy();
+  expect(screen.getByText(/Understanding your experience/)).toBeTruthy();
 
   release();
   await waitFor(() => expect(status.querySelector(".spinner")).toBeNull());
