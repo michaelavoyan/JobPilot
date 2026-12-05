@@ -66,21 +66,26 @@ export function Matches() {
         <h2>Matches</h2>
         <div className="inline">
           <label className="tiny-label" htmlFor="filterMin">
-            min fit %
+            min fit
           </label>
-          <input
-            id="filterMin"
-            type="number"
-            min="0"
-            max="100"
-            className="tiny"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onBlur={(event) => commit(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") commit(event.currentTarget.value);
-            }}
-          />
+          <span className="fit-field">
+            <input
+              id="filterMin"
+              type="number"
+              min="0"
+              max="100"
+              className="tiny"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onBlur={(event) => commit(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") commit(event.currentTarget.value);
+              }}
+            />
+            <span className="tiny-unit" aria-hidden="true">
+              %
+            </span>
+          </span>
           <button type="button" className="ghost" onClick={() => void jobs.refetch()}>
             Refresh
           </button>
