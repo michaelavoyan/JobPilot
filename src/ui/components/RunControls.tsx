@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { RunDone } from "../../shared/api.ts";
 import { api } from "../api/client.ts";
 import { useRunStream } from "../hooks/useRunStream.ts";
 import { keys } from "../state/queries.ts";
+import { ProgressPanel } from "./ProgressPanel.tsx";
 import { useRunStore } from "../state/run.ts";
 
 /** The funnel, in one line: what was fetched, filtered, scored, skipped. */
@@ -45,39 +46,6 @@ const RUN_STEPS = [
   "Ranking the matches and writing the digest",
 ];
 
-function RunProgress({ running, label }: { running: boolean; label: string }) {
-  const [step, setStep] = useState(0);
-
-  useEffect(() => {
-    if (!running) return;
-    setStep(0);
-    const timer = setInterval(
-      () => setStep((value) => Math.min(RUN_STEPS.length - 1, value + 1)),
-      4_000,
-    );
-    return () => clearInterval(timer);
-  }, [running]);
-
-  if (!running) return null;
-
-  return (
-    <aside className="run-progress" role="complementary" aria-live="polite">
-      <h3>
-        <span className="spinner" /> AI is working
-      </h3>
-      <ol>
-        {RUN_STEPS.map((text, index) => (
-          <li key={text} className={index < step ? "done" : index === step ? "active" : ""}>
-            {text}
-          </li>
-        ))}
-      </ol>
-      <p className="note">Working on: {label || "starting"}</p>
-      <p className="note">Keep this tab open; the run stops when it closes.</p>
-    </aside>
-  );
-}
-
 export function SearchRun() {
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
   const rejects = state.data?.rejects ?? [];
@@ -115,7 +83,13 @@ export function SearchRun() {
       <p id="searchStatus" className={"note" + (kind ? " bad" : "")}>
         {label}
       </p>
-      <RunProgress running={running} label={label} />
+      <ProgressPanel
+        open={running}
+        title="AI is working"
+        steps={RUN_STEPS}
+        note={label || "starting"}
+        foot="Keep this tab open; the run stops when it closes."
+      />
       {dropped > 0 && (
         <details className="rejects">
           <summary>{dropped} posting(s) dropped — why</summary>

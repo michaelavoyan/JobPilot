@@ -43,9 +43,12 @@ test("uploading a CV shows a spinner until it finishes", async () => {
   const status = container.querySelector("#cvStatus") as HTMLElement;
   await waitFor(() => expect(status.querySelector(".spinner")).toBeTruthy());
   expect(status.textContent).toMatch(/new-cv\.pdf/);
+  expect(screen.getByText("AI is reading your CV")).toBeTruthy();
+  expect(screen.getByText(/Extracting titles, years, management scope and stack/)).toBeTruthy();
 
   release();
   await waitFor(() => expect(status.querySelector(".spinner")).toBeNull());
+  expect(screen.queryByText("AI is reading your CV")).toBeNull();
   expect(await screen.findByText(/CV read · 19 years/)).toBeTruthy();
 });
 
