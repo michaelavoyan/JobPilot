@@ -435,6 +435,7 @@ export async function runAll(
         countries: [market.country],
       });
       savePlan(plan);
+      setMeta(db, "plan.error", "");
       log(`plan: ${plan.field.label} · ${plan.tracks.map((t) => t.label).join(" · ")}`);
     } catch (err) {
       warn(`run plan not generated: ${(err as Error).message}`);
