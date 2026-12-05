@@ -126,6 +126,7 @@ test("the planner prompt carries the CV titles and the available sources", async
 
   assert.equal(plan.field.id, "platform_engineering");
   assert.match(system, /No company, product or brand names/);
+  assert.match(system, /generic leadership titles/);
   const input = JSON.parse(user) as {
     currentTitle: string;
     previousTitles: string[];

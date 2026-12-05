@@ -50,10 +50,15 @@ Return ONLY JSON:
 Rules:
 1. 1-4 tracks. Titles come from the candidate's CV; include realistic equivalents and the market's other language.
 2. field.excludeTitles: roles from other functions, short lowercase phrases. Never a bare word like manager.
-3. filters describe the policy in one sentence each; they do not execute anything yet.
-4. sources: only names from the provided list.
-5. discovery.queries: at most 8 web queries that would surface employers' ATS pages.
-6. No company, product or brand names anywhere.`;
+3. Every track must include the generic leadership titles for its level, not only the
+   candidate's exact current title: engineering manager, team lead, head of
+   engineering, director of engineering, r&d manager, and equivalents in the
+   market's other language. Domain-specific titles are additions, not replacements.
+4. title_include holds 8-15 phrases.
+5. filters describe the policy in one sentence each; they do not execute anything yet.
+6. sources: only names from the provided list.
+7. discovery.queries: at most 8 web queries that would surface employers' ATS pages.
+8. No company, product or brand names anywhere.`;
 
 function text(value: unknown, cap: number): string {
   return typeof value === "string" ? value.trim().slice(0, cap) : "";
