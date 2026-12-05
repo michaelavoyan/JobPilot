@@ -6,7 +6,7 @@ import { keys } from "../../state/queries.ts";
 
 function label(code: string): string {
   if (code === "il") return "Israel";
-  if (code === "us") return "United States";
+  if (code === "us") return "United States (in progress)";
   return code.toUpperCase();
 }
 
@@ -43,7 +43,7 @@ export function MarketStep() {
         }}
       >
         {(state.data?.markets ?? []).map((code) => (
-          <option key={code} value={code}>
+          <option key={code} value={code} disabled={code === "us"}>
             {label(code)}
           </option>
         ))}

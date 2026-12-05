@@ -9,7 +9,7 @@ test("a card shows the score, the company and the two decisions", async () => {
   renderWithClient(<App />);
 
   expect(await screen.findByText("Mobile Team Lead")).toBeTruthy();
-  expect(screen.getByText("84")).toBeTruthy();
+  expect(screen.getByText("84%")).toBeTruthy();
   expect(screen.getByText("Via · Tel Aviv")).toBeTruthy();
   expect(screen.getByText("direct domain match")).toBeTruthy();
   expect(screen.getByText("team size unspecified")).toBeTruthy();
@@ -25,7 +25,7 @@ test("a decision updates the match count", async () => {
 
   fireEvent.click(screen.getByRole("button", { name: /Skip/ }));
 
-  expect(await screen.findByText("No matches at 65 or above")).toBeTruthy();
+  expect(await screen.findByText("No matches at 65% fit or above")).toBeTruthy();
 });
 
 test("the apply link opens safely in a new tab", async () => {
@@ -68,7 +68,7 @@ test("changing the minimum asks the server for that threshold", async () => {
   renderWithClient(<App />);
   expect(await screen.findByText("1 match")).toBeTruthy();
 
-  const input = screen.getByLabelText("min score");
+  const input = screen.getByLabelText("min fit %");
   fireEvent.change(input, { target: { value: "90" } });
   fireEvent.blur(input);
 
@@ -77,7 +77,7 @@ test("changing the minimum asks the server for that threshold", async () => {
       server.calls.some((call) => call.url.includes("/api/jobs") && call.url.includes("min=90")),
     ).toBe(true);
   });
-  expect(await screen.findByText("No matches at 90 or above")).toBeTruthy();
+  expect(await screen.findByText("No matches at 90% fit or above")).toBeTruthy();
 });
 
 test("a minimum of zero is honoured rather than replaced", async () => {
@@ -85,7 +85,7 @@ test("a minimum of zero is honoured rather than replaced", async () => {
   renderWithClient(<App />);
   await screen.findByText("1 match");
 
-  const input = screen.getByLabelText("min score");
+  const input = screen.getByLabelText("min fit %");
   fireEvent.change(input, { target: { value: "0" } });
   fireEvent.blur(input);
 

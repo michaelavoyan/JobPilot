@@ -57,6 +57,7 @@ test("a search streams, shows the last line, and refreshes the matches", async (
 
   const before = server.calls.filter((call) => call.url.includes("/api/jobs")).length;
   fireEvent.click(screen.getByRole("button", { name: "Find jobs" }));
+  expect(screen.getByText("AI is working")).toBeTruthy();
 
   const source = FakeEventSource.last!;
   expect(source.url).toContain("action=run");
