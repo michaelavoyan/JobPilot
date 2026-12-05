@@ -33,6 +33,9 @@ Rules, in priority order:
    adjacent to the candidate's costs at most 10 points; do not score it as another field.
 9. A posting that matches the level and the leadership scope but sits in an adjacent
    domain belongs at 65-74. Do not place it below 60 for the domain alone.
+10. One level below the target - a team manager where the profile is a director - with a
+    scope and a domain that transfer, belongs at 65-74. Two levels below, or a small team
+    with no org scope, stays below 55. A step down is a cost, not a disqualification.
 `.trim();
 
 const CONTRACT = `
