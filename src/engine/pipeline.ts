@@ -11,6 +11,7 @@ import {
   recordBoardYield,
   reviveProductiveBoards,
   saveScores,
+  setMeta,
   saveShadowScores,
   shadowedJobIds,
   startRun,
@@ -437,6 +438,7 @@ export async function runAll(
       log(`plan: ${plan.field.label} · ${plan.tracks.map((t) => t.label).join(" · ")}`);
     } catch (err) {
       warn(`run plan not generated: ${(err as Error).message}`);
+      setMeta(db, "plan.error", `${new Date().toISOString()} ${(err as Error).message}`);
     }
 
     // One consistent snapshot per run, seven kept. A job search is months of

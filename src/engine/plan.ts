@@ -106,9 +106,10 @@ export function parsePlan(reply: string, capabilities: Capabilities): RunPlan {
   });
   if (!tracks.length) throw new Error("the plan has no usable track");
 
-  const sources = list(parsed.sources, 40, 20).filter((name) =>
-    capabilities.sources.includes(name),
-  );
+  const chosen = list(parsed.sources, 40, 20);
+  const sources = chosen.length
+    ? chosen.filter((name) => capabilities.sources.includes(name))
+    : capabilities.sources;
   if (!sources.length) throw new Error("the plan selected no available source");
 
   const filters = (parsed.filters ?? {}) as Record<string, unknown>;

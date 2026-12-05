@@ -32,6 +32,7 @@ export const stateFixture: StateResponse = {
   stats: { jobs: 1619, active: 1619, scored: 65, decisions: 2, rejects: 4810 },
   rejects: [],
   rejectSamples: [],
+  planError: null,
   plan: {
     field: "Hi-Tech & Software",
     tracks: [{ key: "b", label: "Engineering Manager" }],
