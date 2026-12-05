@@ -41,7 +41,7 @@ const SYSTEM = `You plan one job-search run for one candidate.
 Return ONLY JSON:
 {
  "field": {"id":"lower_snake","label":"...","context":"...","excludeTitles":["..."]},
- "tracks": [{"key":"lower_snake","label":"...","weight":1,"brief":"...","title_include":["..."],"title_exclude":["..."]}],
+ "tracks": [{"key":"lower_snake","label":"...","weight":1,"brief":"...","title_include":["..."],"title_exclude":["..."],"level_tokens":["..."],"domain_tokens":["..."]}],
  "filters": {"locationPolicy":"...","seniorityPolicy":"...","payPolicy":"..."},
  "sources": ["..."],
  "discovery": {"queries":["..."]}
@@ -55,10 +55,12 @@ Rules:
    engineering, director of engineering, r&d manager, and equivalents in the
    market's other language. Domain-specific titles are additions, not replacements.
 4. title_include holds 8-12 phrases. Keep every brief to at most two sentences.
-5. filters describe the policy in one sentence each; they do not execute anything yet.
-6. sources: only names from the provided list.
-7. discovery.queries: at most 8 web queries that would surface employers' ATS pages.
-8. No company, product or brand names anywhere.`;
+5. level_tokens: the words that mean this level in a title (manager, lead, head, director, vp) in the market's languages.
+6. domain_tokens: the domain words (mobile, frontend, platform, data, r&d) in the market's languages. At least one track must be level-only (empty domain_tokens) so generic leadership titles are not lost.
+7. filters describe the policy in one sentence each; they do not execute anything yet.
+8. sources: only names from the provided list.
+9. discovery.queries: at most 8 web queries that would surface employers' ATS pages.
+10. No company, product or brand names anywhere.`;
 
 function text(value: unknown, cap: number): string {
   return typeof value === "string" ? value.trim().slice(0, cap) : "";
@@ -106,6 +108,8 @@ export function parsePlan(reply: string, capabilities: Capabilities): RunPlan {
       brief: text(rec.brief, 600),
       title_include: include,
       title_exclude: list(rec.title_exclude, 80, 20),
+      level_tokens: list(rec.level_tokens, 40, 10),
+      domain_tokens: list(rec.domain_tokens, 40, 10),
       field: id,
     });
   });

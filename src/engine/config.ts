@@ -19,6 +19,10 @@ export interface Track {
   brief: string;
   title_include: string[];
   title_exclude: string[];
+  /** A level token set the plan may provide: manager, lead, head, director... */
+  level_tokens?: string[];
+  /** Domain tokens: mobile, platform, frontend, r&d... */
+  domain_tokens?: string[];
   /** The field this track belongs to. Absent means "it", for older configs. */
   field?: string;
 }
@@ -194,6 +198,8 @@ export function loadTracks(): Track[] {
       brief: t.brief ?? "",
       title_include: t.title_include ?? [],
       title_exclude: t.title_exclude ?? [],
+      level_tokens: t.level_tokens ?? [],
+      domain_tokens: t.domain_tokens ?? [],
       field,
     };
   });

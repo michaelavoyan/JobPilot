@@ -4,7 +4,7 @@ import { commissionHeavy, toMonthly } from "../enrich/comp.ts";
 import { inRadius } from "../enrich/location.ts";
 import type { Field } from "../fields.ts";
 import { fieldById } from "../fields.ts";
-import { matchesAny } from "./title.ts";
+import { matchesAny, trackAcceptsTitle } from "./title.ts";
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
 
@@ -32,8 +32,10 @@ export function hardFilter(
   // 2. Title must belong to the track. Explicit interests widen the net: if
   //    the candidate typed "product manager", those postings must reach the
   //    scorer even though the track keywords would not match them.
-  const included = matchesAny(title, [...track.title_include, ...(profile.interests ?? [])]);
-  if (!included) return { ok: false, reason: "title_not_in_track", flags };
+  const interest = matchesAny(title, profile.interests ?? []);
+  if (!interest && !trackAcceptsTitle(title, track)) {
+    return { ok: false, reason: "title_not_in_track", flags };
+  }
 
   // 3. Field exclusions. A track keyword can match a role that belongs to a
   //    different field entirely — "sales" inside "Sales Engineer" is the classic

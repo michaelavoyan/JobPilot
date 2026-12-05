@@ -100,7 +100,7 @@ test("an empty directory is named as the cause of no matches", async () => {
   fakeServer({ jobs: [], boards: 0 });
   renderWithClient(<App />);
 
-  expect(await screen.findByText(/No companies yet/)).toBeTruthy();
+  expect(await screen.findByText(/No companies in the directory/)).toBeTruthy();
 });
 
 test("a dead server is reported instead of an empty list", async () => {
