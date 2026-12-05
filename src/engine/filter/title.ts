@@ -30,10 +30,15 @@ export function trackAcceptsTitle(title: string, track: Track): boolean {
 
   const levels = track.level_tokens ?? [];
   const domains = track.domain_tokens ?? [];
+  const functions = track.function_tokens ?? [];
   if (!levels.length) return false;
   if (!matchesAny(text, levels)) return false;
-  if (!domains.length) return true;
-  return Boolean(matchesAny(text, domains));
+
+  // A level word alone would accept "VP HR" and "Director of Marketing". The
+  // function and domain words come from the plan, never from a shipped list.
+  const gates = [...functions, ...domains];
+  if (!gates.length) return true;
+  return Boolean(matchesAny(text, gates));
 }
 
 export function titleInField(

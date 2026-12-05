@@ -41,7 +41,7 @@ const SYSTEM = `You plan one job-search run for one candidate.
 Return ONLY JSON:
 {
  "field": {"id":"lower_snake","label":"...","context":"...","excludeTitles":["..."]},
- "tracks": [{"key":"lower_snake","label":"...","weight":1,"brief":"...","title_include":["..."],"title_exclude":["..."],"level_tokens":["..."],"domain_tokens":["..."]}],
+ "tracks": [{"key":"lower_snake","label":"...","weight":1,"brief":"...","title_include":["..."],"title_exclude":["..."],"level_tokens":["..."],"domain_tokens":["..."],"function_tokens":["..."]}],
  "filters": {"locationPolicy":"...","seniorityPolicy":"...","payPolicy":"..."},
  "sources": ["..."],
  "discovery": {"queries":["..."]}
@@ -59,11 +59,12 @@ Rules:
    engineering words there (engineer, developer, qa): the level tokens already reject IC titles,
    and a phrase like 'software engineer' also matches 'software engineering manager'.
 5. level_tokens: the words that mean this level in a title (manager, lead, head, director, vp) in the market's languages.
-6. domain_tokens: the domain words (mobile, frontend, platform, data, r&d) in the market's languages. At least one track must be level-only (empty domain_tokens) so generic leadership titles are not lost.
-7. filters describe the policy in one sentence each; they do not execute anything yet.
-8. sources: only names from the provided list.
-9. discovery.queries: at most 8 web queries that would surface employers' ATS pages.
-10. No company, product or brand names anywhere.`;
+6. domain_tokens: the domain words (mobile, frontend, platform, data, r&d) in the market's languages.
+7. function_tokens: the words that prove a title belongs to this function at all (engineering, technology, software, development, r&d) in the market's languages. At least one track must have function_tokens and an empty domain_tokens list, so generic engineering leadership survives without admitting a senior title from another function such as finance, marketing or HR.
+8. filters describe the policy in one sentence each; they do not execute anything yet.
+9. sources: only names from the provided list.
+10. discovery.queries: at most 8 web queries that would surface employers' ATS pages.
+11. No company, product or brand names anywhere.`;
 
 function text(value: unknown, cap: number): string {
   return typeof value === "string" ? value.trim().slice(0, cap) : "";
@@ -120,6 +121,7 @@ export function parsePlan(reply: string, capabilities: Capabilities): RunPlan {
       title_exclude: exclude,
       level_tokens: list(rec.level_tokens, 40, 10),
       domain_tokens: list(rec.domain_tokens, 40, 10),
+      function_tokens: list(rec.function_tokens, 40, 10),
       field: id,
     });
   });
