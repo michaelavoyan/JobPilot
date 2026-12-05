@@ -12,7 +12,7 @@ const ACCEPT = ".pdf,.docx,.md,.markdown";
 /** The upload runs three model calls; say which one is running. */
 const CV_STEPS = [
   "Reading the file and its text",
-  "Extracting titles, years, management scope and stack",
+  "Understanding your experience and seniority",
   "Planning the target, tracks and exclusions from the CV",
   "Saving the plan and refreshing the page",
 ];
