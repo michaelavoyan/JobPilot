@@ -285,3 +285,6 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
 .near-misses { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 14px; }
 .near-misses h3 { font-size: 14px; color: var(--muted); margin: 0 0 4px; }
 .near-misses .note { margin: 0 0 10px; }
+
+.plan-exclusions { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.plan-exclusions summary { cursor: pointer; }

@@ -174,18 +174,17 @@ export async function planRun(
   // prose preamble happens. One retry with a larger budget and a blunt
   // instruction is cheaper than failing the plan.
   const reply: ChatResult = await chatFn(SYSTEM, user, 6144);
+  let plan: RunPlan;
   try {
-    return parsePlan(reply.text, capabilities);
+    plan = parsePlan(reply.text, capabilities);
   } catch (first) {
-    // A truncated reply starts with valid JSON but never closes. Retry with a
-    // larger budget and an explicit compactness instruction.
     const retry: ChatResult = await chatFn(
       `${SYSTEM}\nReturn ONLY the JSON object. No prose, no fences. Keep it compact: 8 title phrases per list, briefs under 200 characters.`,
       user,
       9216,
     );
     try {
-      return parsePlan(retry.text, capabilities);
+      plan = parsePlan(retry.text, capabilities);
     } catch {
       throw new Error(
         `${(first as Error).message}; finish ${retry.finishReason ?? "?"}; reply starts: ${
@@ -194,6 +193,70 @@ export async function planRun(
       );
     }
   }
+
+  // A second pass fills gaps in the exclusions; a failure keeps the plan.
+  try {
+    return await auditExclusions(profile, plan, chatFn);
+  } catch {
+    return plan;
+  }
+}
+
+const AUDIT = `You audit the exclusions of one job-search plan.
+The candidate targets: the CV profile below. The field and its tracks are given.
+Return ONLY JSON: {"excludeTitles":["..."]}
+
+Rules:
+1. Additions only: phrases that mean a role OUTSIDE this candidate's field and are missing from the current exclusions.
+2. Cover the market's words for corporate IT and MIS, internal support and help desk, and security administration that is not security engineering.
+3. Never exclude software, platform, data or security ENGINEERING roles.
+4. Short lowercase phrases in the market's languages; never a bare word like manager, engineer, lead or developer.
+5. At most 15 phrases. An empty list is a valid answer.`;
+
+export function parseExclusions(reply: string): string[] {
+  const parsed = extractJson(reply) as { excludeTitles?: unknown } | null;
+  if (!parsed || !Array.isArray(parsed.excludeTitles)) return [];
+  const banned = new Set(["manager", "engineer", "lead", "developer", "director", "head"]);
+  const out = new Set<string>();
+  for (const item of parsed.excludeTitles) {
+    if (typeof item !== "string") continue;
+    const term = item.trim().toLowerCase().slice(0, 60);
+    if (term.length < 2 || banned.has(term)) continue;
+    out.add(term);
+    if (out.size >= 15) break;
+  }
+  return [...out];
+}
+
+/** A second model pass that fills gaps in the field exclusions. */
+export async function auditExclusions(
+  profile: Profile,
+  plan: RunPlan,
+  chatFn: typeof chat = chat,
+): Promise<RunPlan> {
+  const user = JSON.stringify({
+    currentTitle: profile.current_title ?? "",
+    previousTitles: profile.previous_titles ?? [],
+    domains: profile.domains ?? [],
+    stack: profile.stack ?? [],
+    field: { label: plan.field.label, context: plan.field.context },
+    tracks: plan.tracks.map((track) => ({
+      label: track.label,
+      include: track.title_include,
+      domains: track.domain_tokens ?? [],
+    })),
+    currentExclusions: plan.field.excludeTitles,
+  });
+
+  const reply: ChatResult = await chatFn(AUDIT, user, 1024);
+  const additions = parseExclusions(reply.text);
+  if (!additions.length) return plan;
+
+  const merged = [...plan.field.excludeTitles];
+  for (const term of additions) {
+    if (!merged.includes(term)) merged.push(term);
+  }
+  return { ...plan, field: { ...plan.field, excludeTitles: merged.slice(0, 40) } };
 }
 
 export function savePlan(plan: RunPlan): void {

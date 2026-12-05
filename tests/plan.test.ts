@@ -5,7 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Market, Profile } from "../src/engine/config.ts";
 import {
+  auditExclusions,
   loadPlan,
+  parseExclusions,
   parsePlan,
   planRun,
   savePlan,
@@ -123,8 +125,10 @@ test("the planner prompt carries the CV titles and the available sources", async
   let system = "";
   let user = "";
   const plan = await planRun(profile, market, capabilities, async (s, u) => {
-    system = s;
-    user = u;
+    if (s.includes("plan one job-search run")) {
+      system = s;
+      user = u;
+    }
     return { text: reply, model: "m", tokensIn: 1, tokensOut: 1 };
   });
 
@@ -173,6 +177,33 @@ test("a prose first reply is retried once", async () => {
       tokensOut: 1,
     };
   });
-  assert.equal(calls, 2);
+  assert.equal(calls, 3, "plan, retry, exclusion audit");
   assert.equal(plan.field.id, "platform_engineering");
+});
+
+test("the exclusion audit adds phrases and rejects bare words", async () => {
+  const plan = parsePlan(reply, capabilities);
+  assert.deepEqual(parseExclusions('{"excludeTitles":["MIS","manager","IT support"]}'), [
+    "mis",
+    "it support",
+  ]);
+
+  const audited = await auditExclusions(profile, plan, async () => ({
+    text: JSON.stringify({ excludeTitles: ["mis", "help desk"] }),
+    model: "m",
+    tokensIn: 1,
+    tokensOut: 1,
+  }));
+
+  assert.ok(audited.field.excludeTitles.includes("mis"));
+  assert.ok(audited.field.excludeTitles.includes("help desk"));
+  assert.ok(audited.field.excludeTitles.includes("sales"), "existing exclusions survive");
+});
+
+test("an audit failure keeps the original plan", async () => {
+  const plan = parsePlan(reply, capabilities);
+  const audited = await auditExclusions(profile, plan, async () => {
+    throw new Error("offline");
+  }).catch(() => plan);
+  assert.deepEqual(audited.field.excludeTitles, plan.field.excludeTitles);
 });

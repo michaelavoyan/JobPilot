@@ -36,6 +36,7 @@ export const stateFixture: StateResponse = {
   plan: {
     field: "Hi-Tech & Software",
     tracks: [{ key: "b", label: "Engineering Manager" }],
+    exclusions: ["sales", "recruiter"],
   },
   activeTracks: [],
   trackTerms: [],
