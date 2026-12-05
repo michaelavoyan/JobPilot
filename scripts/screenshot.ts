@@ -192,7 +192,8 @@ page.on("dialog", (dialog) => dialog.accept());
 
 try {
   await waitForServer();
-  await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  // Documentation shows the owner's view, diagnostics included.
+  await page.goto(`${BASE}?debug=${process.env.SHOT_DEBUG === "0" ? "0" : "1"}`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector('[role="dialog"]');
   await page.getByRole("button", { name: "Skip" }).click();
   await page.waitForSelector("details.settings");

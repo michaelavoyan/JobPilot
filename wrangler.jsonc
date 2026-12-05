@@ -6,10 +6,15 @@
   "workers_dev": true,
   "preview_urls": false,
   "main": "src/worker/index.ts",
+  // Diagnostics: funnel counts, reject reasons, the plan's tracks and
+  // exclusions, and the CV's years line. "true" keeps them visible for the
+  // owner; set "false" before the site is public. The page asks /debug once per
+  // load, so this needs a deploy, not a rebuild.
+  "vars": { "DEBUG_UI": "true" },
   "assets": {
     "directory": "./dist/web",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/llm", "/api/search", "/api/ats"],
+    "run_worker_first": ["/api/llm", "/api/search", "/api/ats", "/debug"],
     "not_found_handling": "single-page-application"
   }
 }

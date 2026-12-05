@@ -110,3 +110,9 @@ test("the rubric does not cap a score for this tool's own excerpt", () => {
   assert.match(RUBRIC, /shortened by this tool, not by the posting/);
   assert.match(RUBRIC, /"insufficient_text"\), cap the score at 55/);
 });
+
+test("the rubric lets a one-level-down role reach the match band", () => {
+  assert.match(RUBRIC, /One level below the target/);
+  assert.match(RUBRIC, /belongs at 65-74/);
+  assert.match(RUBRIC, /A step down is a cost, not a disqualification/);
+});

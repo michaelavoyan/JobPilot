@@ -18,6 +18,8 @@ export interface Env {
   OWNER_SEARCH_PROVIDER?: string;
   OWNER_SEARCH_KEY?: string;
   OWNER_SEARCH_CX?: string;
+  /** "true" exposes the funnel, reject reasons and the plan's internals. */
+  DEBUG_UI?: string;
 }
 
 interface ChatBody {
@@ -254,6 +256,9 @@ export default {
     if (url.pathname === "/api/llm" || url.pathname === "/api/search") {
       if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
       return url.pathname === "/api/llm" ? llm(request, env) : search(request, env);
+    }
+    if (url.pathname === "/debug") {
+      return json({ debug: env.DEBUG_UI === "true" });
     }
     if (url.pathname === "/api/ats") {
       if (request.method !== "GET") return json({ error: "method not allowed" }, 405);

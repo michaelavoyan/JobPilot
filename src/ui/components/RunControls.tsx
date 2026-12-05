@@ -4,6 +4,7 @@ import type { RunDone } from "../../shared/api.ts";
 import { api } from "../api/client.ts";
 import { useRunStream } from "../hooks/useRunStream.ts";
 import { keys } from "../state/queries.ts";
+import { useDebugStore } from "../state/debug.ts";
 import { ProgressPanel } from "./ProgressPanel.tsx";
 import { useRunStore } from "../state/run.ts";
 
@@ -27,8 +28,9 @@ export function rejectLabel(reason: string): string {
   return detail ? `${label}: ${detail}` : label;
 }
 
-function describeRun(done: RunDone): string {
+export function describeRun(done: RunDone, debug: boolean): string {
   if (done.code !== 0) return "Finished with errors — see runs/ for the log.";
+  if (!debug) return "Done. Your matches are on the right.";
   const summary = done.summary;
   if (!summary) return "Done. Your matches are on the right.";
   const parts: string[] = [];
@@ -60,6 +62,9 @@ export function SearchRun() {
   const kind = useRunStore((store) => store.kind);
   const running = status === "running";
   const hasProfile = Boolean(state.data?.profile);
+  const debug = useDebugStore((store) => store.debug);
+  // Counters are diagnostics: a visitor sees that work is happening, not how much.
+  const shown = debug || !running ? label : "Working…";
 
   return (
     <>
@@ -69,7 +74,9 @@ export function SearchRun() {
         className="primary big"
         disabled={!hasProfile || running}
         onClick={() =>
-          run("/api/run?action=run", "Collecting postings…", describeRun)
+          run("/api/run?action=run", "Collecting postings…", (done) =>
+            describeRun(done, debug),
+          )
         }
       >
         {running ? (
@@ -81,16 +88,16 @@ export function SearchRun() {
         )}
       </button>
       <p id="searchStatus" className={"note" + (kind ? " bad" : "")}>
-        {label}
+        {shown}
       </p>
       <ProgressPanel
         open={running}
         title="AI is working"
         steps={RUN_STEPS}
-        note={label || "starting"}
+        note={debug ? label || "starting" : ""}
         foot="Keep this tab open; the run stops when it closes."
       />
-      {dropped > 0 && (
+      {debug && dropped > 0 && (
         <details className="rejects">
           <summary>{dropped} posting(s) dropped — why</summary>
           <ul>

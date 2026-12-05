@@ -4,6 +4,7 @@ import { api } from "../../api/client.ts";
 import { useCvUpload } from "../../hooks/useProfileMutations.ts";
 import { usePrivacyStore } from "../../state/privacy.ts";
 import { keys } from "../../state/queries.ts";
+import { useDebugStore } from "../../state/debug.ts";
 import { ProgressPanel } from "../ProgressPanel.tsx";
 
 const ACCEPT = ".pdf,.docx,.md,.markdown";
@@ -22,6 +23,7 @@ export function CvStep() {
   const busy = useIsMutating({ mutationKey: ["profile"] }) > 0;
   const openPrivacy = usePrivacyStore((store) => store.open);
   const [over, setOver] = useState(false);
+  const debug = useDebugStore((store) => store.debug);
 
   const profile = state.data?.profile;
   const dropTitle = upload.isPending
@@ -94,9 +96,15 @@ export function CvStep() {
         <strong id="dropTitle">{dropTitle}</strong>
         <span className="muted">PDF, DOCX or Markdown</span>
       </label>
-      <p id="cvStatus" className={"note" + (upload.isError ? " bad" : "")}>
-        {status}
-      </p>
+      {upload.isError ? (
+        <p id="cvStatus" className="note bad">
+          {status}
+        </p>
+      ) : debug ? (
+        <p id="cvStatus" className="note">
+          {status}
+        </p>
+      ) : null}
       <ProgressPanel
         open={upload.isPending}
         title="AI is reading your CV"
