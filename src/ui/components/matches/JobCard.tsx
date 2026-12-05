@@ -12,7 +12,7 @@ export function JobCard({ job }: { job: ScoredJob }) {
   return (
     <article className="job">
       <div className="job-top">
-        <div className={"score" + (job.score < 80 ? " mid" : "")}>{job.score}</div>
+        <div className={"score" + (job.score < 80 ? " mid" : "")}>{job.score}%</div>
         <div>
           <div className="job-title">{job.title}</div>
           <div className="job-meta" title={places.length > 1 ? places.join(" · ") : undefined}>

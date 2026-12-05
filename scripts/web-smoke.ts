@@ -190,7 +190,7 @@ try {
   const cards = await page.locator(".job").count();
   if (cards !== 1) throw new Error(`expected one match, saw ${cards}`);
   const score = (await page.locator(".job .score").first().textContent())?.trim();
-  if (score !== "84") throw new Error(`expected score 84, saw ${score}`);
+  if (score !== "84%") throw new Error(`expected score 84%, saw ${score}`);
 
   await page.locator(".job button.skipped").first().click();
   await page.waitForSelector("[role=status]");

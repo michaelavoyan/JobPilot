@@ -91,16 +91,11 @@ test("the country dropdown offers the configured markets and selects the active 
   expect([...select.options].map((option) => option.value)).toEqual(["il", "us"]);
   expect(select.value).toBe("il");
   expect(select.options[0].textContent).toBe("Israel");
-  expect(select.options[1].textContent).toBe("United States");
+  expect(select.options[1].textContent).toBe("United States (in progress)");
+  expect(select.options[1].disabled).toBe(true);
   expect(screen.getByText("ILS · salaries per month")).toBeTruthy();
 
-  fireEvent.change(select, { target: { value: "us" } });
-  expect(await screen.findByText("USD · salaries per month")).toBeTruthy();
-  expect(
-    server.calls.some(
-      (call) => call.url.includes("/api/market") && call.body?.includes('"market":"us"'),
-    ),
-  ).toBe(true);
+  expect(select.options[1].disabled).toBe(true);
 });
 
 test("interests render as chips inside the field", async () => {

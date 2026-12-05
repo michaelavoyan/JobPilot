@@ -56,7 +56,7 @@ export function Matches() {
     } else if (boards === 0) {
       hint = "No companies in the directory — run discovery or import a plan.";
     } else {
-      hint = `No matches at ${min} or above`;
+      hint = `No matches at ${min}% fit or above`;
     }
   }
 
@@ -66,7 +66,7 @@ export function Matches() {
         <h2>Matches</h2>
         <div className="inline">
           <label className="tiny-label" htmlFor="filterMin">
-            min score
+            min fit %
           </label>
           <input
             id="filterMin"
@@ -100,7 +100,7 @@ export function Matches() {
       {min > 0 && nearJobs.length > 0 && (
         <section className="near-misses">
           <h3>
-            Near misses ({nearFloor}–{min - 1})
+            Near misses ({nearFloor}–{min - 1}% fit)
           </h3>
           <p className="note">Scored below your minimum. Lower it to consider them.</p>
           {nearJobs.map((job) => (

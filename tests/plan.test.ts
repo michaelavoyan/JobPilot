@@ -207,3 +207,22 @@ test("an audit failure keeps the original plan", async () => {
   }).catch(() => plan);
   assert.deepEqual(audited.field.excludeTitles, plan.field.excludeTitles);
 });
+
+test("a track exclusion that is contained in a leadership title is dropped", () => {
+  const plan = parsePlan(
+    JSON.stringify({
+      field: { id: "it", label: "Hi-Tech" },
+      tracks: [
+        {
+          key: "em",
+          label: "Engineering Manager",
+          title_include: ["software engineering manager", "engineering manager"],
+          title_exclude: ["software engineer", "developer", "intern"],
+        },
+      ],
+      sources: ["greenhouse"],
+    }),
+    capabilities,
+  );
+  assert.deepEqual(plan.tracks[0].title_exclude, ["intern"]);
+});

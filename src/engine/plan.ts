@@ -55,6 +55,9 @@ Rules:
    engineering, director of engineering, r&d manager, and equivalents in the
    market's other language. Domain-specific titles are additions, not replacements.
 4. title_include holds 8-12 phrases. Keep every brief to at most two sentences.
+   title_exclude is for seniority traps and functions outside the field only. Never put IC
+   engineering words there (engineer, developer, qa): the level tokens already reject IC titles,
+   and a phrase like 'software engineer' also matches 'software engineering manager'.
 5. level_tokens: the words that mean this level in a title (manager, lead, head, director, vp) in the market's languages.
 6. domain_tokens: the domain words (mobile, frontend, platform, data, r&d) in the market's languages. At least one track must be level-only (empty domain_tokens) so generic leadership titles are not lost.
 7. filters describe the policy in one sentence each; they do not execute anything yet.
@@ -99,6 +102,13 @@ export function parsePlan(reply: string, capabilities: Capabilities): RunPlan {
     const include = list(rec.title_include, 80, 20);
     if (!key || !trackLabel || include.length < 2) return;
     const weight = Number(rec.weight);
+    // A substring exclusion can delete a leadership title it is contained in:
+    // "software engineer" matches "software engineering manager".
+    const exclude = list(rec.title_exclude, 80, 20).filter(
+      (term) =>
+        !include.some((phrase) => phrase.includes(term)) &&
+        !/\b(engineer|developer|programmer|qa)\b/.test(term),
+    );
     tracks.push({
       key,
       label: trackLabel,
@@ -107,7 +117,7 @@ export function parsePlan(reply: string, capabilities: Capabilities): RunPlan {
       order: index + 1,
       brief: text(rec.brief, 600),
       title_include: include,
-      title_exclude: list(rec.title_exclude, 80, 20),
+      title_exclude: exclude,
       level_tokens: list(rec.level_tokens, 40, 10),
       domain_tokens: list(rec.domain_tokens, 40, 10),
       field: id,
