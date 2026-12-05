@@ -128,17 +128,6 @@ export function SearchRun() {
                 .join(" · ")}
             </p>
           )}
-          {state.data?.tracksDebug && (
-            <p className="reject-samples">
-              Tracks v{state.data.tracksDebug.version}:{" "}
-              {state.data.tracksDebug.tracks
-                .map(
-                  (track) =>
-                    `${track.key}=${track.includes}${track.enabled ? "" : " off"}`,
-                )
-                .join(" · ")}
-            </p>
-          )}
         </details>
       )}
     </>
