@@ -1,6 +1,6 @@
 {
   "name": "jobpilot",
-  "version": "0.12.5",
+  "version": "0.12.6",
   "private": true,
   "type": "module",
   "description": "JobPilot — personal job-search agent: ingest postings, filter, score against a profile, emit a digest.",

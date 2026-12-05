@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { hardFilter } from "../src/engine/filter/rules.ts";
+import { trackAcceptsTitle } from "../src/engine/filter/title.ts";
 import type { Market, Profile, Track } from "../src/engine/config.ts";
 import type { Job } from "../src/engine/types.ts";
 
@@ -246,4 +247,23 @@ test("a remote role tied to an Israeli city is kept", () => {
     market,
   );
   assert.equal(israel.ok, true);
+});
+
+test("a track accepts level and domain tokens, not only exact phrases", () => {
+  const track = {
+    ...emTrack,
+    title_include: ["engineering manager"],
+    level_tokens: ["manager", "lead", "head", "director"],
+    domain_tokens: ["mobile", "client-side", "frontend"],
+  };
+  assert.equal(trackAcceptsTitle("Mobile Engineering Team Leader", track), true);
+  assert.equal(trackAcceptsTitle("Head of Client-Side Engineering", track), true);
+  assert.equal(trackAcceptsTitle("Mobile Group Manager", track), true);
+  assert.equal(trackAcceptsTitle("Software Engineering Team Leader", track), false, "no domain token");
+  assert.equal(trackAcceptsTitle("Sales Manager", track), false, "no domain token");
+  assert.equal(trackAcceptsTitle("Mobile Engineer", track), false, "no level token");
+
+  const generic = { ...track, domain_tokens: [] };
+  assert.equal(trackAcceptsTitle("Software Engineering Team Leader", generic), true);
+  assert.equal(trackAcceptsTitle("Sales Manager", generic), true, "the field gate handles another function");
 });

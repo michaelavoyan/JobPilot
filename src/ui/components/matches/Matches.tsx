@@ -33,6 +33,17 @@ export function Matches() {
     setMin(next);
   };
 
+  const nearFloor = Math.max(0, min - 10);
+  const near = useQuery({
+    queryKey: keys.jobs(nearFloor),
+    queryFn: () => api.getJobs(nearFloor, 100),
+    enabled: min > 0,
+    placeholderData: (previous) => previous,
+  });
+  const nearJobs = (near.data?.jobs ?? []).filter(
+    (job) => job.score < min && job.score >= nearFloor,
+  );
+
   const boards = state.data?.boards ?? 0;
   let hint = "";
   if (jobs.isError) {
@@ -43,7 +54,7 @@ export function Matches() {
     if (matches) {
       hint = `${matches.toLocaleString("en-US")} match${matches === 1 ? "" : "es"}`;
     } else if (boards === 0) {
-      hint = "No companies yet — add a careers page URL above, then search again.";
+      hint = "No companies in the directory — run discovery or import a plan.";
     } else {
       hint = `No matches at ${min} or above`;
     }
@@ -85,6 +96,18 @@ export function Matches() {
           <JobCard key={job.id} job={job} />
         ))}
       </div>
+
+      {min > 0 && nearJobs.length > 0 && (
+        <section className="near-misses">
+          <h3>
+            Near misses ({nearFloor}–{min - 1})
+          </h3>
+          <p className="note">Scored below your minimum. Lower it to consider them.</p>
+          {nearJobs.map((job) => (
+            <JobCard key={job.id} job={job} />
+          ))}
+        </section>
+      )}
 
       <HiddenPanel />
       <LearningPanel />

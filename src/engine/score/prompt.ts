@@ -27,6 +27,8 @@ Rules, in priority order:
    as a scoring signal: a role that demands authorisation the candidate may not hold
    scores low even when the skills fit.
 7. Do not reward keyword overlap alone. Domain and scope matter more than tool names.
+8. Weight level at 50%, leadership scope at 25% and domain at 25%. A domain that is
+   adjacent to the candidate's costs at most 10 points; do not score it as another field.
 `.trim();
 
 const CONTRACT = `

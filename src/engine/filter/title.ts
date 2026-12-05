@@ -21,6 +21,21 @@ export function matchesAny(haystack: string, needles: string[]): string | undefi
  * Discovery uses this so a board is accepted for the roles it has, not for its
  * total headcount.
  */
+/** A track accepts a title by exact phrase or by level + domain tokens. */
+export function trackAcceptsTitle(title: string, track: Track): boolean {
+  const text = norm(title);
+  if (!text) return false;
+  if (matchesAny(text, track.title_exclude)) return false;
+  if (matchesAny(text, track.title_include)) return true;
+
+  const levels = track.level_tokens ?? [];
+  const domains = track.domain_tokens ?? [];
+  if (!levels.length) return false;
+  if (!matchesAny(text, levels)) return false;
+  if (!domains.length) return true;
+  return Boolean(matchesAny(text, domains));
+}
+
 export function titleInField(
   title: string,
   field: Field | undefined,
@@ -30,10 +45,7 @@ export function titleInField(
   const text = norm(title);
   if (!text) return false;
 
-  const inATrack = tracks.some(
-    (track) =>
-      !matchesAny(text, track.title_exclude) && Boolean(matchesAny(text, track.title_include)),
-  );
+  const inATrack = tracks.some((track) => trackAcceptsTitle(text, track));
   if (!inATrack) return false;
 
   if (field && matchesAny(text, field.excludeTitles)) return false;
