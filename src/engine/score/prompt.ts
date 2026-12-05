@@ -29,6 +29,8 @@ Rules, in priority order:
 7. Do not reward keyword overlap alone. Domain and scope matter more than tool names.
 8. Weight level at 50%, leadership scope at 25% and domain at 25%. A domain that is
    adjacent to the candidate's costs at most 10 points; do not score it as another field.
+9. A posting that matches the level and the leadership scope but sits in an adjacent
+   domain belongs at 65-74. Do not place it below 60 for the domain alone.
 `.trim();
 
 const CONTRACT = `
