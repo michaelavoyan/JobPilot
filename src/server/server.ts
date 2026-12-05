@@ -314,6 +314,7 @@ export function startServer(options: ServerOptions = {}) {
               ? {
                   field: plan.field.label,
                   tracks: plan.tracks.map((track) => ({ key: track.key, label: track.label })),
+                  exclusions: plan.field.excludeTitles,
                 }
               : null;
           })(),

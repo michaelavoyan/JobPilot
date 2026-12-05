@@ -19,6 +19,10 @@ export function FieldStep() {
           <p className="note">
             Tracks: {plan.tracks.map((track) => track.label).join(" · ")}
           </p>
+          <details className="plan-exclusions">
+            <summary>Field exclusions ({plan.exclusions.length})</summary>
+            <p className="note">{plan.exclusions.join(" · ")}</p>
+          </details>
         </>
       ) : (
         <p className="note">

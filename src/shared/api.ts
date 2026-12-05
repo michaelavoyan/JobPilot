@@ -76,7 +76,11 @@ export interface StateResponse {
   /** Why the last plan generation failed, when it did. */
   planError: string | null;
   /** The run plan's target, when one exists. */
-  plan: { field: string; tracks: { key: string; label: string }[] } | null;
+  plan: {
+    field: string;
+    tracks: { key: string; label: string }[];
+    exclusions: string[];
+  } | null;
   /** Tracks the current profile actually selects. */
   activeTracks: string[];
   /** Their title keywords, for diagnosis. */
