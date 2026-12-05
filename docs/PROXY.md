@@ -21,7 +21,7 @@ allowlist is a secret, not config, so it stays out of the repository and
 survives deploys:
 
 ```bash
-npx wrangler secret put DEBUG_IPS   # your public address, then another
+npx wrangler secret put DEBUG_IPS   # e.g. 2a0d:6fc0:315:e800::/64,203.0.113.7
 ```
 
 With the list empty, nobody sees diagnostics. There is no query-parameter
