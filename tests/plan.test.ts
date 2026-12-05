@@ -153,3 +153,21 @@ test("a plan round-trips through the config directory", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("a prose first reply is retried once", async () => {
+  let calls = 0;
+  const plan = await planRun(profile, market, capabilities, async () => {
+    calls++;
+    return {
+      text:
+        calls === 1
+          ? "I will plan the run for this candidate."
+          : reply,
+      model: "m",
+      tokensIn: 1,
+      tokensOut: 1,
+    };
+  });
+  assert.equal(calls, 2);
+  assert.equal(plan.field.id, "platform_engineering");
+});
