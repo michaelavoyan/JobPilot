@@ -20,6 +20,20 @@ export interface Env {
   OWNER_SEARCH_CX?: string;
   /** "true" exposes the funnel, reject reasons and the plan's internals. */
   DEBUG_UI?: string;
+  /** Comma-separated addresses allowed to see them. Without it, nobody does. */
+  DEBUG_IPS?: string;
+}
+
+/** The owner's addresses; Cloudflare sets CF-Connecting-IP, a client cannot. */
+function isDebugClient(request: Request, env: Env): boolean {
+  if (env.DEBUG_UI !== "true") return false;
+  const ip = request.headers.get("CF-Connecting-IP")?.trim();
+  if (!ip) return false;
+  const allowed = (env.DEBUG_IPS ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  return allowed.includes(ip);
 }
 
 interface ChatBody {
@@ -258,7 +272,7 @@ export default {
       return url.pathname === "/api/llm" ? llm(request, env) : search(request, env);
     }
     if (url.pathname === "/debug") {
-      return json({ debug: env.DEBUG_UI === "true" });
+      return json({ debug: isDebugClient(request, env) });
     }
     if (url.pathname === "/api/ats") {
       if (request.method !== "GET") return json({ error: "method not allowed" }, 405);

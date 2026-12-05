@@ -1,12 +1,35 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { defineConfig, loadEnv } from "vite";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 /**
  * The local-first web build. The page runs the engine in a worker and keeps
  * every byte in the browser; there is no server.
  */
+/**
+ * The Worker answers /debug from DEBUG_UI and the caller's address. Locally
+ * there is no Worker, so the dev and preview servers answer true: the page a
+ * developer runs shows diagnostics, the deployed page does not.
+ */
+function debugRoute(): Plugin {
+  const install = (server: {
+    middlewares: {
+      use: (
+        handler: (req: IncomingMessage, res: ServerResponse, next: () => void) => void,
+      ) => void;
+    };
+  }) => {
+    server.middlewares.use((req, res, next) => {
+      if ((req.url ?? "").split("?")[0] !== "/debug") return next();
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ debug: true }));
+    });
+  };
+  return { name: "jobpilot-debug", configureServer: install, configurePreviewServer: install };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
@@ -21,7 +44,7 @@ export default defineConfig(({ mode }) => {
 
   return {
   root: "src/web",
-  plugins: [react()],
+  plugins: [react(), debugRoute()],
   define: {
     __SETTINGS_ON__: JSON.stringify(value === "true"),
     __APP_VERSION__: JSON.stringify(pkg.version),

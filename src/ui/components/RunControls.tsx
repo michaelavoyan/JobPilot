@@ -42,10 +42,10 @@ export function describeRun(done: RunDone, debug: boolean): string {
 }
 
 const RUN_STEPS = [
-  "Reading the directory and your CV plan",
-  "Filtering titles, location and seniority",
-  "Scoring each surviving posting with the AI model",
-  "Ranking the matches and writing the digest",
+  "Reading the company pages and your target",
+  "Narrowing the postings",
+  "Comparing each posting with your CV",
+  "Ranking the best fits",
 ];
 
 export function SearchRun() {
