@@ -38,7 +38,7 @@ test("with enough decisions it shows the counts, the bar and a way to adopt it",
   fireEvent.click(screen.getByRole("button", { name: "Use it" }));
 
   await waitFor(() =>
-    expect((screen.getByLabelText("min fit %") as HTMLInputElement).value).toBe("68"),
+    expect((screen.getByLabelText("min fit") as HTMLInputElement).value).toBe("68"),
   );
   expect(
     server.calls.some(

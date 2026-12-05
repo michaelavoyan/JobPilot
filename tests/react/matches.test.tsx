@@ -68,7 +68,7 @@ test("changing the minimum asks the server for that threshold", async () => {
   renderWithClient(<App />);
   expect(await screen.findByText("1 match")).toBeTruthy();
 
-  const input = screen.getByLabelText("min fit %");
+  const input = screen.getByLabelText("min fit");
   fireEvent.change(input, { target: { value: "90" } });
   fireEvent.blur(input);
 
@@ -85,7 +85,7 @@ test("a minimum of zero is honoured rather than replaced", async () => {
   renderWithClient(<App />);
   await screen.findByText("1 match");
 
-  const input = screen.getByLabelText("min fit %");
+  const input = screen.getByLabelText("min fit");
   fireEvent.change(input, { target: { value: "0" } });
   fireEvent.blur(input);
 
