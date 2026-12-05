@@ -54,7 +54,7 @@ Rules:
    candidate's exact current title: engineering manager, team lead, head of
    engineering, director of engineering, r&d manager, and equivalents in the
    market's other language. Domain-specific titles are additions, not replacements.
-4. title_include holds 8-15 phrases.
+4. title_include holds 8-12 phrases. Keep every brief to at most two sentences.
 5. filters describe the policy in one sentence each; they do not execute anything yet.
 6. sources: only names from the provided list.
 7. discovery.queries: at most 8 web queries that would surface employers' ATS pages.
@@ -169,20 +169,24 @@ export async function planRun(
   // Reasoning models can spend a small budget before writing anything, and a
   // prose preamble happens. One retry with a larger budget and a blunt
   // instruction is cheaper than failing the plan.
-  const reply: ChatResult = await chatFn(SYSTEM, user, 4096);
+  const reply: ChatResult = await chatFn(SYSTEM, user, 6144);
   try {
     return parsePlan(reply.text, capabilities);
   } catch (first) {
+    // A truncated reply starts with valid JSON but never closes. Retry with a
+    // larger budget and an explicit compactness instruction.
     const retry: ChatResult = await chatFn(
-      `${SYSTEM}\nReturn ONLY the JSON object. No prose, no fences.`,
+      `${SYSTEM}\nReturn ONLY the JSON object. No prose, no fences. Keep it compact: 8 title phrases per list, briefs under 200 characters.`,
       user,
-      4096,
+      9216,
     );
     try {
       return parsePlan(retry.text, capabilities);
     } catch {
       throw new Error(
-        `${(first as Error).message}; reply starts: ${retry.text.trim().slice(0, 120) || "(empty)"}`,
+        `${(first as Error).message}; finish ${retry.finishReason ?? "?"}; reply starts: ${
+          retry.text.trim().slice(0, 120) || "(empty)"
+        }`,
       );
     }
   }
