@@ -49,7 +49,7 @@ Return ONLY JSON:
 
 Rules:
 1. 1-4 tracks. Titles come from the candidate's CV; include realistic equivalents and the market's other language.
-2. field.excludeTitles: roles from other functions, short lowercase phrases. Never a bare word like manager.
+2. field.excludeTitles: roles from other functions, short lowercase phrases. Never a bare word like manager. Cover the non-engineering functions that actually appear in this market - corporate IT and MIS, internal support and help desk, and security administration that is not security engineering - in the market's languages. Decide the terms from the CV and the field; no fixed list.
 3. Every track must include the generic leadership titles for its level, not only the
    candidate's exact current title: engineering manager, team lead, head of
    engineering, director of engineering, r&d manager, and equivalents in the
