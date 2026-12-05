@@ -24,16 +24,60 @@ export interface Env {
   DEBUG_IPS?: string;
 }
 
+/** An address as a number, or null when it is not one. */
+export function ipBits(value: string): { family: 4 | 6; bits: bigint } | null {
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(value);
+  if (v4) {
+    const octets = v4.slice(1).map(Number);
+    if (octets.some((octet) => octet > 255)) return null;
+    return { family: 4, bits: octets.reduce((n, octet) => (n << 8n) | BigInt(octet), 0n) };
+  }
+
+  const halves = value.split("::");
+  if (halves.length > 2) return null;
+  const left = halves[0] ? halves[0].split(":") : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const missing = 8 - left.length - right.length;
+  if (halves.length === 2 && missing < 0) return null;
+  const groups = halves.length === 2 ? [...left, ...Array(missing).fill("0"), ...right] : left;
+  if (groups.length !== 8) return null;
+
+  let bits = 0n;
+  for (const group of groups) {
+    if (!/^[0-9a-fA-F]{1,4}$/.test(group)) return null;
+    bits = (bits << 16n) | BigInt(parseInt(group, 16));
+  }
+  return { family: 6, bits };
+}
+
+/**
+ * An entry is an address or a prefix. IPv6 privacy addresses rotate within the
+ * household prefix, so the owner lists the /64 rather than today's host.
+ */
+export function ipAllowed(ip: string, entry: string): boolean {
+  const [base, prefix] = entry.split("/");
+  const caller = ipBits(ip);
+  const range = ipBits(base);
+  if (!caller || !range || caller.family !== range.family) return false;
+
+  const width = caller.family === 4 ? 32 : 128;
+  const size = prefix === undefined ? width : Number(prefix);
+  if (!Number.isInteger(size) || size < 0 || size > width) return false;
+
+  const shift = BigInt(width - size);
+  return caller.bits >> shift === range.bits >> shift;
+}
+
 /** The owner's addresses; Cloudflare sets CF-Connecting-IP, a client cannot. */
 function isDebugClient(request: Request, env: Env): boolean {
   if (env.DEBUG_UI !== "true") return false;
   const ip = request.headers.get("CF-Connecting-IP")?.trim();
   if (!ip) return false;
-  const allowed = (env.DEBUG_IPS ?? "")
+  return (env.DEBUG_IPS ?? "")
     .split(",")
     .map((entry) => entry.trim())
-    .filter(Boolean);
-  return allowed.includes(ip);
+    .filter(Boolean)
+    .some((entry) => ipAllowed(ip, entry));
 }
 
 interface ChatBody {

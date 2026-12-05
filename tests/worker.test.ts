@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { type Env } from "../src/worker/index.ts";
+import worker, { ipAllowed, type Env } from "../src/worker/index.ts";
 
 function env(overrides: Partial<Env> = {}): Env {
   return {
@@ -212,4 +212,35 @@ test("diagnostics are for the owner's address only", async () => {
 
   const spoofed = await (await fetchDebug({ "X-Forwarded-For": "203.0.113.7" }, allowed)).json();
   assert.deepEqual(spoofed, { debug: false }, "only Cloudflare's header counts");
+});
+
+test("an IPv6 prefix admits the household and nothing else", () => {
+  const prefix = "2a0d:6fc0:315:e800::/64";
+  assert.equal(ipAllowed("2a0d:6fc0:315:e800:1962:3729:b8d8:f1b4", prefix), true);
+  assert.equal(ipAllowed("2a0d:6fc0:315:e800:aaaa:bbbb:cccc:dddd", prefix), true, "rotated host");
+  assert.equal(ipAllowed("2a0d:6fc0:315:e801:1962:3729:b8d8:f1b4", prefix), false);
+  assert.equal(ipAllowed("203.0.113.7", prefix), false, "another family");
+});
+
+test("an entry without a prefix is one exact address", () => {
+  assert.equal(ipAllowed("203.0.113.7", "203.0.113.7"), true);
+  assert.equal(ipAllowed("203.0.113.8", "203.0.113.7"), false);
+  assert.equal(ipAllowed("203.0.113.7", "203.0.113.0/24"), true);
+  assert.equal(ipAllowed("203.0.114.7", "203.0.113.0/24"), false);
+});
+
+test("a malformed entry admits nobody", () => {
+  for (const entry of ["nonsense", "999.1.1.1", "2a0d::/129", "2a0d::1/abc"]) {
+    assert.equal(ipAllowed("2a0d:6fc0:315:e800:1962:3729:b8d8:f1b4", entry), false, entry);
+  }
+});
+
+test("the debug route honours a prefix", async () => {
+  const response = await worker.fetch(
+    new Request("https://jobpilot.example/debug", {
+      headers: { "CF-Connecting-IP": "2a0d:6fc0:315:e800:aaaa:bbbb:cccc:dddd" },
+    }),
+    env({ DEBUG_UI: "true", DEBUG_IPS: "2a0d:6fc0:315:e800::/64" }),
+  );
+  assert.deepEqual(await response.json(), { debug: true });
 });
