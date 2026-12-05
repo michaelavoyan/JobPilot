@@ -32,6 +32,7 @@ import {
   topScored,
   upsertBoards,
   type Db,
+  getMeta,
 } from "../storage/db.ts";
 import {
   enabledTracksForFields,
@@ -238,6 +239,19 @@ export class Backend {
         "# Preferences (field, locations, comp_floor, interests) are preserved across uploads.\n";
       writeProfile(header + stringify(generated, { lineWidth: 0 }), { force: true });
 
+      try {
+        const profile = loadProfile();
+        const market = loadMarket();
+        savePlan(
+          await planRun(profile, market, {
+            sources: SOURCES.map((source) => source.name),
+            countries: [market.country],
+          }),
+        );
+      } catch {
+        /* the run will try again; the What step says there is no plan */
+      }
+
       return {
         status: 200,
         body: {
@@ -414,6 +428,7 @@ export class Backend {
       stats: stats(this.db),
       rejects: rejectSummary(this.db, 5),
       rejectSamples: rejectTitles(this.db, "title_not_in_track"),
+      planError: getMeta(this.db, "plan.error") ?? null,
       plan: (() => {
         const plan = loadPlan();
         return plan

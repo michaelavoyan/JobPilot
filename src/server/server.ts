@@ -306,6 +306,7 @@ export function startServer(options: ServerOptions = {}) {
           stats: stats(db),
           rejects: rejectSummary(db, 5),
           rejectSamples: rejectTitles(db, "title_not_in_track"),
+          planError: null,
           plan: (() => {
             const plan = loadPlan();
             return plan

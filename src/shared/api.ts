@@ -73,6 +73,8 @@ export interface StateResponse {
   /** Distinct titles the title filter dropped, for diagnosis. */
   rejectSamples: string[];
   /** The stored track file's version and keyword counts, for diagnosis. */
+  /** Why the last plan generation failed, when it did. */
+  planError: string | null;
   /** The run plan's target, when one exists. */
   plan: { field: string; tracks: { key: string; label: string }[] } | null;
   /** Tracks the current profile actually selects. */

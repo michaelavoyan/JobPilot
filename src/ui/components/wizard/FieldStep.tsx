@@ -6,6 +6,7 @@ import { keys } from "../../state/queries.ts";
 export function FieldStep() {
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
   const plan = state.data?.plan;
+  const error = state.data?.planError;
 
   return (
     <div className="step">
@@ -24,6 +25,7 @@ export function FieldStep() {
           Add your CV; the search target and its tracks are derived from it.
         </p>
       )}
+      {error && <p className="note bad">Last plan attempt: {error}</p>}
     </div>
   );
 }
