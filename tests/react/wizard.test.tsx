@@ -43,11 +43,14 @@ test("uploading a CV shows a spinner until it finishes", async () => {
   const status = container.querySelector("#cvStatus") as HTMLElement;
   await waitFor(() => expect(status.querySelector(".spinner")).toBeTruthy());
   expect(status.textContent).toMatch(/new-cv\.pdf/);
+  // A run started now would score against a half-written profile and plan.
+  expect((screen.getByRole("button", { name: /Searching|Find jobs/ }) as HTMLButtonElement).disabled).toBe(true);
   expect(screen.getByText("AI is reading your CV")).toBeTruthy();
   expect(screen.getByText(/Understanding your experience/)).toBeTruthy();
 
   release();
   await waitFor(() => expect(status.querySelector(".spinner")).toBeNull());
+  expect((screen.getByRole("button", { name: "Find jobs" }) as HTMLButtonElement).disabled).toBe(false);
   expect(screen.queryByText("AI is reading your CV")).toBeNull();
   expect(await screen.findByText(/CV read · 19 years/)).toBeTruthy();
 });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useIsMutating, useQuery } from "@tanstack/react-query";
 import type { RunDone } from "../../shared/api.ts";
 import { api } from "../api/client.ts";
 import { useRunStream } from "../hooks/useRunStream.ts";
@@ -63,6 +63,9 @@ export function SearchRun() {
   const running = status === "running";
   const hasProfile = Boolean(state.data?.profile);
   const debug = useDebugStore((store) => store.debug);
+  // A CV upload rewrites the profile and the plan; a run started mid-way would
+  // score against the half-written one.
+  const uploading = useIsMutating({ mutationKey: ["profile"] }) > 0;
   // Counters are diagnostics: a visitor sees that work is happening, not how much.
   const shown = debug || !running ? label : "Working…";
 
@@ -72,7 +75,7 @@ export function SearchRun() {
         id="search"
         type="button"
         className="primary big"
-        disabled={!hasProfile || running}
+        disabled={!hasProfile || running || uploading}
         onClick={() =>
           run("/api/run?action=run", "Collecting postings…", (done) =>
             describeRun(done, debug),
