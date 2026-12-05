@@ -4,8 +4,17 @@ import { api } from "../../api/client.ts";
 import { useCvUpload } from "../../hooks/useProfileMutations.ts";
 import { usePrivacyStore } from "../../state/privacy.ts";
 import { keys } from "../../state/queries.ts";
+import { ProgressPanel } from "../ProgressPanel.tsx";
 
 const ACCEPT = ".pdf,.docx,.md,.markdown";
+
+/** The upload runs three model calls; say which one is running. */
+const CV_STEPS = [
+  "Reading the file and its text",
+  "Extracting titles, years, management scope and stack",
+  "Planning the target, tracks and exclusions from the CV",
+  "Saving the plan and refreshing the page",
+];
 
 export function CvStep() {
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
@@ -88,6 +97,14 @@ export function CvStep() {
       <p id="cvStatus" className={"note" + (upload.isError ? " bad" : "")}>
         {status}
       </p>
+      <ProgressPanel
+        open={upload.isPending}
+        title="AI is reading your CV"
+        steps={CV_STEPS}
+        note={upload.variables?.name}
+        foot="This usually takes less than a minute."
+        intervalMs={9_000}
+      />
       <p className="note privacy-note">
         Your CV stays in this browser. Reading it sends the text to the model
         provider.{" "}
