@@ -8,14 +8,20 @@ template and no field selector.
 After a CV is read, one model call proposes a plan:
 
 - **field** — label, context and the titles that belong to another function
-- **tracks** — 1–4 searches, each with a label, a level brief, weights and
-  lowercase `title_include` / `title_exclude` phrases
+- **tracks** — 1–4 searches, each with a label, a level brief, weights,
+  lowercase `title_include` / `title_exclude` phrases, and three token sets:
+  `level_tokens` (manager, lead, head, director), `domain_tokens` (mobile,
+  platform, frontend) and `function_tokens` (engineering, technology, software).
+  A title passes a track when it carries a level token plus a domain or function
+  token, so a senior title in another function — VP Finance, Director of
+  Marketing — does not pass on its level word alone.
 - **filters** — location, seniority and pay policy, in prose
 - **sources** — which implemented adapters the run may use
 - **discovery queries** — up to eight web queries
 
 The reply is validated: usable tracks only, 2–20 phrases per list, clamped
-weights, sources restricted to implemented adapters, queries capped. Plans are
+weights, sources restricted to implemented adapters, queries capped, and any
+track exclusion contained in one of its own include phrases dropped. Plans are
 written to `config/run-plan.json` and a new one is generated on every run; the
 stored plan is both the run's input and its audit record.
 

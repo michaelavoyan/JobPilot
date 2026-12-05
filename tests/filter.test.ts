@@ -263,7 +263,9 @@ test("a track accepts level and domain tokens, not only exact phrases", () => {
   assert.equal(trackAcceptsTitle("Sales Manager", track), false, "no domain token");
   assert.equal(trackAcceptsTitle("Mobile Engineer", track), false, "no level token");
 
-  const generic = { ...track, domain_tokens: [] };
+  const generic = { ...track, domain_tokens: [], function_tokens: ["engineering"] };
   assert.equal(trackAcceptsTitle("Software Engineering Team Leader", generic), true);
-  assert.equal(trackAcceptsTitle("Sales Manager", generic), true, "the field gate handles another function");
+  assert.equal(trackAcceptsTitle("VP HR", generic), false, "a level word alone is not a function");
+  assert.equal(trackAcceptsTitle("Director of Marketing", generic), false);
+  assert.equal(trackAcceptsTitle("Head of Engineering", generic), true);
 });

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { extractJson, parseBatch } from "../src/engine/score/rerank.ts";
+import { RUBRIC } from "../src/engine/score/prompt.ts";
 import type { ScoreRequest } from "../src/engine/score/rerank.ts";
 import type { Job } from "../src/engine/types.ts";
 
@@ -102,4 +103,10 @@ test("parseBatch ignores unknown track keys", () => {
   const { scores } = parseBatch(payload, batch);
   assert.equal(scores.length, 1);
   assert.equal(scores[0].track, "b_senior_em");
+});
+
+test("the rubric does not cap a score for this tool's own excerpt", () => {
+  assert.ok(!/If the description is truncated/.test(RUBRIC), "the posting is not truncated");
+  assert.match(RUBRIC, /shortened by this tool, not by the posting/);
+  assert.match(RUBRIC, /"insufficient_text"\), cap the score at 55/);
 });

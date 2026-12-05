@@ -21,8 +21,10 @@ Rules, in priority order:
 2. A management title with no direct reports scores at most 50 on any management track.
 3. A role with fewer than 3 reports scores at most 60 on management tracks; note it.
 4. Hebrew postings are judged on the same rubric. Never lower a score for language.
-5. If the description is truncated, empty, or under 200 characters, cap the score at 55
-   and set flag "insufficient_text".
+5. If the posting itself has no description or fewer than 200 characters (the filter flags
+   it "insufficient_text"), cap the score at 55. An excerpt ending in an ellipsis was
+   shortened by this tool, not by the posting: judge the visible evidence and do not cap
+   for that.
 6. The candidate is based in COUNTRY_PLACEHOLDER. Treat work-authorisation requirements
    as a scoring signal: a role that demands authorisation the candidate may not hold
    scores low even when the skills fit.

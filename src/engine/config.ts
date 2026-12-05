@@ -23,6 +23,9 @@ export interface Track {
   level_tokens?: string[];
   /** Domain tokens: mobile, platform, frontend, r&d... */
   domain_tokens?: string[];
+  /** Function tokens: engineering, technology, software... They keep a
+   *  level-only track from accepting a senior title in another function. */
+  function_tokens?: string[];
   /** The field this track belongs to. Absent means "it", for older configs. */
   field?: string;
 }
@@ -200,6 +203,7 @@ export function loadTracks(): Track[] {
       title_exclude: t.title_exclude ?? [],
       level_tokens: t.level_tokens ?? [],
       domain_tokens: t.domain_tokens ?? [],
+      function_tokens: t.function_tokens ?? [],
       field,
     };
   });

@@ -65,6 +65,7 @@ const reply = JSON.stringify({
       title_exclude: ["Junior"],
       level_tokens: ["Manager", "Lead"],
       domain_tokens: ["platform"],
+      function_tokens: ["engineering", "development"],
     },
     { key: "", label: "", title_include: [] },
   ],
@@ -88,6 +89,7 @@ test("a planner reply becomes a validated plan", () => {
   assert.equal(plan.tracks[0].field, plan.field.id);
   assert.deepEqual(plan.tracks[0].level_tokens, ["manager", "lead"]);
   assert.deepEqual(plan.tracks[0].domain_tokens, ["platform"]);
+  assert.deepEqual(plan.tracks[0].function_tokens, ["engineering", "development"]);
   assert.deepEqual(plan.sources, ["greenhouse"], "unknown sources are removed");
   assert.equal(plan.discovery.queries.length, 8, "queries are capped");
   assert.equal(plan.filters.locationPolicy, "Israel only.");
