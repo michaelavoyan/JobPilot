@@ -24,6 +24,7 @@ import {
   listDecisions,
   rejectSummary,
   rejectTitles,
+  setMeta,
   stats,
   topScored,
   type Db,
@@ -391,6 +392,7 @@ export function startServer(options: ServerOptions = {}) {
                 countries: [market.country],
               }),
             );
+            setMeta(db, "plan.error", "");
           } catch {
             /* the previous plan stays in place */
           }

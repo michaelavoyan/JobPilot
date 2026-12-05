@@ -33,6 +33,7 @@ import {
   upsertBoards,
   type Db,
   getMeta,
+  setMeta,
 } from "../storage/db.ts";
 import {
   enabledTracksForFields,
@@ -248,6 +249,7 @@ export class Backend {
             countries: [market.country],
           }),
         );
+        setMeta(this.db, "plan.error", "");
       } catch {
         /* the run will try again; the What step says there is no plan */
       }
