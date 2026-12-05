@@ -131,7 +131,8 @@ button.primary .spinner { margin-right: 8px; color: #06101f; }
 .results-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
 .results-head h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0; }
 .inline { display: flex; gap: 8px; align-items: center; }
-.tiny { width: 68px; } .tiny-label { font-size: 12px; color: var(--muted); }
+.tiny { width: 68px; }
+.tiny-label { font-size: 12px; color: var(--muted); white-space: nowrap; flex: none; }
 .narrow { max-width: 130px; }
 
 .job {
@@ -209,7 +210,6 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
 }
 .settings input, .settings select { margin-top: 8px; }
 .settings .inline { margin-top: 8px; }
-.settings .inline .tiny-label { white-space: nowrap; }
 .settings .inline select { flex: 1; min-width: 0; }
 .settings button { margin-top: 10px; }
 
