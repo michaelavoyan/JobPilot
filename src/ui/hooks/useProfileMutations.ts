@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client.ts";
 import { keys } from "../state/queries.ts";
+import { useResultsStore } from "../state/results.ts";
 
 /**
  * Profile writes all invalidate the same read. They share a mutation key so a
@@ -9,17 +10,25 @@ import { keys } from "../state/queries.ts";
  */
 function useProfileMutation<TVariables, TResult>(
   mutationFn: (variables: TVariables) => Promise<TResult>,
+  onSuccess?: () => void,
 ) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ["profile"],
     mutationFn,
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: keys.state }),
+    onSuccess: () => {
+      onSuccess?.();
+      void queryClient.invalidateQueries({ queryKey: keys.state });
+    },
   });
 }
 
 export function useCvUpload() {
-  return useProfileMutation((file: File) => api.uploadCv(file));
+  // The scores on screen were computed from the previous CV.
+  return useProfileMutation(
+    (file: File) => api.uploadCv(file),
+    () => useResultsStore.getState().mark(),
+  );
 }
 
 export function useFieldChange() {

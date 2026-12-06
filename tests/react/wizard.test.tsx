@@ -51,6 +51,8 @@ test("uploading a CV shows a spinner until it finishes", async () => {
   release();
   await waitFor(() => expect(status.querySelector(".spinner")).toBeNull());
   expect((screen.getByRole("button", { name: "Find jobs" }) as HTMLButtonElement).disabled).toBe(false);
+  // The cards on screen were scored from the previous CV.
+  expect(await screen.findByText(/outdated — run again/)).toBeTruthy();
   expect(screen.queryByText("AI is reading your CV")).toBeNull();
   expect(await screen.findByText(/CV read · 19 years/)).toBeTruthy();
 });

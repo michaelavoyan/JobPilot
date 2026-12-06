@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { RunDone } from "../../shared/api.ts";
 import { afterRun } from "../state/queries.ts";
+import { useResultsStore } from "../state/results.ts";
 import { useRunStore } from "../state/run.ts";
 
 /**
@@ -50,6 +51,7 @@ export function useRunStream() {
         active.current = null;
         const done = JSON.parse((event as MessageEvent).data) as RunDone;
         finish(describe(done), done.summary ?? null, done.code !== 0);
+        useResultsStore.getState().clear();
         for (const key of afterRun) {
           void queryClient.invalidateQueries({ queryKey: key });
         }

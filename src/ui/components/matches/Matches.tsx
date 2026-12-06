@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client.ts";
 import { useFilterStore } from "../../state/filter.ts";
 import { keys } from "../../state/queries.ts";
+import { useResultsStore } from "../../state/results.ts";
 import { useRunStore } from "../../state/run.ts";
 import { HiddenPanel } from "../hidden/HiddenPanel.tsx";
 import { LearningPanel } from "../learning/LearningPanel.tsx";
@@ -22,6 +23,9 @@ export function Matches() {
   // A run replaces these cards when it finishes; until then they are the
   // previous answer, so they stay readable but clearly not current.
   const running = useRunStore((state) => state.status === "running");
+  const uploading = useIsMutating({ mutationKey: ["profile"] }) > 0;
+  const outdated = useResultsStore((state) => state.outdated);
+  const stale = running || uploading || outdated;
   useEffect(() => setDraft(String(min)), [min]);
 
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
@@ -65,15 +69,17 @@ export function Matches() {
   }
 
   return (
-    <section className={"results" + (running ? " stale" : "")} aria-busy={running}>
+    <section className={"results" + (stale ? " stale" : "")} aria-busy={running || uploading}>
       <div className="results-head">
         <h2>
           Matches
-          {running && (
+          {running || uploading ? (
             <span className="updating">
               <span className="spinner" /> updating
             </span>
-          )}
+          ) : outdated ? (
+            <span className="updating">outdated — run again</span>
+          ) : null}
         </h2>
         <div className="inline">
           <label className="tiny-label" htmlFor="filterMin">
