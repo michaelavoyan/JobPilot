@@ -12,7 +12,6 @@ const ACCEPT = ".pdf,.docx,.md,.markdown";
 
 /** One model call, so the panel ends when the profile is saved. */
 const CV_STEPS = [
-  "Analyzing your file",
   "Understanding your experience",
   "Saving your profile",
 ];
