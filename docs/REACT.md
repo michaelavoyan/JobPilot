@@ -63,8 +63,10 @@ src/
     api/client.ts          the only place that calls fetch
     state/
       queries.ts           keys, defaults, invalidation set
-      filter.ts            the min score both panels agree on
+      filter.ts            the min fit % both panels agree on
       run.ts               the live run
+      results.ts           whether the scored cards predate the current CV
+      debug.ts             diagnostics: on only for the owner's address
       privacy.ts           whether the privacy notice is open
       toast.ts             one toast with optional Undo
     hooks/
@@ -80,6 +82,7 @@ src/
       Privacy.tsx          your-data notice, opened from the CV step and footer
       Toast.tsx
       RunControls.tsx      Find jobs and the live run status
+      ProgressPanel.tsx    stage-by-stage panel for a run and a CV read
       wizard/              Cv, Field, Market, Interests
       matches/             Matches, JobCard
       hidden/              HiddenPanel, HiddenRow
@@ -208,9 +211,9 @@ App
 │  │  ├─ FieldStep        read-only plan target and tracks
 │  │  ├─ MarketStep       country, currency and period
 │  │  ├─ InterestsStep    chips: comma, Enter, blur, backspace
-│  │  └─ SearchRun        Find jobs, live status, funnel
+│  │  └─ SearchRun        Find jobs, live status, funnel, progress panel
 │  └─ Matches
-│     ├─ min score, refresh, match hint
+│     ├─ min fit %, refresh, match hint, near misses
 │     ├─ JobCard[]        score, location, reasons, flags, actions
 │     ├─ HiddenPanel → HiddenRow[]   search, stage, restore
 │     └─ LearningPanel → ConstraintRow[]

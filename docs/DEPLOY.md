@@ -62,7 +62,15 @@ The deploy also syncs the owner values from GitHub to the Worker:
 | `OWNER_SEARCH_KEY` | secret `SERPER_API_KEY` |
 
 So rotating the GitHub secret is enough; the next deploy updates the Worker.
-The sync runs only when `IS_SETTINGS_ON=false`. Setup, security and local use
+The sync runs only when `IS_SETTINGS_ON=false`.
+
+`DEBUG_IPS` is not synced — it is set once by hand and survives deploys:
+
+```bash
+npx wrangler secret put DEBUG_IPS   # e.g. 2a0d:6fc0:315:e800::/64
+```
+
+`DEBUG_UI` lives in `wrangler.jsonc` and applies on the next deploy. Setup, security and local use
 are in [`PROXY.md`](./PROXY.md).
 
 ## Cutting a version

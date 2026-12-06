@@ -40,7 +40,19 @@ site data also brings it back.
 
 The **What** step is read-only: the target and its tracks come from the run
 plan, which the model derives from the CV. There is no selector and no shipped
-catalog; a profile without a CV has no target and cannot run.
+catalog; a profile without a CV has no target and cannot run. A new CV rewrites
+the profile and the plan, so the scored cards are marked **outdated** until the
+next run replaces them.
+
+While a run is in flight the cards dim and the heading says **updating**; the
+new answer replaces them when it ends, and a failed run leaves the old ones.
+
+## Diagnostics
+
+The funnel counts, the reject reasons, the plan's tracks and exclusions and the
+CV's years line are the owner's diagnostics, not the product. The page asks
+`/debug` once per load; the Worker answers true only when `DEBUG_UI` is on and
+the caller's address is in `DEBUG_IPS`. See [`PROXY.md`](./PROXY.md).
 
 `./start.sh` (the optional Node page) uses the same gate.
 
@@ -50,9 +62,11 @@ The page has no company management, and it does not need one. Before a run
 collects, `discoverIfDue` tops the directory up: when the last look was more than
 seven days ago it searches for company career pages with the configured search
 key, probes each board and keeps those with roles in the chosen fields. It
-covers every municipal city in the market — 78 cities × six ATS domains plus one country query each, 474
-queries for Israel. The first run in a browser therefore takes longer; the line
-under **Find jobs** says what was added.
+covers every municipal city in the market — 78 cities × six ATS domains plus one country
+query each, 474 queries for Israel — unless the run plan supplied its own
+queries, which is the usual case and the reason a run is shorter. The first run
+in a browser therefore takes longer; the line under **Find jobs** says what was
+added when diagnostics are on.
 
 Owner mode always has a search key. A per-user install without one falls back to
 the global RemoteOK feed; the CLI can still build a directory

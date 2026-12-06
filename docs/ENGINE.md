@@ -9,9 +9,12 @@ package rules see [`../AGENTS.md`](../AGENTS.md); for learning see
 ## 1. A run
 
 ```
-                     config/profile.yaml · market.yaml · run-plan.json
-                                     │
-                                     ▼
+   profile.yaml · market.yaml
+            │
+            ▼
+   plan.ts ──▶ model ──▶ run-plan.json      field · tracks · exclusions · queries
+            │                              one call, then one audit call
+            ▼
    storage/backup.ts ──▶ config/backups/jobs-<stamp>.db   (seven kept)
                                      │
                                      ▼
@@ -44,6 +47,8 @@ package rules see [`../AGENTS.md`](../AGENTS.md); for learning see
    audit.ts           runs/<stamp>.log and runs/<stamp>.json
 ```
 
+The plan comes first because everything downstream is scoped by it: which titles
+are in a track, which functions are excluded, which sources and queries to use.
 `pipeline.ts` owns this order. Nothing else decides it. Every collaborator is
 injected through `PipelineDeps`, so the order is testable without a model.
 
@@ -52,12 +57,12 @@ injected through `PipelineDeps`, so the order is testable without a model.
 ## 2. Entry points
 
 ```
-   cli.ts                        server/server.ts
- (npm run …)                     (the page, over HTTP)
-      │                                │
-      │ direct calls                   │ spawns cli.ts,
-      │                                │ streams stdout (SSE)
-      └───────────────┬────────────────┘
+   cli.ts                       server/server.ts        web/worker.ts
+ (npm run …)                    (optional HTTP)         (the page)
+      │                               │                       │
+      │ direct calls                  │ direct calls          │ hosts the
+      │                               │ + SSE                 │ engine, SSE
+      └───────────────┬───────────────┴───────────────────────┘
                       ▼
                   engine/
      pipeline · discovery · discover-list · ingest · enrich
@@ -101,6 +106,8 @@ Two paths, one directory.
                     the directory
 ```
 
+- The plan supplies up to eight discovery queries; without them the search
+  covers every city in the market in the market's language.
 - Search finds boards by query; it is precise and needs a credential.
 - The keyless path guesses slugs and verifies them. Measured yield: about one
   board per fifteen names.

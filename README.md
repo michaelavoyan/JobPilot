@@ -4,10 +4,15 @@
 
 ---
 
-JobPilot reads your CV, looks at every job open at the companies in its board
-directory, and hands you a short list.
+JobPilot is an **AI-driven job search**. The model reads your CV, decides what
+to search for, scores every posting it finds, and recalibrates itself from the
+jobs you apply to and skip.
 
-Each one is scored, explained in a sentence, and ready to apply to.
+You do not configure the search. You upload a CV, and the model derives the
+target — the field, the tracks, the titles that belong to another function, the
+sources and the queries — then keeps adjusting its judgement as you decide.
+
+Each posting is scored, explained in a sentence, and ready to apply to.
 
 No searching. No scrolling. No LinkedIn.
 
@@ -28,36 +33,53 @@ No searching. No scrolling. No LinkedIn.
 
 **Sorts the market** — it discards the wrong level, the wrong place, and anything you cannot take.
 
-**Scores what is left** — out of 100, with a reason you can read.
+**Scores what is left** — a percentage fit, with a reason you can read.
 
 ---
 
-## Where AI is used
+## Every decision is the model's
 
-**AI is used in three places, and nowhere else.**
+There is no keyword catalog, no field list and no scoring formula to tune. The
+model makes every judgement in the product:
 
-- **CV extraction** — the CV text is sent to your model to produce the structured profile.
-- **Job scoring** — postings that pass the free filters are scored 0–100 with reasons. Every run re-scores them; no score is reused from an earlier run.
-- **Calibration** — your applied/skipped decisions are fed back as examples; **the model is not trained or fine-tuned.**
+- **Reads your CV** — the text becomes a structured profile.
+- **Plans the search** — the field, the tracks with their level and domain
+  words, the titles that belong to another function, the sources and the
+  discovery queries. A second pass audits the exclusions it missed.
+- **Judges every posting** — 0–100 against your profile, with the reasons for
+  the number, re-scored on every run.
+- **Recalibrates itself** — the jobs you apply to and skip, with the scores they
+  received, become the scale; a note you confirm becomes a rule.
 
-Collection, filtering, ranking and storage are deterministic code, not model
-calls. Without an API key, collection and filters still run; extraction and
-scoring do not.
+The code never overrides a judgement. It carries out what the model decided and
+enforces only what the model cannot change: the adapters it may use, the schema,
+the token and query caps, and the deterministic gates — location, country and
+salary floor — that need no judgement. Without an API key nothing is judged:
+collection still runs, extraction, planning and scoring do not.
 
 ---
 
 ## How the search works
 
 ```
-boards → collect → filter → score → rank → digest
-                    ↑                    ↓
-                 rejects            your decisions
+CV → plan (model) → boards → collect → filter → score (model) → rank
+                      ↑                                          │
+                   queries                              your decisions
 ```
 
-Every stage is cheap-to-expensive on purpose: nothing reaches the model until
-the free checks have thrown most of the market away.
+Every stage is cheap-to-expensive on purpose: the plan is the one call made
+before collection, and postings only reach the model once the free checks have
+thrown most of the market away.
 
-### 1. Find the boards
+### 1. Plan the search
+
+One model call turns your CV into the plan: the field, one to four tracks with
+their level and domain words, the titles that belong to another function, the
+sources and up to eight discovery queries. A second call audits the exclusions.
+The plan is stored as the run's audit record and re-derived on every run and
+every CV upload — it is the input to everything below.
+
+### 2. Find the boards
 
 A board is a company's public ATS feed — Greenhouse, Lever, Ashby, Comeet,
 Workable, HiBob — or a global feed such as RemoteOK or Workable's country feed.
@@ -82,7 +104,7 @@ has a key; per-user mode needs one. Without a key the site reads RemoteOK only.
 A larger directory can still be built with the CLI (commands under *The CLI
 agent*) and imported. Every board is verified before it is collected.
 
-### 2. Collect
+### 3. Collect
 
 Each board is fetched from its ATS API, not by scraping its web page. Postings
 are normalised — HTML stripped, language detected, locations canonicalised,
@@ -91,13 +113,13 @@ updates instead of duplicating.
 
 A source that fails is reported and skipped; it never takes the run down.
 
-### 3. Filter, before any model call
+### 4. Filter, before any model call
 
 Each posting is tested against every track in the plan derived from your CV:
 
 | Check | Rejects |
 |---|---|
-| title include / exclude | "Sales Manager", "VP", "Data Scientist" |
+| track tokens | a title without the track's level word, or without its domain or function word — "VP Finance", "Sales Manager" |
 | field | titles from another function, as defined by the plan |
 | seniority traps | intern, junior, student |
 | location | outside your commute radius (when one is set); a remote role must be worldwide or scoped to Israel, not to a foreign city or region |
@@ -111,7 +133,7 @@ Every rejection is written down with its reason. The optional CLI's
 `npm run eval` reports the top ones, so an over-tight filter is visible rather
 than silent.
 
-### 4. Score
+### 5. Score
 
 Survivors are grouped by track and sent to the model in small batches. The
 prompt contains your profile, the track's brief, the market, and — once you
@@ -125,13 +147,13 @@ have enough labels — a calibration block derived from your own decisions.
   is left unscored and reported, because a fake zero would poison the ranking
   and the labels.
 
-### 5. Rank and deliver
+### 6. Rank and deliver
 
 The best score per posting decides its place. Anything at or above your
-threshold appears on the page; applied and skipped postings disappear from every
-future list. The optional CLI also writes a digest and can push it to Telegram.
+threshold appears on the page, and the ten points below it stay visible as
+**near misses**; applied and skipped postings disappear from every future list. The optional CLI also writes a digest and can push it to Telegram.
 
-### 6. Measure
+### 7. Measure
 
 The optional CLI's `npm run eval -- --field <id>` answers whether the ranking matches your
 judgement:
@@ -154,11 +176,13 @@ sorting and the model reads only what survives. The reason is in
 
 ---
 
-## It learns from your decisions
+## It learns you
 
-Mark jobs **Applied** or **Skipped**, and the page uses your decisions as
-calibration evidence: it works out where your bar actually sits and shows the
-model a few of your own postings as worked examples.
+This is the self-improving part. Mark jobs **Applied** or **Skipped**, and the
+next run is scored against what you actually chose: the applied and skipped
+postings travel with the prompt, with the scores they received, and the model
+places new postings on that scale. Nothing is fine-tuned and no weights change —
+the judgement is recalibrated on every run from your own record.
 
 It starts at **five applied and ten skipped**. Below that a handful of clicks is
 noise, so the scorer runs on your profile alone — the Learning panel says how
