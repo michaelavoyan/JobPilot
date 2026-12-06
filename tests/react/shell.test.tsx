@@ -12,7 +12,7 @@ test("the footer names the author and links out", async () => {
     await screen.findByText(`© ${new Date().getFullYear()} Michael Avoyan`),
   ).toBeTruthy();
   const github = screen.getByRole("link", { name: "GitHub" });
-  expect(github.getAttribute("href")).toBe("https://github.com/michaelavoyan");
+  expect(github.getAttribute("href")).toBe("https://github.com/michaelavoyan/JobPilot");
   expect(github.querySelector("svg")).toBeTruthy();
   const linkedin = screen.getByRole("link", { name: "LinkedIn" });
   expect(linkedin.getAttribute("href")).toBe("https://www.linkedin.com/in/michael-avoyan/");
