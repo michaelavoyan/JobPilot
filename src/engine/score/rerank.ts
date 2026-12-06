@@ -152,7 +152,9 @@ export async function scoreJobs(
     failed: [],
     learnedJobIds: new Set<string>(),
   };
-  if (!requests.length) return outcome;
+  // Checked before anything is read or called: a stopped run must not spend a
+  // token or depend on a market file it will not use.
+  if (!requests.length || options.signal?.aborted) return outcome;
 
   const callChat = options.chatFn ?? chat;
   const briefs = tracks.filter((t) => requests.some((r) => r.tracks.includes(t.key)));
