@@ -12,11 +12,11 @@ import { keys } from "../state/queries.ts";
 function steps(settingsOn: boolean) {
   return [
     {
-      title: "A short list, not a job board",
+      title: "An AI search that learns you",
       body: (
         <>
-          <p><strong>A cutting-edge AI engine</strong> reads your CV, checks the public careers pages of companies you choose, and drops the wrong level, place and field.</p>
-          <p>The postings that survive are scored against your background, with a reason you can read. You decide what to apply to.</p>
+          <p><strong>The model makes every decision.</strong> It reads your CV and plans the search — the field, the tracks, the roles from another function, the companies and the queries. There is no keyword list to tune and no filter to set.</p>
+          <p>It scores every posting it finds against your background and says why. Mark a job Applied or Skip and the next run is scored against your own decisions: <strong>it improves as you use it.</strong></p>
         </>
       ),
     },
