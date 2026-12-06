@@ -60,6 +60,12 @@ export class RunCancelled extends Error {
   }
 }
 
+/** A stop is not a failure, and must never be recorded as one. */
+export function isRunAbort(signal: AbortSignal | undefined, error: unknown): boolean {
+  if (signal?.aborted) return true;
+  return (error as Error | undefined)?.name === "AbortError";
+}
+
 /** Stages are bounded: the check happens between them, never inside a call. */
 function stopIfCancelled(signal?: AbortSignal): void {
   if (signal?.aborted) throw new RunCancelled();
@@ -457,6 +463,9 @@ export async function runAll(
       setMeta(db, "plan.error", "");
       log(`plan: ${plan.field.label} · ${plan.tracks.map((t) => t.label).join(" · ")}`);
     } catch (err) {
+      // A stop is not a plan failure: the previous plan is still the right one,
+      // and "signal is aborted" must never reach the page as a planner error.
+      if (isRunAbort(d.signal, err)) throw err;
       warn(`run plan not generated: ${(err as Error).message}`);
       setMeta(db, "plan.error", `${new Date().toISOString()} ${(err as Error).message}`);
     }

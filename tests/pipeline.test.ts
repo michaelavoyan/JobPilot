@@ -14,7 +14,7 @@ import {
   upsertBoards,
   upsertJobs,
 } from "../src/storage/db.ts";
-import { runAll, runCollect, runDigest, runScore } from "../src/engine/pipeline.ts";
+import { isRunAbort, runAll, runCollect, runDigest, runScore } from "../src/engine/pipeline.ts";
 import { LEARNING_VERSION } from "../src/engine/learn.ts";
 import type { Job } from "../src/engine/types.ts";
 
@@ -584,4 +584,14 @@ test("a run stopped before it starts leaves the directory untouched", async () =
     await assert.rejects(() => runAll(db, { signal: AbortSignal.abort() }), /cancelled/);
   });
   assert.equal(stats(db).jobs, 0, "nothing was collected");
+});
+
+test("a stopped run is told apart from a planner failure", () => {
+  assert.equal(isRunAbort(AbortSignal.abort(), new Error("network down")), true, "signal wins");
+  assert.equal(
+    isRunAbort(undefined, new DOMException("stopped by the user", "AbortError")),
+    true,
+    "an abort error with no signal",
+  );
+  assert.equal(isRunAbort(undefined, new Error("no model key")), false, "a real failure");
 });
