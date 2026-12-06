@@ -18,8 +18,11 @@ Score each posting 0-100 against the candidate profile, per track.
 
 Rules, in priority order:
 1. Judge LEVEL first. A perfect toolset at the wrong seniority is a 40, not an 85.
-2. A management title with no direct reports scores at most 50 on any management track.
-3. A role with fewer than 3 reports scores at most 60 on management tracks; note it.
+2. A posting that says the role has no direct reports scores at most 50 on a management track.
+3. A posting that states fewer than 3 reports scores at most 60 on a management track.
+   States, not implies: when the posting is silent on the team, do not assume a small one.
+   Judge the scope from the title, the level and the company, and add the flag "reports
+   unstated". Silence is not evidence against a role.
 4. Hebrew postings are judged on the same rubric. Never lower a score for language.
 5. If the posting itself has no description or fewer than 200 characters (the filter flags
    it "insufficient_text"), cap the score at 55. An excerpt ending in an ellipsis was
