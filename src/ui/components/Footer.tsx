@@ -32,17 +32,11 @@ export function Footer({ version }: { version?: string }) {
   return (
     <footer className="site-footer">
       {resetting && <ResetDialog onClose={() => setResetting(false)} />}
-      <span>
-        © {new Date().getFullYear()} Michael Avoyan
-        {version ? ` · v${version}` : ""}
-      </span>
-      <div className="links">
-        <button type="button" className="footer-button" onClick={openPrivacy}>
-          Privacy
-        </button>
-        <button type="button" className="footer-button" onClick={() => setResetting(true)}>
-          Clear data
-        </button>
+      <div className="who">
+        <span>
+          © {new Date().getFullYear()} Michael Avoyan
+          {version ? ` · v${version}` : ""}
+        </span>
         <a
           href="https://github.com/michaelavoyan/JobPilot"
           target="_blank"
@@ -70,6 +64,14 @@ export function Footer({ version }: { version?: string }) {
         >
           <MediumIcon />
         </a>
+      </div>
+      <div className="links">
+        <button type="button" className="footer-button" onClick={openPrivacy}>
+          Privacy
+        </button>
+        <button type="button" className="footer-button" onClick={() => setResetting(true)}>
+          Clear data
+        </button>
       </div>
     </footer>
   );

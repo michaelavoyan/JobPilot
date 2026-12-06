@@ -211,3 +211,16 @@ test("the CV drop zone is locked while a run is in progress", async () => {
     useRunStore.setState({ status: "idle", label: "" });
   }
 });
+
+test("a finished upload says CV ready when diagnostics are off", async () => {
+  fakeServer();
+  const { container } = renderWithClient(<App />, { debug: false });
+  await screen.findByText("Where");
+
+  const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+  const file = new File(["cv"], "new-cv.pdf", { type: "application/pdf" });
+  Object.defineProperty(input, "files", { value: [file], configurable: true });
+  fireEvent.change(input);
+
+  expect(await screen.findByText("CV ready")).toBeTruthy();
+});
