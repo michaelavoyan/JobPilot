@@ -10,11 +10,15 @@ import {
   open,
   saveScores,
   saveShadowScores,
+  setMeta,
   stats,
   upsertBoards,
   upsertJobs,
 } from "../src/storage/db.ts";
 import { isRunAbort, runAll, runCollect, runDigest, runScore } from "../src/engine/pipeline.ts";
+import { loadMarket, loadProfile } from "../src/engine/config.ts";
+import { planInputKey, savePlan } from "../src/engine/plan.ts";
+import type { RunPlan } from "../src/engine/plan.ts";
 import { LEARNING_VERSION } from "../src/engine/learn.ts";
 import type { Job } from "../src/engine/types.ts";
 
@@ -594,4 +598,63 @@ test("a stopped run is told apart from a planner failure", () => {
     "an abort error with no signal",
   );
   assert.equal(isRunAbort(undefined, new Error("no model key")), false, "a real failure");
+});
+
+const samplePlan: RunPlan = {
+  version: 1,
+  createdAt: "2026-12-06T00:00:00.000Z",
+  field: { id: "it", label: "Hi-Tech", context: "", excludeTitles: [] },
+  tracks: [
+    {
+      key: "b",
+      label: "B",
+      enabled: true,
+      weight: 1,
+      order: 1,
+      brief: "Engineering management",
+      title_include: ["manager"],
+      title_exclude: [],
+    },
+  ],
+  filters: { locationPolicy: "", seniorityPolicy: "", payPolicy: "" },
+  sources: ["greenhouse"],
+  discovery: { queries: [] },
+};
+
+test("a plan is reused while the CV and the market are unchanged", async () => {
+  const dir = quietConfigDir();
+  const db = open(":memory:");
+  let calls = 0;
+
+  await withConfig(dir, async () => {
+    savePlan(samplePlan);
+    setMeta(db, "plan.key", planInputKey(loadProfile(), loadMarket()));
+    await runAll(db, {
+      plan: (async () => {
+        calls++;
+        return samplePlan;
+      }) as never,
+    });
+  });
+
+  assert.equal(calls, 0, "an unchanged CV must not buy the same plan again");
+});
+
+test("a CV change asks the planner again", async () => {
+  const dir = quietConfigDir();
+  const db = open(":memory:");
+  let calls = 0;
+
+  await withConfig(dir, async () => {
+    savePlan(samplePlan);
+    setMeta(db, "plan.key", "v1:stale");
+    await runAll(db, {
+      plan: (async () => {
+        calls++;
+        return samplePlan;
+      }) as never,
+    });
+  });
+
+  assert.equal(calls, 1);
 });
