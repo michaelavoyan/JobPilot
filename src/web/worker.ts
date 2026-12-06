@@ -15,7 +15,6 @@ type Incoming =
   | { type: "run"; id: number; url: string }
   | { type: "cancel"; id: number };
 
-const cancelled = new Set<number>();
 const uploads = new Map<number, AbortController>();
 
 let ready: Promise<Backend> | null = null;
@@ -102,15 +101,16 @@ self.onmessage = async (event: MessageEvent<Incoming>) => {
 
     if (data.type === "run") {
       await api.run(data.url, (kind, payload) => {
-        if (cancelled.has(data.id)) return;
+        // Events keep flowing after a stop request: the engine still has to
+        // send the final "done", and a closed stream ignores it anyway.
         postMessage({ type: "event", id: data.id, event: kind, data: payload });
       });
       return;
     }
 
     if (data.type === "cancel") {
-      cancelled.add(data.id);
       api.cancel();
+      uploads.get(data.id)?.abort();
     }
   } catch (error) {
     const message = (error as Error).message;
