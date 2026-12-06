@@ -212,8 +212,10 @@ export class Backend {
   ): Promise<ApiResponse> {
     if (this.running) return { status: 409, body: { error: "a run is in progress" } };
     const stop = () => {
-      if (signal?.aborted) throw new Error("stopped");
+      if (signal?.aborted) throw new DOMException("stopped by the user", "AbortError");
     };
+    const isStop = (error: unknown) =>
+      (error as Error).name === "AbortError" || (error as Error).message === "stopped";
     const ext = extname(name).toLowerCase() || ".pdf";
     if (!bytes.length) return { status: 400, body: { error: "the file is empty" } };
 
@@ -269,7 +271,7 @@ export class Backend {
       } catch (error) {
         // A stop must leave the previous CV and plan exactly as they were: the
         // profile may already be on disk, so put it back before returning.
-        if ((error as Error).message === "stopped") {
+        if (isStop(error)) {
           if (previousText !== null) writeProfile(previousText, { force: true });
           else rmSync(target, { force: true });
           throw error;
@@ -292,9 +294,8 @@ export class Backend {
         },
       };
     } catch (error) {
-      const message = (error as Error).message;
-      if (message === "stopped") return { status: 499, body: { error: "stopped" } };
-      return { status: 400, body: { error: message } };
+      if (isStop(error)) return { status: 499, body: { error: "stopped" } };
+      return { status: 400, body: { error: (error as Error).message } };
     } finally {
       rmSync(temp, { force: true });
     }
@@ -304,7 +305,7 @@ export class Backend {
   private active: AbortController | null = null;
 
   cancel(): void {
-    this.active?.abort();
+    this.active?.abort(new DOMException("stopped by the user", "AbortError"));
   }
 
   async run(url: string, emit: (event: "log" | "done", data: unknown) => void): Promise<void> {
