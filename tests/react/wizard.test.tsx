@@ -46,7 +46,7 @@ test("uploading a CV shows a spinner until it finishes", async () => {
   expect(status.textContent).toMatch(/new-cv\.pdf/);
   // A run started now would score against a half-written profile and plan.
   expect((screen.getByRole("button", { name: /Searching|Find jobs/ }) as HTMLButtonElement).disabled).toBe(true);
-  expect(screen.getByText("AI is reading your CV")).toBeTruthy();
+  expect(screen.getByText("AI is analyzing your CV")).toBeTruthy();
   expect(screen.getByText(/Understanding your experience/)).toBeTruthy();
 
   release();
@@ -54,8 +54,8 @@ test("uploading a CV shows a spinner until it finishes", async () => {
   expect((screen.getByRole("button", { name: "Find jobs" }) as HTMLButtonElement).disabled).toBe(false);
   // The cards on screen were scored from the previous CV.
   expect(await screen.findByText(/outdated — run again/)).toBeTruthy();
-  expect(screen.queryByText("AI is reading your CV")).toBeNull();
-  expect(await screen.findByText(/CV read · 19 years/)).toBeTruthy();
+  expect(screen.queryByText("AI is analyzing your CV")).toBeNull();
+  expect(await screen.findByText(/CV analyzed · 19 years/)).toBeTruthy();
 });
 
 test("a CV that cannot be read says so instead of looking saved", async () => {

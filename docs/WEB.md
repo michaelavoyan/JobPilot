@@ -40,9 +40,10 @@ site data also brings it back.
 
 The **What** step is read-only: the target and its tracks come from the run
 plan, which the model derives from the CV. There is no selector and no shipped
-catalog; a profile without a CV has no target and cannot run. A new CV rewrites
-the profile and the plan, so the scored cards are marked **outdated** until the
-next run replaces them.
+catalog; a profile without a CV has no target and cannot run. The target is
+planned at the start of a run, so a fresh CV has no plan until the first run. A
+new CV rewrites the profile, so the scored cards are marked **outdated** until
+the next run replaces them.
 
 While a run is in flight the cards dim and the heading says **updating**; the
 new answer replaces them when it ends, and a failed run leaves the old ones.

@@ -12,7 +12,7 @@ const ACCEPT = ".pdf,.docx,.md,.markdown";
 
 /** The upload runs three model calls; say which one is running. */
 const CV_STEPS = [
-  "Reading your file",
+  "Analyzing your file",
   "Understanding your experience",
   "Choosing where to look",
   "Saving your target",
@@ -28,7 +28,7 @@ export function CvStep() {
 
   const profile = state.data?.profile;
   const dropTitle = upload.isPending
-    ? "Reading your CV…"
+    ? "Analyzing your CV…"
     : profile
       ? (profile.cvFile ?? "CV loaded")
       : "Drop your CV here, or click to choose";
@@ -69,7 +69,7 @@ export function CvStep() {
         ? "Stopped. Your previous CV and plan are unchanged."
         : (upload.error as Error).message || "could not read that file";
   } else if (upload.data) {
-    status = `CV read · ${upload.data.profile.years} years, ${upload.data.profile.managementYears} in management`;
+    status = `CV analyzed · ${upload.data.profile.years} years, ${upload.data.profile.managementYears} in management`;
   } else if (profile) {
     status = `${profile.years} years experience · ${profile.managementYears} in management · ${profile.stack} technologies`;
   }
@@ -119,7 +119,7 @@ export function CvStep() {
       ) : null}
       <ProgressPanel
         open={upload.isPending}
-        title="AI is reading your CV"
+        title="AI is analyzing your CV"
         steps={CV_STEPS}
         note={upload.variables?.name}
         foot="This usually takes less than a minute. Stop leaves your current CV in place."
