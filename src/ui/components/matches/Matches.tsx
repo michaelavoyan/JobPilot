@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client.ts";
 import { useFilterStore } from "../../state/filter.ts";
 import { keys } from "../../state/queries.ts";
+import { useRunStore } from "../../state/run.ts";
 import { HiddenPanel } from "../hidden/HiddenPanel.tsx";
 import { LearningPanel } from "../learning/LearningPanel.tsx";
 import { JobCard } from "./JobCard.tsx";
@@ -18,6 +19,9 @@ export function Matches() {
   const min = useFilterStore((state) => state.min);
   const setMin = useFilterStore((state) => state.setMin);
   const [draft, setDraft] = useState(String(min));
+  // A run replaces these cards when it finishes; until then they are the
+  // previous answer, so they stay readable but clearly not current.
+  const running = useRunStore((state) => state.status === "running");
   useEffect(() => setDraft(String(min)), [min]);
 
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
@@ -61,9 +65,16 @@ export function Matches() {
   }
 
   return (
-    <section className="results">
+    <section className={"results" + (running ? " stale" : "")} aria-busy={running}>
       <div className="results-head">
-        <h2>Matches</h2>
+        <h2>
+          Matches
+          {running && (
+            <span className="updating">
+              <span className="spinner" /> updating
+            </span>
+          )}
+        </h2>
         <div className="inline">
           <label className="tiny-label" htmlFor="filterMin">
             min fit

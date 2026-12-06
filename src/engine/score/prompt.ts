@@ -34,11 +34,13 @@ Rules, in priority order:
 7. Do not reward keyword overlap alone. Domain and scope matter more than tool names.
 8. Weight level at 50%, leadership scope at 25% and domain at 25%. A domain that is
    adjacent to the candidate's costs at most 10 points; do not score it as another field.
-9. A posting that matches the level and the leadership scope but sits in an adjacent
-   domain belongs at 65-74. Do not place it below 60 for the domain alone.
-10. One level below the target - a team manager where the profile is a director - with a
-    scope and a domain that transfer, belongs at 65-74. Two levels below, or a small team
-    with no org scope, stays below 55. A step down is a cost, not a disqualification.
+9. The candidate's own decisions are the scale. When the block below lists role they
+   applied to and roles they skipped, with the scores those roles received, treat the
+   applied ones as the bar: a posting at least as good as an application belongs in that
+   band, and one they would plausibly skip stays below it. With no decisions listed, use
+   the profile and the tracks.
+10. A step down, or a domain that transfers only partly, is a cost priced into the score
+    and named in the reasons. It is not a disqualification.
 `.trim();
 
 const CONTRACT = `

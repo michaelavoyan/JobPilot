@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import App from "../../src/ui/App.tsx";
 import { renderWithClient } from "./helpers.tsx";
+import { useRunStore } from "../../src/ui/state/run.ts";
 import { fakeServer, jobFixture } from "./server.ts";
 
 test("a card shows the score, the company and the two decisions", async () => {
@@ -166,4 +167,19 @@ test("a skip takes an optional note and sends it with the decision", async () =>
       ),
     ).toBe(true);
   });
+});
+
+test("a run marks the previous cards as stale instead of emptying the list", async () => {
+  fakeServer();
+  useRunStore.setState({ status: "running", label: "Collecting postings…" });
+  try {
+    const { container } = renderWithClient(<App settingsOn version="0.0.0" />);
+    await screen.findByText("84%");
+    const section = container.querySelector(".results") as HTMLElement;
+    expect(section.getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByText("updating")).toBeTruthy();
+    expect(screen.getByText("84%")).toBeTruthy();
+  } finally {
+    useRunStore.setState({ status: "idle", label: "" });
+  }
 });
