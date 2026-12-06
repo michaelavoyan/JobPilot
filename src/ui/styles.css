@@ -319,7 +319,8 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
 .run-progress .stop { margin-top: 8px; }
 
 button.danger {
-  background: transparent; color: #e5484d; border: 1px solid #5a2a2d;
+  background: #c62b31; color: #fff; border: 1px solid #c62b31;
+  padding: 8px 16px; border-radius: 9px; font-weight: 600; cursor: pointer;
 }
-button.danger:hover:not(:disabled) { background: #2a1416; border-color: #e5484d; }
-button.danger:disabled { opacity: .6; cursor: progress; }
+button.danger:hover:not(:disabled) { background: #d93a40; border-color: #d93a40; }
+button.danger:disabled { opacity: .5; cursor: progress; }
