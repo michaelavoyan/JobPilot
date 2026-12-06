@@ -39,6 +39,9 @@ export function useRunStream() {
       active.current = source;
       let finished = false;
 
+      let stopping = false;
+      const stopped = (done: RunDone) => stopping && done.code !== 0;
+
       source.addEventListener("log", (event) => {
         const { text } = JSON.parse((event as MessageEvent).data) as { text: string };
         const last = text.trim().split("\n").filter(Boolean).pop();
@@ -50,7 +53,7 @@ export function useRunStream() {
         source.close();
         active.current = null;
         const done = JSON.parse((event as MessageEvent).data) as RunDone;
-        finish(describe(done), done.summary ?? null, done.code !== 0);
+        finish(describe(done), done.summary ?? null, done.code !== 0 && !stopped(done));
         useResultsStore.getState().clear();
         for (const key of afterRun) {
           void queryClient.invalidateQueries({ queryKey: key });
@@ -72,17 +75,15 @@ export function useRunStream() {
    * closed now and the partial writes are read back shortly after.
    */
   const cancel = useCallback(() => {
-    const source = active.current;
+    const source = active.current as
+      | (EventSource & { stop?: () => void })
+      | null;
     if (!source) return;
-    source.close();
-    active.current = null;
-    finish("Stopped — results may be partial.", null);
-    const refresh = () => {
-      for (const key of afterRun) void queryClient.invalidateQueries({ queryKey: key });
-    };
-    refresh();
-    setTimeout(refresh, 2_500);
-  }, [finish, queryClient]);
+    // Ask the engine to stop and keep listening: the run ends when its abort
+    // lands, and the page must not be free to start another run before then.
+    source.stop?.();
+    useRunStore.setState({ label: "Stopping…" });
+  }, []);
 
   return { run, status, cancel };
 }

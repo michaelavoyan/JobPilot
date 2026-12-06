@@ -20,8 +20,14 @@ class FakeEventSource {
     (this.listeners[type] ??= []).push(listener);
   }
 
+  stopped = false;
+
   close() {
     this.closed = true;
+  }
+
+  stop() {
+    this.stopped = true;
   }
 
   emit(type: string, payload: unknown) {
@@ -95,7 +101,7 @@ test("a run that ends with an error says so instead of showing success", async (
   fireEvent.click(screen.getByRole("button", { name: "Find jobs" }));
   FakeEventSource.last!.emit("done", { code: 1, summary: null });
 
-  const status = await screen.findByText("Finished with errors — see runs/ for the log.");
+  const status = await screen.findByText("The run failed — try again.");
   expect(status.className).toMatch(/bad/);
   expect(container.querySelector("#searchStatus")).toBe(status);
 });
@@ -131,7 +137,7 @@ test("the page says why postings were dropped", async () => {
   expect(screen.getByText(/Remote, tied to another country: kyiv/)).toBeTruthy();
 });
 
-test("Stop ends the run without pretending it finished", async () => {
+test("Stop asks the engine to stop and waits for it to confirm", async () => {
   fakeServer();
   installStreams();
   renderWithClient(<App />);
@@ -141,10 +147,35 @@ test("Stop ends the run without pretending it finished", async () => {
   const source = FakeEventSource.last!;
   fireEvent.click(screen.getByRole("button", { name: "Stop" }));
 
-  expect(source.closed).toBe(true);
+  // The stream stays open until the run actually ends, so a second run cannot
+  // start against a worker that is still winding down.
+  expect(source.stopped).toBe(true);
+  expect(source.closed).toBe(false);
+  expect(await screen.findByText("Stopping…")).toBeTruthy();
+  expect(
+    (screen.getByRole("button", { name: /Searching/ }) as HTMLButtonElement).disabled,
+  ).toBe(true);
+
+  source.emit("done", { code: 1, summary: null, error: "cancelled" });
   expect(await screen.findByText("Stopped — results may be partial.")).toBeTruthy();
   expect((screen.getByRole("button", { name: "Find jobs" }) as HTMLButtonElement).disabled).toBe(
     false,
   );
-  expect(screen.queryByText("AI is working")).toBeNull();
+});
+
+test("a failed run names its reason instead of pointing at a log", async () => {
+  fakeServer();
+  installStreams();
+  renderWithClient(<App />);
+  await screen.findByText("Mobile Team Lead");
+
+  fireEvent.click(screen.getByRole("button", { name: "Find jobs" }));
+  FakeEventSource.last!.emit("done", {
+    code: 1,
+    summary: null,
+    error: "no model key configured",
+  });
+
+  const status = await screen.findByText("The run failed: no model key configured");
+  expect(status.className).toMatch(/bad/);
 });

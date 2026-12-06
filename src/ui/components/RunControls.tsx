@@ -29,7 +29,12 @@ export function rejectLabel(reason: string): string {
 }
 
 export function describeRun(done: RunDone, debug: boolean): string {
-  if (done.code !== 0) return "Finished with errors — see runs/ for the log.";
+  if (done.error === "cancelled") return "Stopped — results may be partial.";
+  if (done.code !== 0) {
+    // The reason, not a pointer to a log a visitor cannot open.
+    const reason = (done.error ?? "").trim().replace(/^run failed:\s*/i, "");
+    return reason ? `The run failed: ${reason.slice(0, 160)}` : "The run failed — try again.";
+  }
   if (!debug) return "Done. Your matches are on the right.";
   const summary = done.summary;
   if (!summary) return "Done. Your matches are on the right.";

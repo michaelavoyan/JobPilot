@@ -33,6 +33,14 @@ class WorkerEventSource {
     worker.postMessage({ type: "cancel", id: this.id });
   }
 
+  /**
+   * Asks the engine to stop without closing the stream, so the final "done"
+   * still arrives and the page can say what state the run ended in.
+   */
+  stop(): void {
+    worker.postMessage({ type: "cancel", id: this.id });
+  }
+
   emit(type: string, data: unknown): void {
     for (const listener of this.listeners.get(type) ?? []) {
       listener({ data: JSON.stringify(data) });

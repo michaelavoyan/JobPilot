@@ -213,6 +213,8 @@ export interface RunDone {
   code: number | null;
   transcript?: string;
   summary?: RunSummary | null;
+  /** "cancelled" when the user stopped the run; not a failure. */
+  error?: string | null;
 }
 
 /* ---------- local settings ---------- */
