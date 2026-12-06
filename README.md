@@ -8,6 +8,10 @@ JobPilot is an **AI-driven job search**. The model reads your CV, decides what
 to search for, scores every posting it finds, and recalibrates itself from the
 jobs you apply to and skip.
 
+It reads company career pages directly from **Greenhouse, Lever, Ashby, Comeet,
+Workable and HiBob**, plus the global **RemoteOK** feed — public ATS APIs, not
+scraped job boards.
+
 You do not configure the search. You upload a CV, and the model derives the
 target — the field, the tracks, the titles that belong to another function, the
 sources and the queries — then keeps adjusting its judgement as you decide.
@@ -79,21 +83,32 @@ sources and up to eight discovery queries. A second call audits the exclusions.
 The plan is stored as the run's audit record and re-derived on every run and
 every CV upload — it is the input to everything below.
 
-### 2. Find the boards
+### 2. Find the boards — on six ATS platforms
 
-A board is a company's public ATS feed — Greenhouse, Lever, Ashby, Comeet,
-Workable, HiBob — or a global feed such as RemoteOK or Workable's country feed.
+A board is one company's public careers feed. JobPilot knows these platforms and
+nothing else:
 
-The search is a **web search** (Serper, Brave or Google CSE), one query per city
-per domain, against six ATS domains only:
+| Platform | Covers | Read from |
+|---|---|---|
+| **Greenhouse** | companies' own job boards | the public boards API |
+| **Lever** | companies' own job boards | the public postings API |
+| **Ashby** | companies' own job boards | the public job-board API |
+| **Comeet** | Israeli companies' careers sites | the public search API |
+| **Workable** | per-company boards and a country-wide feed | the public API |
+| **HiBob** | companies that run their careers page on HiBob | the public careers API |
+| **RemoteOK** | a global remote-jobs feed | its API, read whole |
+
+Discovery is a **web search** (Serper, Brave or Google CSE) restricted to the six
+ATS domains of those platforms:
 
 ```
 jobs.lever.co   boards.greenhouse.io   jobs.ashbyhq.com   comeet.com
 apply.workable.com   careers.hibob.com
 ```
 
-Each accepted link is read from the company's public ATS API, not scraped.
-RemoteOK is read directly during collection.
+Each hit is read from the platform's public API, never scraped from its web
+page, and a board is kept only if it carries roles in your tracks. LinkedIn,
+Indeed and every other board are out of scope by design.
 
 **The site has no company controls, and it grows its own directory.** Before
 collecting, if it has not looked in the last week, it searches for company
