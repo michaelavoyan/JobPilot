@@ -225,6 +225,7 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
   color: var(--muted); font-size: 12px;
 }
 .site-footer .links { display: flex; gap: 14px; }
+.site-footer .who { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .site-footer a {
   display: inline-flex; align-items: center; color: var(--muted);
   text-decoration: none; transition: color .15s;
