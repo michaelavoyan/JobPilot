@@ -85,6 +85,38 @@ function slug(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
 }
 
+/**
+ * A fingerprint of everything the planner reads: the CV's profile and the
+ * market. Two runs with the same fingerprint would receive the same prompt, so
+ * the previous answer is reused instead of asking again.
+ */
+export function planInputKey(profile: Profile, market: { country?: string }): string {
+  const text = JSON.stringify({
+    profile: {
+      name: profile.name,
+      headline: profile.headline ?? "",
+      experience: profile.experience,
+      current_title: profile.current_title ?? "",
+      previous_titles: profile.previous_titles ?? [],
+      domains: profile.domains ?? [],
+      stack: profile.stack ?? [],
+      ai_practice: profile.ai_practice ?? [],
+      people_management: profile.people_management ?? [],
+      education: profile.education ?? null,
+      languages: profile.languages ?? null,
+    },
+    country: market.country ?? "",
+    sources: ["greenhouse", "lever", "ashby", "comeet", "workable", "hibob", "remoteok"],
+  });
+  // A small deterministic hash: the key is stored in `meta`, not audited.
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `v1:${(hash >>> 0).toString(16)}:${text.length}`;
+}
+
 export function parsePlan(reply: string, capabilities: Capabilities): RunPlan {
   const parsed = extractJson(reply) as Record<string, unknown> | null;
   if (!parsed) throw new Error("the planner returned no JSON");

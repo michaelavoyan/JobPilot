@@ -11,6 +11,7 @@ import {
   recordBoardYield,
   reviveProductiveBoards,
   saveScores,
+  getMeta,
   setMeta,
   saveShadowScores,
   shadowedJobIds,
@@ -30,7 +31,7 @@ import {
   profileHash,
 } from "./config.ts";
 import { collect, SOURCES } from "./ingest/index.ts";
-import { loadPlan, planRun, savePlan } from "./plan.ts";
+import { loadPlan, planInputKey, planRun, savePlan } from "./plan.ts";
 import { discoverIfDue } from "./auto-discover.ts";
 import { boardToCompany } from "./discovery.ts";
 import { hardFilter } from "./filter/rules.ts";
@@ -42,7 +43,7 @@ import { discoverFromList } from "./discover-list.ts";
 import { buildLearning, hasLearning, LEARNING_VERSION, renderLearning } from "./learn.ts";
 import { renderDigest, writeDigest } from "./deliver/digest.ts";
 import { pushTelegram } from "./deliver/telegram.ts";
-import { configDir, numEnv, log, nowIso, setRunSignal, warn } from "./util.ts";
+import { configDir, env, log, numEnv, nowIso, setRunSignal, warn } from "./util.ts";
 import { backupDatabase } from "../storage/backup.ts";
 import { join } from "node:path";
 import type { SourceError } from "./types.ts";
@@ -85,6 +86,7 @@ export interface PipelineDeps {
   writeDigest: typeof writeDigest;
   pushTelegram: typeof pushTelegram;
   discoverFromList: typeof discoverFromList;
+  plan: typeof planRun;
 }
 
 const realDeps: PipelineDeps = {
@@ -99,6 +101,7 @@ const realDeps: PipelineDeps = {
   writeDigest,
   pushTelegram,
   discoverFromList,
+  plan: planRun,
 };
 
 const withDeps = (overrides?: Partial<PipelineDeps>): PipelineDeps => ({
@@ -464,13 +467,23 @@ export async function runAll(
     try {
       const profile = d.loadProfile();
       const market = d.loadMarket();
-      const plan = await planRun(profile, market, {
-        sources: SOURCES.map((source) => source.name),
-        countries: [market.country],
-      });
-      savePlan(plan);
-      setMeta(db, "plan.error", "");
-      log(`plan: ${plan.field.label} · ${plan.tracks.map((t) => t.label).join(" · ")}`);
+      const key = planInputKey(profile, market);
+      const previous = loadPlan();
+      const reuse = previous !== null && getMeta(db, "plan.key") === key && env("REPLAN") !== "1";
+      if (reuse) {
+        // Same CV, same market, same prompt: asking again would buy the same
+        // answer and cost a minute.
+        log("plan: reused · the CV and the market are unchanged");
+      } else {
+        const plan = await d.plan(profile, market, {
+          sources: SOURCES.map((source) => source.name),
+          countries: [market.country],
+        });
+        savePlan(plan);
+        setMeta(db, "plan.key", key);
+        setMeta(db, "plan.error", "");
+        log(`plan: ${plan.field.label} · ${plan.tracks.map((t) => t.label).join(" · ")}`);
+      }
     } catch (err) {
       // A stop is not a plan failure: the previous plan is still the right one,
       // and "signal is aborted" must never reach the page as a planner error.

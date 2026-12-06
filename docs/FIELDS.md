@@ -22,8 +22,10 @@ After a CV is read, one model call proposes a plan:
 The reply is validated: usable tracks only, 2–20 phrases per list, clamped
 weights, sources restricted to implemented adapters, queries capped, and any
 track exclusion contained in one of its own include phrases dropped. Plans are
-written to `config/run-plan.json` and a new one is generated on every run; the
-stored plan is both the run's input and its audit record.
+written to `config/run-plan.json`. A run generates a plan when the CV or the
+market changed since the last one, and reuses it otherwise — the prompt would be
+identical, so asking again only adds a minute. `REPLAN=1` forces a fresh plan.
+The stored plan is both the input and the audit record.
 
 The plan is built at the start of a run, not at CV upload: an upload is one
 model call (the extraction), and the target is decided when it is first needed.
