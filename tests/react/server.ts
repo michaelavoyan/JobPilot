@@ -100,6 +100,7 @@ export function fakeServer(options: Options = {}) {
       server.calls.push({ url, method, body: init?.body ? String(init.body) : undefined });
 
       if (url.includes("/api/state")) return json(server.state);
+      if (url.includes("/api/reset")) return json({ ok: true });
 
       if (url.includes("/api/jobs")) {
         if (server.failJobs) throw new Error("offline");

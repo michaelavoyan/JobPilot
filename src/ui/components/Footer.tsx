@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { usePrivacyStore } from "../state/privacy.ts";
+import { ResetDialog } from "./ResetDialog.tsx";
 
 function GitHubIcon() {
   return (
@@ -26,8 +28,10 @@ function LinkedInIcon() {
 
 export function Footer({ version }: { version?: string }) {
   const openPrivacy = usePrivacyStore((store) => store.open);
+  const [resetting, setResetting] = useState(false);
   return (
     <footer className="site-footer">
+      {resetting && <ResetDialog onClose={() => setResetting(false)} />}
       <span>
         © {new Date().getFullYear()} Michael Avoyan
         {version ? ` · v${version}` : ""}
@@ -35,6 +39,9 @@ export function Footer({ version }: { version?: string }) {
       <div className="links">
         <button type="button" className="footer-button" onClick={openPrivacy}>
           Privacy
+        </button>
+        <button type="button" className="footer-button" onClick={() => setResetting(true)}>
+          Clear data
         </button>
         <a
           href="https://github.com/michaelavoyan/JobPilot"

@@ -76,6 +76,8 @@ export const api = {
       signal,
     }),
 
+  reset: (): Promise<{ ok: boolean }> => postJson("/api/reset", {}),
+
   checkTitle: (title: string): Promise<{ results: { track: string; ok: boolean; reason: string | null }[] }> =>
     postJson("/api/check", { title }),
 

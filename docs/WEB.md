@@ -88,6 +88,14 @@ for coverage.
 evict. **Export before clearing site data.** The export contains the database
 and the YAML config; it deliberately excludes API keys.
 
+## Starting over
+
+**Clear data** in the footer deletes everything this browser holds — the CV, the
+job history, scores, decisions, notes, keys and settings — after a confirmation
+that says so. It removes the OPFS database and config, the IndexedDB mirror, the
+onboarding flags and any cached response, then reloads on the welcome screen. It
+cannot be undone; **Export data** first if you want a copy.
+
 ## Privacy notice
 
 The page says where the data goes rather than asking for consent to a document

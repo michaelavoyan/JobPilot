@@ -339,6 +339,17 @@ export function startServer(options: ServerOptions = {}) {
         return;
       }
 
+      if (pathname === "/api/reset" && req.method === "POST") {
+        // The browser build wipes its own storage; this server's data is the
+        // config directory on disk, which a running server must not delete
+        // under its open database.
+        json(res, 501, {
+          error:
+            "the local server keeps its data in config/; stop it and delete that directory to start over",
+        });
+        return;
+      }
+
       if (pathname === "/api/cv" && req.method === "POST") {
         if (running) {
           json(res, 409, { error: "a run is in progress" });

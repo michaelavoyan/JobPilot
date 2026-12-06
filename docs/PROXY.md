@@ -13,7 +13,8 @@ The flag is required; a build without it fails.
 
 `DEBUG_UI` is a Worker variable, not a build flag: the page asks `/debug` once
 per load. It controls the CV's years line, the `What` plan block (field, tracks,
-exclusions), the run funnel and the reject reasons.
+exclusions), the run funnel and the reject reasons. It is `"false"` in
+`wrangler.jsonc`, the production setting.
 
 The answer is true only when `DEBUG_UI` is `"true"` **and** the caller's
 `CF-Connecting-IP` appears in `DEBUG_IPS`, a comma-separated allowlist. The
