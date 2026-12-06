@@ -110,6 +110,7 @@ self.onmessage = async (event: MessageEvent<Incoming>) => {
 
     if (data.type === "cancel") {
       cancelled.add(data.id);
+      api.cancel();
     }
   } catch (error) {
     const message = (error as Error).message;

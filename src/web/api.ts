@@ -294,12 +294,20 @@ export class Backend {
     }
   }
 
+  /** The run in flight, so a cancel message can stop it between stages. */
+  private active: AbortController | null = null;
+
+  cancel(): void {
+    this.active?.abort();
+  }
+
   async run(url: string, emit: (event: "log" | "done", data: unknown) => void): Promise<void> {
     if (this.running) {
       emit("done", { code: 1, summary: null, error: "a run is already in progress" });
       return;
     }
     this.running = true;
+    this.active = new AbortController();
     setLogSink((text) => emit("log", { text: text + "\n" }));
     setWarnSink((text) => emit("log", { text: text + "\n" }));
 
@@ -308,7 +316,7 @@ export class Backend {
 
     try {
       if (action === "run") {
-        const result = await runAll(this.db);
+        const result = await runAll(this.db, { signal: this.active?.signal });
         emit("done", {
           code: 0,
           summary: {
@@ -387,9 +395,10 @@ export class Backend {
       emit("done", { code: 1, summary: null, error: `unknown action "${action}"` });
     } catch (error) {
       emit("log", { text: `run failed: ${(error as Error).message}\n` });
-      emit("done", { code: 1, summary: null });
+      emit("done", { code: 1, summary: null, error: (error as Error).message });
     } finally {
       this.running = false;
+      this.active = null;
       setLogSink(null);
       setWarnSink(null);
     }

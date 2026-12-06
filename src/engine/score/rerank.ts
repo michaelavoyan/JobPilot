@@ -126,6 +126,8 @@ async function runPool<T, R>(
 export interface ScoreOptions {
   batchSize: number;
   concurrency: number;
+  /** Stops between batches; the batch in flight is allowed to finish. */
+  signal?: AbortSignal;
   /** Injected by tests so the wiring can be exercised without a provider. */
   chatFn?: typeof chat;
   /** Calibration derived from the user's own decisions, when there is enough. */
@@ -162,7 +164,7 @@ export async function scoreJobs(
    * Splitting it in half recovers the work instead of throwing it away.
    */
   const processBatch = async (batch: ScoreRequest[]): Promise<void> => {
-    if (!batch.length) return;
+    if (!batch.length || options.signal?.aborted) return;
 
     // Learning is per track: a batch of a track with nothing learned about it
     // must not be marked as produced with learning.
@@ -242,7 +244,9 @@ export async function scoreJobs(
     chunks.push(requests.slice(i, i + options.batchSize));
   }
 
-  await runPool(chunks, options.concurrency, (chunk) => processBatch(chunk));
+  if (!options.signal?.aborted) {
+    await runPool(chunks, options.concurrency, (chunk) => processBatch(chunk));
+  }
 
   if (!anyReportedCost) {
     outcome.costUsd = estimateCost(outcome.tokensIn, outcome.tokensOut);
