@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import App from "../../src/ui/App.tsx";
 import { renderWithClient, stateFixture } from "./helpers.tsx";
 import { fakeServer } from "./server.ts";
+import { useRunStore } from "../../src/ui/state/run.ts";
 
 test("the CV panel shows the file name, not the person's name", async () => {
   fakeServer();
@@ -188,4 +189,25 @@ test("a chip can be removed", async () => {
       (call) => call.url.includes("/api/interests") && call.body?.includes('"interests":[]'),
     ),
   ).toBe(true);
+});
+
+test("the CV drop zone is locked while a run is in progress", async () => {
+  const server = fakeServer();
+  useRunStore.setState({ status: "running", label: "Collecting postings…" });
+  try {
+    const { container } = renderWithClient(<App />);
+    await screen.findByText(/19 years experience/);
+
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input.disabled).toBe(true);
+    const drop = container.querySelector("#drop") as HTMLElement;
+    expect(drop.getAttribute("aria-disabled")).toBe("true");
+    expect(drop.className).toMatch(/locked/);
+
+    const file = new File(["cv"], "ignored.pdf", { type: "application/pdf" });
+    fireEvent.drop(drop, { dataTransfer: { files: [file] } });
+    expect(server.calls.some((call) => call.url.includes("/api/cv"))).toBe(false);
+  } finally {
+    useRunStore.setState({ status: "idle", label: "" });
+  }
 });
