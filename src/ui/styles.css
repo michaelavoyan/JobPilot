@@ -313,3 +313,5 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
   margin-left: 10px; font-size: 12px; font-weight: 400; color: var(--muted);
   display: inline-flex; align-items: center; gap: 6px; text-transform: none;
 }
+
+.run-progress .stop { margin-top: 8px; }

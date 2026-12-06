@@ -52,7 +52,22 @@ import type { SourceError } from "./types.ts";
  * real implementations; tests pass stubs, which is why this file can now be
  * exercised without a network, a model key or a real market.
  */
+/** Thrown when the caller aborts a run; not a failure of the engine. */
+export class RunCancelled extends Error {
+  constructor() {
+    super("cancelled");
+    this.name = "RunCancelled";
+  }
+}
+
+/** Stages are bounded: the check happens between them, never inside a call. */
+function stopIfCancelled(signal?: AbortSignal): void {
+  if (signal?.aborted) throw new RunCancelled();
+}
+
 export interface PipelineDeps {
+  /** Aborts between stages and between scoring batches. */
+  signal?: AbortSignal;
   collect: typeof collect;
   scoreJobs: typeof scoreJobs;
   provider: typeof provider;
@@ -158,7 +173,6 @@ export async function runScore(
   const d = withDeps(deps);
   const profile = d.loadProfile();
   const plan = loadPlan();
-  console.error("runScore plan?", Boolean(plan));
   const tracks = plan
     ? plan.tracks.filter((track) => track.enabled)
     : enabledTracksForFields(d.loadTracks(), fieldsForProfile(profile));
@@ -261,6 +275,7 @@ export async function runScore(
     concurrency: numEnv("LLM_CONCURRENCY", 2),
     learning: usingLearning ? learning : undefined,
     field,
+    signal: d.signal,
   };
 
   const scoreWithSamples = async (
@@ -425,6 +440,7 @@ export async function runAll(
   let digestPath: string | undefined;
 
   try {
+    stopIfCancelled(d.signal);
     // Plan this run with the model before touching the directory. A failure
     // keeps the previous plan; the run is not blocked by a bad reply.
     try {
@@ -446,6 +462,7 @@ export async function runAll(
     // decisions; losing the file should never mean losing them.
     const backup = backupDatabase(db, join(configDir(), "backups"));
     log(`backup: ${backup}`);
+    stopIfCancelled(d.signal);
 
     // Optional: grow the directory before collecting, so a new board is used
     // in the same run. Names probed before are skipped, so this is a one-off
@@ -474,11 +491,13 @@ export async function runAll(
       log(`discovery: ${found.probed} company(ies) checked · ${fresh.length} new board(s)`);
     }
 
+    stopIfCancelled(d.signal);
     const c = await runCollect(db, d);
     collected = c.fetched;
     inserted = c.inserted;
     errors = c.errors;
 
+    stopIfCancelled(d.signal);
     const s = await runScore(db, {}, d);
     filtered = s.evaluated - s.eligible;
     evaluated = s.evaluated;
@@ -488,6 +507,7 @@ export async function runAll(
     tokensOut = s.tokensOut;
     costUsd = s.costUsd;
 
+    stopIfCancelled(d.signal);
     const digest = await runDigest(db, d);
     digestMatches = digest.matches;
     digestPath = digest.path;

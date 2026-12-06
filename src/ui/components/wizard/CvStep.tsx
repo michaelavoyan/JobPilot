@@ -1,6 +1,7 @@
 import { useState, type DragEvent, type ChangeEvent, type ReactNode } from "react";
-import { useIsMutating, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client.ts";
+import { useBusy } from "../../hooks/useBusy.ts";
 import { useCvUpload } from "../../hooks/useProfileMutations.ts";
 import { usePrivacyStore } from "../../state/privacy.ts";
 import { keys } from "../../state/queries.ts";
@@ -19,8 +20,8 @@ const CV_STEPS = [
 
 export function CvStep() {
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
-  const upload = useCvUpload();
-  const busy = useIsMutating({ mutationKey: ["profile"] }) > 0;
+  const { mutation: upload, cancel } = useCvUpload();
+  const busy = useBusy();
   const openPrivacy = usePrivacyStore((store) => store.open);
   const [over, setOver] = useState(false);
   const debug = useDebugStore((store) => store.debug);
@@ -58,7 +59,10 @@ export function CvStep() {
       </>
     );
   } else if (upload.isError) {
-    status = (upload.error as Error).message || "could not read that file";
+    status =
+      (upload.error as Error).name === "AbortError"
+        ? "Stopped. Your previous CV and plan are unchanged."
+        : (upload.error as Error).message || "could not read that file";
   } else if (upload.data) {
     status = `CV read · ${upload.data.profile.years} years, ${upload.data.profile.managementYears} in management`;
   } else if (profile) {
@@ -110,8 +114,9 @@ export function CvStep() {
         title="AI is reading your CV"
         steps={CV_STEPS}
         note={upload.variables?.name}
-        foot="This usually takes less than a minute."
+        foot="This usually takes less than a minute. Stop leaves your current CV in place."
         intervalMs={9_000}
+        onStop={cancel}
       />
       <p className="note privacy-note">
         Your CV stays in this browser. Reading it sends the text to the model

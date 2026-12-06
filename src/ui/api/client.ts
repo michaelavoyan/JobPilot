@@ -69,10 +69,11 @@ export const api = {
 
   undoAll: () => postJson("/api/undo", { all: true }),
 
-  uploadCv: (file: File): Promise<CvResponse> =>
+  uploadCv: (file: File, signal?: AbortSignal): Promise<CvResponse> =>
     request<CvResponse>(`/api/cv?name=${encodeURIComponent(file.name)}`, {
       method: "POST",
       body: file,
+      signal,
     }),
 
   checkTitle: (title: string): Promise<{ results: { track: string; ok: boolean; reason: string | null }[] }> =>

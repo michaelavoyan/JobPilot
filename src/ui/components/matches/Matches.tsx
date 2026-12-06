@@ -26,6 +26,8 @@ export function Matches() {
   const uploading = useIsMutating({ mutationKey: ["profile"] }) > 0;
   const outdated = useResultsStore((state) => state.outdated);
   const stale = running || uploading || outdated;
+  // Merely outdated results are still browsable; only live work locks the controls.
+  const locked = running || uploading;
   useEffect(() => setDraft(String(min)), [min]);
 
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
@@ -89,6 +91,7 @@ export function Matches() {
             <input
               id="filterMin"
               type="number"
+              disabled={locked}
               min="0"
               max="100"
               className="tiny"
@@ -103,7 +106,12 @@ export function Matches() {
               %
             </span>
           </span>
-          <button type="button" className="ghost" onClick={() => void jobs.refetch()}>
+          <button
+            type="button"
+            className="ghost"
+            disabled={locked}
+            onClick={() => void jobs.refetch()}
+          >
             Refresh
           </button>
         </div>
