@@ -9,9 +9,9 @@ test("the wizard walks through its three steps and finishes", () => {
   const done = vi.fn();
   renderWithClient(<Onboarding onDone={done} />);
 
-  expect(screen.getByRole("heading", { name: "A short list, not a job board" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "An AI search that learns you" })).toBeTruthy();
   expect(screen.getByText("1 of 3")).toBeTruthy();
-  expect(screen.getByText(/A cutting-edge AI engine/)).toBeTruthy();
+  expect(screen.getByText(/The model makes every decision/)).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: "Next" }));
   expect(screen.getByRole("heading", { name: "Set up in a few minutes" })).toBeTruthy();
@@ -19,7 +19,7 @@ test("the wizard walks through its three steps and finishes", () => {
   expect(screen.getByText("Settings")).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: "Back" }));
-  expect(screen.getByRole("heading", { name: "A short list, not a job board" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "An AI search that learns you" })).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: "Next" }));
   fireEvent.click(screen.getByRole("button", { name: "Next" }));
