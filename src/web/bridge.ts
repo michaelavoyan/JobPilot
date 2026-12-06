@@ -128,6 +128,17 @@ export function installBridge(instance: Worker): void {
       const response = new Promise<{ status: number; body: unknown }>((resolve, reject) => {
         pending.set(id, { resolve, reject });
       });
+      // Stopping a CV read tells the worker to discard it, then rejects the
+      // request so the mutation sees an abort instead of a hung promise.
+      init?.signal?.addEventListener(
+        "abort",
+        () => {
+          worker.postMessage({ type: "cancel", id });
+          pending.get(id)?.reject(new DOMException("stopped", "AbortError"));
+          pending.delete(id);
+        },
+        { once: true },
+      );
       worker.postMessage(
         { type: "upload", id, name: body.name, bytes: await body.arrayBuffer() },
         [],

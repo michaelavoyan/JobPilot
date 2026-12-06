@@ -89,6 +89,7 @@ export function Matches() {
             <input
               id="filterMin"
               type="number"
+              disabled={stale}
               min="0"
               max="100"
               className="tiny"
@@ -103,7 +104,12 @@ export function Matches() {
               %
             </span>
           </span>
-          <button type="button" className="ghost" onClick={() => void jobs.refetch()}>
+          <button
+            type="button"
+            className="ghost"
+            disabled={stale}
+            onClick={() => void jobs.refetch()}
+          >
             Refresh
           </button>
         </div>

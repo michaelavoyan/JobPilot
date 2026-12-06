@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client.ts";
+import { useBusy } from "../../hooks/useBusy.ts";
 import { useInterestsSave } from "../../hooks/useProfileMutations.ts";
 import { keys } from "../../state/queries.ts";
 
@@ -28,6 +29,7 @@ function merge(current: string[], parts: string[]): string[] {
 export function InterestsStep() {
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
   const save = useInterestsSave();
+  const busy = useBusy();
   const [items, setItems] = useState<string[]>(state.data?.interests ?? []);
   const [draft, setDraft] = useState("");
 
@@ -60,6 +62,7 @@ export function InterestsStep() {
             <button
               type="button"
               title="Remove"
+              disabled={busy}
               onClick={() => persist(items.filter((entry) => entry !== item))}
             >
               ×
@@ -69,6 +72,7 @@ export function InterestsStep() {
         <input
           id="interestInput"
           type="text"
+          disabled={busy}
           placeholder="e.g. platform engineering, developer tooling"
           value={draft}
           onChange={(event) => {

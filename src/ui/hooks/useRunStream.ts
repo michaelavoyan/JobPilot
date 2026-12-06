@@ -67,5 +67,22 @@ export function useRunStream() {
     [start, log, finish, fail, queryClient],
   );
 
-  return { run, status };
+  /**
+   * Stops the run. The engine aborts at its next checkpoint, so the stream is
+   * closed now and the partial writes are read back shortly after.
+   */
+  const cancel = useCallback(() => {
+    const source = active.current;
+    if (!source) return;
+    source.close();
+    active.current = null;
+    finish("Stopped — results may be partial.", null);
+    const refresh = () => {
+      for (const key of afterRun) void queryClient.invalidateQueries({ queryKey: key });
+    };
+    refresh();
+    setTimeout(refresh, 2_500);
+  }, [finish, queryClient]);
+
+  return { run, status, cancel };
 }

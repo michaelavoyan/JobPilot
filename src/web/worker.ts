@@ -16,6 +16,7 @@ type Incoming =
   | { type: "cancel"; id: number };
 
 const cancelled = new Set<number>();
+const uploads = new Map<number, AbortController>();
 
 let ready: Promise<Backend> | null = null;
 
@@ -70,7 +71,14 @@ self.onmessage = async (event: MessageEvent<Incoming>) => {
     }
 
     if (data.type === "upload") {
-      const result = await api.uploadCv(data.name, new Uint8Array(data.bytes));
+      const controller = new AbortController();
+      uploads.set(data.id, controller);
+      let result;
+      try {
+        result = await api.uploadCv(data.name, new Uint8Array(data.bytes), controller.signal);
+      } finally {
+        uploads.delete(data.id);
+      }
       postMessage({ type: "response", id: data.id, status: result.status, body: result.body });
       return;
     }

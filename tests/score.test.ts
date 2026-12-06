@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { extractJson, parseBatch } from "../src/engine/score/rerank.ts";
 import { RUBRIC } from "../src/engine/score/prompt.ts";
+import { scoreJobs } from "../src/engine/score/rerank.ts";
 import type { ScoreRequest } from "../src/engine/score/rerank.ts";
 import type { Job } from "../src/engine/types.ts";
 
@@ -122,4 +123,46 @@ test("silence about team size is not evidence of a small team", () => {
   assert.match(RUBRIC, /when the posting is silent on the team, do not assume a small one/);
   assert.match(RUBRIC, /Silence is not evidence against a role/);
   assert.ok(!/A management title with no direct reports scores at most 50/.test(RUBRIC));
+});
+
+test("an aborted signal stops scoring before the model is called", async () => {
+  let calls = 0;
+  const outcome = await scoreJobs(
+    [{ job: job("a"), tracks: ["b_senior_em"] }],
+    [
+      {
+        key: "b_senior_em",
+        label: "Senior EM",
+        enabled: true,
+        weight: 1,
+        order: 1,
+        brief: "Engineering management",
+        title_include: ["manager"],
+        title_exclude: [],
+      },
+    ],
+    {
+      name: "Jane",
+      field: "it",
+      domains: [],
+      stack: [],
+      ai_practice: [],
+      people_management: [],
+      interests: [],
+      prior_roles: [],
+      locations: { allowed: [], remote_ok: true },
+      experience: { total_years: 10, management_years: 3 },
+    } as never,
+    {
+      batchSize: 6,
+      concurrency: 1,
+      signal: AbortSignal.abort(),
+      chatFn: (async () => {
+        calls++;
+        return { text: "{}", model: "m", tokensIn: 1, tokensOut: 1 };
+      }) as never,
+    },
+  );
+  assert.equal(calls, 0);
+  assert.equal(outcome.scores.length, 0);
 });

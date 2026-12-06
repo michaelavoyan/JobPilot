@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client.ts";
 import { keys } from "../state/queries.ts";
@@ -24,11 +25,16 @@ function useProfileMutation<TVariables, TResult>(
 }
 
 export function useCvUpload() {
+  const controller = useRef<AbortController | null>(null);
   // The scores on screen were computed from the previous CV.
-  return useProfileMutation(
-    (file: File) => api.uploadCv(file),
+  const mutation = useProfileMutation(
+    (file: File) => {
+      controller.current = new AbortController();
+      return api.uploadCv(file, controller.current.signal);
+    },
     () => useResultsStore.getState().mark(),
   );
+  return { mutation, cancel: () => controller.current?.abort() };
 }
 
 export function useFieldChange() {

@@ -574,3 +574,14 @@ test("a second run does not probe the same companies again", async () => {
 
   assert.ok(skipSeen?.has("probedco"), "a name probed once is not probed daily");
 });
+
+test("a run stopped before it starts leaves the directory untouched", async () => {
+  const dir = quietConfigDir();
+  const db = open(":memory:");
+  upsertBoards(db, [{ ats: "greenhouse", ident: "acme", name: "Acme", openRoles: 5 }]);
+
+  await withConfig(dir, async () => {
+    await assert.rejects(() => runAll(db, { signal: AbortSignal.abort() }), /cancelled/);
+  });
+  assert.equal(stats(db).jobs, 0, "nothing was collected");
+});

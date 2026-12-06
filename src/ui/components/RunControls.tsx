@@ -57,7 +57,7 @@ export function SearchRun() {
     { track: string; ok: boolean; reason: string | null }[] | null
   >(null);
   const dropped = rejects.reduce((total, row) => total + row.n, 0);
-  const { run, status } = useRunStream();
+  const { run, status, cancel } = useRunStream();
   const label = useRunStore((store) => store.label);
   const kind = useRunStore((store) => store.kind);
   const running = status === "running";
@@ -99,6 +99,7 @@ export function SearchRun() {
         steps={RUN_STEPS}
         note={debug ? label || "starting" : ""}
         foot="Keep this tab open; the run stops when it closes."
+        onStop={cancel}
       />
       {debug && dropped > 0 && (
         <details className="rejects">

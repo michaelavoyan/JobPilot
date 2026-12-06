@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { useIsMutating, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client.ts";
+import { useBusy } from "../../hooks/useBusy.ts";
 import { useMarketChange } from "../../hooks/useProfileMutations.ts";
 import { keys } from "../../state/queries.ts";
 
@@ -13,7 +14,7 @@ function label(code: string): string {
 export function MarketStep() {
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
   const change = useMarketChange();
-  const busy = useIsMutating({ mutationKey: ["profile"] }) > 0;
+  const busy = useBusy();
 
   const market = state.data?.market;
   const current = (market?.country ?? "").toLowerCase();

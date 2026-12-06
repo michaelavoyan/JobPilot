@@ -130,3 +130,21 @@ test("the page says why postings were dropped", async () => {
   expect(screen.getByText("Title not in a track")).toBeTruthy();
   expect(screen.getByText(/Remote, tied to another country: kyiv/)).toBeTruthy();
 });
+
+test("Stop ends the run without pretending it finished", async () => {
+  fakeServer();
+  installStreams();
+  renderWithClient(<App />);
+  await screen.findByText("Mobile Team Lead");
+
+  fireEvent.click(screen.getByRole("button", { name: "Find jobs" }));
+  const source = FakeEventSource.last!;
+  fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+
+  expect(source.closed).toBe(true);
+  expect(await screen.findByText("Stopped — results may be partial.")).toBeTruthy();
+  expect((screen.getByRole("button", { name: "Find jobs" }) as HTMLButtonElement).disabled).toBe(
+    false,
+  );
+  expect(screen.queryByText("AI is working")).toBeNull();
+});

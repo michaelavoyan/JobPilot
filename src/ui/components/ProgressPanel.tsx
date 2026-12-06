@@ -8,6 +8,8 @@ type Props = {
   foot?: string;
   /** How long a step is shown before the next one is highlighted. */
   intervalMs?: number;
+  /** A labelled stop, never a bare close: it ends the work, not the panel. */
+  onStop?: () => void;
 };
 
 /**
@@ -15,7 +17,15 @@ type Props = {
  * stops on the last step: it reports what the work is, and never claims it is
  * finished.
  */
-export function ProgressPanel({ open, title, steps, note, foot, intervalMs = 4_000 }: Props) {
+export function ProgressPanel({
+  open,
+  title,
+  steps,
+  note,
+  foot,
+  intervalMs = 4_000,
+  onStop,
+}: Props) {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
@@ -44,6 +54,11 @@ export function ProgressPanel({ open, title, steps, note, foot, intervalMs = 4_0
       </ol>
       {note ? <p className="note">Working on: {note}</p> : null}
       {foot ? <p className="note">{foot}</p> : null}
+      {onStop ? (
+        <button type="button" className="ghost stop" onClick={onStop}>
+          Stop
+        </button>
+      ) : null}
     </aside>
   );
 }
