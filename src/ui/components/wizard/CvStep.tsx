@@ -33,14 +33,19 @@ export function CvStep() {
       ? (profile.cvFile ?? "CV loaded")
       : "Drop your CV here, or click to choose";
 
+  // A run or another profile write is in flight: the file input is disabled,
+  // and a drop must be ignored too, or the server answers "a run is in progress".
+  const locked = busy && !upload.isPending;
+
   const send = (file: File | undefined) => {
-    if (!file || upload.isPending) return;
+    if (!file || busy) return;
     upload.mutate(file);
   };
 
   const onDrop = (event: DragEvent) => {
     event.preventDefault();
     setOver(false);
+    if (locked) return;
     send(event.dataTransfer.files[0]);
   };
 
@@ -74,15 +79,18 @@ export function CvStep() {
       <h2>Your CV</h2>
       <label
         id="drop"
-        className={`drop${profile ? " done" : ""}${over ? " over" : ""}${upload.isPending ? " busy" : ""}`}
+        className={`drop${profile ? " done" : ""}${over ? " over" : ""}${
+          upload.isPending ? " busy" : locked ? " locked" : ""
+        }`}
         htmlFor="cv"
+        aria-disabled={locked}
         onDragEnter={(event) => {
           event.preventDefault();
-          setOver(true);
+          if (!locked) setOver(true);
         }}
         onDragOver={(event) => {
           event.preventDefault();
-          setOver(true);
+          if (!locked) setOver(true);
         }}
         onDragLeave={(event) => {
           event.preventDefault();

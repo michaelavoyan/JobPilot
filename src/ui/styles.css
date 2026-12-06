@@ -121,6 +121,8 @@ button:not(:disabled):hover { filter: brightness(1.12); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .drop.busy { border-color: var(--accent); cursor: progress; background: #172033; }
+.drop.locked { opacity: .5; cursor: not-allowed; }
+.drop.locked:hover { border-color: var(--border); background: var(--panel); }
 .drop.busy .spinner { margin-right: 8px; }
 button.primary .spinner { margin-right: 8px; color: #06101f; }
 .busy-lock { opacity: .45; pointer-events: none; }
