@@ -9,3 +9,7 @@ runs/
 graphify-out/
 
 dist/
+
+# wrangler dev: local Worker state and local secrets
+.wrangler/
+.dev.vars
