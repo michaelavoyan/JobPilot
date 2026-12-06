@@ -28,6 +28,13 @@ export function rejectLabel(reason: string): string {
   return detail ? `${label}: ${detail}` : label;
 }
 
+/** Runs are minutes long; say how many. */
+function took(seconds?: number | null): string {
+  if (!seconds || seconds < 1) return "";
+  const total = Math.round(seconds);
+  return total >= 60 ? `${Math.floor(total / 60)}m ${total % 60}s` : `${total}s`;
+}
+
 export function describeRun(done: RunDone, debug: boolean): string {
   if (done.error === "cancelled") return "Stopped — results may be partial.";
   if (done.code !== 0) {
@@ -37,13 +44,19 @@ export function describeRun(done: RunDone, debug: boolean): string {
   }
   if (!debug) return "Done. Your matches are on the right.";
   const summary = done.summary;
+  if (!debug) {
+    const seconds = took(summary?.seconds);
+    return `Done. Your matches are on the right.${seconds ? ` Took ${seconds}.` : ""}`;
+  }
   if (!summary) return "Done. Your matches are on the right.";
   const parts: string[] = [];
   if (summary.collected) parts.push(`${summary.collected} collected`);
   if (summary.evaluated) parts.push(`${summary.evaluated} checked`);
   if (summary.eligible != null) parts.push(`${summary.eligible} passed the filters`);
   if (summary.scored != null) parts.push(`${summary.scored} scored`);
-  return parts.length ? parts.join(" · ") : "Done. Your matches are on the right.";
+  const seconds = took(summary.seconds);
+  if (!parts.length) return "Done. Your matches are on the right.";
+  return parts.join(" · ") + (seconds ? ` · took ${seconds}` : "");
 }
 
 const RUN_STEPS = [
