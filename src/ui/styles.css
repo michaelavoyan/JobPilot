@@ -317,3 +317,9 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
 }
 
 .run-progress .stop { margin-top: 8px; }
+
+button.danger {
+  background: transparent; color: #e5484d; border: 1px solid #5a2a2d;
+}
+button.danger:hover:not(:disabled) { background: #2a1416; border-color: #e5484d; }
+button.danger:disabled { opacity: .6; cursor: progress; }

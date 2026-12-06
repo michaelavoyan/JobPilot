@@ -256,8 +256,18 @@ try {
     { timeout: 90_000 },
   );
 
+  // The reset wipes this browser: the CV is gone and the welcome returns.
+  await page.getByRole("button", { name: "Clear data" }).click();
+  await page.getByRole("button", { name: "Clear everything" }).click();
+  await page.waitForSelector('[role="dialog"]', { timeout: 90_000 });
+  await page.waitForFunction(
+    () => /add your CV to begin/.test(document.querySelector("#subtitle")?.textContent ?? ""),
+    null,
+    { timeout: 60_000 },
+  );
+
   if (pageErrors.length) throw new Error(`page errors: ${pageErrors.join(" | ")}`);
-  console.log("web: settings, CV, field, run, stop, decision and reload are green");
+  console.log("web: settings, CV, field, run, stop, decision, reload and reset are green");
 } finally {
   await browser.close();
   server.kill("SIGTERM");

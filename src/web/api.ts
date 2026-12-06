@@ -49,6 +49,7 @@ import { hardFilter } from "../engine/filter/rules.ts";
 import { initConfig } from "../engine/setup.ts";
 import { loadPlan, plannedProfile, planRun, savePlan } from "../engine/plan.ts";
 import { chat } from "../engine/score/llm.ts";
+import { clearLocalData } from "./reset.ts";
 import { SOURCES } from "../engine/ingest/index.ts";
 import type {
   JobsResponse,
@@ -111,6 +112,12 @@ export class Backend {
     const path = parsed.pathname;
 
     if (path === "/api/state" && method === "GET") return this.state();
+    if (path === "/api/reset" && method === "POST") {
+      if (this.running) return { status: 409, body: { error: "a run is in progress" } };
+      this.db.close();
+      await clearLocalData();
+      return { status: 200, body: { ok: true } };
+    }
     if (path === "/api/jobs" && method === "GET") return this.jobs(parsed);
     if (path === "/api/health" && method === "GET") {
       return { status: 200, body: { ok: true, running: this.running } };

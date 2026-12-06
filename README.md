@@ -100,7 +100,8 @@ leave, because you asked for them: CV and job text sent to the model provider,
 and discovery queries sent to the search provider. In owner mode a Cloudflare
 Worker proxies those calls so the key stays in a secret.
 
-Export is the backup. Clearing site data deletes the rest.
+Export is the backup. **Clear data** in the footer wipes everything in this
+browser and starts over.
 
 ## 👋 After you decide
 

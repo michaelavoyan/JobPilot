@@ -54,6 +54,17 @@ function idb(): Promise<IDBDatabase> {
   return opening;
 }
 
+/**
+ * Drop the connection and the in-memory copy. Used by a full reset: the files
+ * are about to be deleted, and an open handle would block it.
+ */
+export function closeFs(): void {
+  database?.close();
+  database = null;
+  opening = null;
+  files.clear();
+}
+
 /** Load the mirrored files before the engine reads config or templates. */
 export async function hydrateFs(): Promise<void> {
   const db = await idb();
