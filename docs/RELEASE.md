@@ -49,9 +49,9 @@ the notes can be corrected without touching the tag.
 
 ### Release notes are required
 
-Commit `docs/releases/vX.Y.Z.md` before tagging. The workflow **fails** without
-it. Generated notes list what changed and never state what was not verified, and
-a release that omits its limits is incomplete.
+Commit `docs/releases/vX.Y.Z.md` before tagging; the workflow **fails** without
+it. What a note must contain — and the rule that it states what was not
+verified — is in [`releases/README.md`](./releases/README.md).
 
 ### Continuous integration
 
@@ -63,16 +63,6 @@ a release that omits its limits is incomplete.
 
 The workflows run with read-only token permissions; only `release` gets
 `contents: write`. Both can be started by hand with `workflow_dispatch`.
-
-### What the notes must contain
-
-- what changed, in the user's terms
-- what was actually verified (tests, platforms, live runs)
-- **what was not verified** — the Telegram path, discovery without a key, a
-  fresh install
-- known limits, stated plainly
-
-A release note that only lists features is incomplete.
 
 ### Secrets
 

@@ -7,7 +7,13 @@ docs/releases/v0.5.0.md
 ```
 
 The `release` workflow publishes it when the tag is pushed, and **fails if the
-file is missing or empty**. Generated notes are not a fallback: they list what
-changed and never state what was not verified.
+file is missing or empty**. Generated notes are not a fallback.
 
-State both. A release note that lists only features is incomplete.
+## What a note must contain
+
+- what changed, in the user's terms
+- what was actually verified — tests, platforms, live runs
+- **what was not verified** — the paths nobody exercised
+- known limits, stated plainly
+
+A note that only lists features is incomplete.

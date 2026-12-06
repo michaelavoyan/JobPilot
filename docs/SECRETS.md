@@ -43,6 +43,8 @@ token, and `deploy` syncs the owner keys to the Worker.
 | `OWNER_LLM_KEY` | owner-mode model key | Worker secret | Cloudflare |
 | `OWNER_SEARCH_PROVIDER`, `OWNER_SEARCH_CX` | owner-mode search config | Worker secrets | Cloudflare |
 | `OWNER_SEARCH_KEY` | owner-mode search key | Worker secret | Cloudflare |
+| `DEBUG_IPS` | addresses allowed to see diagnostics | Worker secret | Cloudflare |
+| `DEBUG_UI` | whether diagnostics exist at all | Worker variable, `wrangler.jsonc` | no |
 | `GITHUB_TOKEN` | publish a release | `release` workflow | built in, not stored |
 
 The site's model and search keys are the user's own. They are entered in

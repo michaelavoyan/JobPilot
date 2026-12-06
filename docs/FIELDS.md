@@ -27,6 +27,12 @@ stored plan is both the run's input and its audit record.
 
 The same call is made at CV upload, so a fresh page has a target immediately.
 
+A second call audits the exclusions: given the CV, the field and the current
+list, the model adds the phrases it missed — corporate IT and MIS, support and
+help desk, security administration — and never an engineering role. Additions
+only, phrases validated against bare role words, and a failed audit keeps the
+plan. The merged list is shown under **What** when diagnostics are on.
+
 ## What the plan controls
 
 | Stage | Uses |
@@ -60,7 +66,8 @@ start. Upload a CV first; that is the only source of a target.
 
 - Non-deterministic: two runs can produce different plans; the stored plan is
   the only record of what ran.
-- Cost: one planner call per run and per CV upload, plus scoring.
+- Cost: two plan calls per run and per CV upload (plan, then exclusion audit),
+  plus scoring.
 - A wrong plan can be corrected only by uploading a better CV or editing
   `run-plan.json`; there is no selector.
 - Israel market configuration (country, currency, cities) is still code.

@@ -42,8 +42,8 @@ An agent that cannot demonstrate (3) is a scheduler with opinions.
 |---|---|---|
 | ranking beats a plain profile | 32 labelled pairs, in-sample: precision@10 learned 70% vs baseline 80%; AUC 0.65 (95% CI 0.45–0.83) | **not supported** |
 | discovery can run without a key | 199 public names, ~1 board per 15 | works, bounded |
-| discovery can scale | `discover-web` never executed; needs a search key | unproven |
-| it can learn from feedback | sample gates open at 5/10 labels; 30 labels exist | mechanism runs, value unproven |
+| discovery can scale | search-driven discovery ran with a key and through the run plan's queries; the directory grows without a human list | works, bounded by the query and board caps |
+| it can learn from feedback | sample gates open at 5/10 labels; labelled postings are fed back with their scores | mechanism runs, value unproven |
 | the funnel works | 0 interviews, 0 offers recorded | **no outcome data at all** |
 
 The first and last rows are the reason for this plan.
