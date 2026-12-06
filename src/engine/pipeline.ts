@@ -42,7 +42,7 @@ import { discoverFromList } from "./discover-list.ts";
 import { buildLearning, hasLearning, LEARNING_VERSION, renderLearning } from "./learn.ts";
 import { renderDigest, writeDigest } from "./deliver/digest.ts";
 import { pushTelegram } from "./deliver/telegram.ts";
-import { configDir, numEnv, log, nowIso, warn } from "./util.ts";
+import { configDir, numEnv, log, nowIso, setRunSignal, warn } from "./util.ts";
 import { backupDatabase } from "../storage/backup.ts";
 import { join } from "node:path";
 import type { SourceError } from "./types.ts";
@@ -439,6 +439,9 @@ export async function runAll(
   let digestMatches = 0;
   let digestPath: string | undefined;
 
+  // Every HTTP call of this run reads the signal, so a stop cancels the request
+  // in flight instead of waiting for the stage to finish.
+  setRunSignal(d.signal ?? null);
   try {
     stopIfCancelled(d.signal);
     // Plan this run with the model before touching the directory. A failure
@@ -541,9 +544,11 @@ export async function runAll(
       costUsd,
       errors: [...errors, { source: "run", message: (err as Error).message }],
     });
+    setRunSignal(null);
     throw err;
   }
 
+  setRunSignal(null);
   finishRun(db, runId, {
     collected,
     newJobs: inserted,

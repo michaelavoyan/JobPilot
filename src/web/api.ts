@@ -48,6 +48,7 @@ import { fieldsTitleMatcher } from "../engine/filter/title.ts";
 import { hardFilter } from "../engine/filter/rules.ts";
 import { initConfig } from "../engine/setup.ts";
 import { loadPlan, plannedProfile, planRun, savePlan } from "../engine/plan.ts";
+import { chat } from "../engine/score/llm.ts";
 import { SOURCES } from "../engine/ingest/index.ts";
 import type {
   JobsResponse,
@@ -220,7 +221,7 @@ export class Backend {
     writeFileSync(temp, bytes);
     try {
       const text = await readCv(temp);
-      const extracted = await extractProfile(text);
+      const extracted = await extractProfile(text, signal);
       const target = profilePath();
       const existed = existsSync(target);
       const generated = parse(
@@ -253,10 +254,15 @@ export class Backend {
         stop();
         const profile = loadProfile();
         const market = loadMarket();
-        const plan = await planRun(profile, market, {
-          sources: SOURCES.map((source) => source.name),
-          countries: [market.country],
-        });
+        const plan = await planRun(
+          profile,
+          market,
+          {
+            sources: SOURCES.map((source) => source.name),
+            countries: [market.country],
+          },
+          (system, user, maxTokens, options) => chat(system, user, maxTokens, { ...options, signal }),
+        );
         stop();
         savePlan(plan);
         setMeta(this.db, "plan.error", "");
@@ -394,8 +400,11 @@ export class Backend {
 
       emit("done", { code: 1, summary: null, error: `unknown action "${action}"` });
     } catch (error) {
-      emit("log", { text: `run failed: ${(error as Error).message}\n` });
-      emit("done", { code: 1, summary: null, error: (error as Error).message });
+      // A stop is not a failure: the page distinguishes the two.
+      const cancelled = this.active?.signal.aborted === true;
+      const message = cancelled ? "cancelled" : (error as Error).message;
+      emit("log", { text: `run ${cancelled ? "stopped" : "failed"}: ${message}\n` });
+      emit("done", { code: 1, summary: null, error: message });
     } finally {
       this.running = false;
       this.active = null;

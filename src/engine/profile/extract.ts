@@ -155,7 +155,10 @@ Return ONLY a JSON object of this shape:
 }
 `.trim();
 
-export async function extractProfile(cvText: string): Promise<ExtractedProfile> {
+export async function extractProfile(
+  cvText: string,
+  signal?: AbortSignal,
+): Promise<ExtractedProfile> {
   const body = cvText.slice(0, MAX_CV_CHARS);
   const truncated = cvText.length > MAX_CV_CHARS;
   const user = [
@@ -171,7 +174,7 @@ export async function extractProfile(cvText: string): Promise<ExtractedProfile> 
 
   let feedback = "";
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await chat(SYSTEM, user + feedback);
+    const res = await chat(SYSTEM, user + feedback, undefined, { signal });
     const payload = extractJson(res.text);
     if (payload) {
       const normalized = normalizeProfile(payload);

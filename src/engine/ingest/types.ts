@@ -1,5 +1,6 @@
 import type { Company, Market } from "../config.ts";
 import type { Job, SourceError } from "../types.ts";
+import { anySignal, getRunSignal } from "../util.ts";
 
 export interface IngestCtx {
   companies: Company[];
@@ -40,7 +41,7 @@ export function asArray<T = unknown>(value: unknown): T[] {
 export async function getJson(url: string, headers: Record<string, string> = {}): Promise<unknown> {
   const res = await fetch(url, {
     headers: { accept: "application/json", "user-agent": "JobPilot/0.1", ...headers },
-    signal: AbortSignal.timeout(20_000),
+    signal: anySignal(AbortSignal.timeout(20_000), getRunSignal()),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
   return res.json();

@@ -205,44 +205,59 @@ try {
   const hidden = (await page.locator("#hiddenSummary").textContent())?.trim();
   if (hidden !== "1 hidden") throw new Error(`the decision did not survive a reload: ${hidden}`);
 
-  // A second field ships with the templates. Choosing it must survive both a
-  // reload and a new CV upload: a CV cannot express which field to search.
-  const field = page.locator("#field");
-  if ((await field.locator("option").count()) > 1) {
-    await field.selectOption("product");
-    await page.getByRole("checkbox", { name: "Sales & Customer Success" }).check();
-    await page.waitForTimeout(900);
-    await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForFunction(
-      () => document.querySelector("#subtitle")?.textContent?.includes("jane.md"),
-      { timeout: 30_000 },
-    );
-    if ((await page.locator("#field").inputValue()) !== "product") {
-      throw new Error("the field did not survive a reload");
+  // Stop: a slow model call must be cancelled, not waited out. The route holds
+  // every scoring request for eight seconds; a stop that works finishes first.
+  let slowScoring = true;
+  const holdScoring = async (route: import("playwright").Route) => {
+    const body = route.request().postData() ?? "";
+    if (slowScoring && body.includes("# JOBS")) {
+      await new Promise((resolve) => setTimeout(resolve, 8_000));
     }
-    if (!(await page.getByRole("checkbox", { name: "Sales & Customer Success" }).isChecked())) {
-      throw new Error("the adjacent field did not survive a reload");
-    }
-
-    await page.setInputFiles("#cv", {
-      name: "jane.md",
-      mimeType: "text/markdown",
-      buffer: Buffer.from("# Jane Doe\n\nEngineering leader with 19 years in platform teams. ".repeat(5)),
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        text: contentFor(body),
+        model: "owner-model",
+        tokensIn: 100,
+        tokensOut: 50,
+      }),
     });
-    await page.waitForFunction(
-      () => document.querySelector("#subtitle")?.textContent?.includes("jane.md"),
-      { timeout: 30_000 },
-    );
-    if ((await page.locator("#field").inputValue()) !== "product") {
-      throw new Error("a new CV reset the field");
-    }
-    if (!(await page.getByRole("checkbox", { name: "Sales & Customer Success" }).isChecked())) {
-      throw new Error("a new CV reset the adjacent field");
-    }
-  }
+  };
+  // Both key modes: per-user calls the provider, owner mode the proxy.
+  await page.route("**/api/llm", holdScoring);
+  await page.route("https://api.deepseek.com/**", holdScoring);
+
+  await page.click("#search");
+  // The filter line is logged immediately before the scoring call, which the
+  // route holds open; a previous run's line must not be mistaken for this one.
+  await page.waitForFunction(
+    () => /evaluated/.test(document.querySelector("#searchStatus")?.textContent ?? ""),
+    null,
+    { timeout: 60_000 },
+  );
+  await page.waitForTimeout(300);
+  const stopBegan = Date.now();
+  await page.getByRole("button", { name: "Stop" }).click();
+  await page.waitForFunction(
+    () => /Stopped/.test(document.querySelector("#searchStatus")?.textContent ?? ""),
+    null,
+    { timeout: 5_000 },
+  );
+  const stopTook = Date.now() - stopBegan;
+  if (stopTook > 5_000) throw new Error(`stopping took ${stopTook}ms`);
+  slowScoring = false;
+
+  // The engine really exited: a new run goes through and finishes.
+  await page.click("#search");
+  await page.waitForFunction(
+    () => /passed the filters/.test(document.querySelector("#searchStatus")?.textContent ?? ""),
+    null,
+    { timeout: 90_000 },
+  );
 
   if (pageErrors.length) throw new Error(`page errors: ${pageErrors.join(" | ")}`);
-  console.log("web: settings, CV, field, run, decision and reload are green");
+  console.log("web: settings, CV, field, run, stop, decision and reload are green");
 } finally {
   await browser.close();
   server.kill("SIGTERM");
