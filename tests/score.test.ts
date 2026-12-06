@@ -116,3 +116,9 @@ test("the rubric lets a one-level-down role reach the match band", () => {
   assert.match(RUBRIC, /belongs at 65-74/);
   assert.match(RUBRIC, /A step down is a cost, not a disqualification/);
 });
+
+test("silence about team size is not evidence of a small team", () => {
+  assert.match(RUBRIC, /when the posting is silent on the team, do not assume a small one/);
+  assert.match(RUBRIC, /Silence is not evidence against a role/);
+  assert.ok(!/A management title with no direct reports scores at most 50/.test(RUBRIC));
+});
