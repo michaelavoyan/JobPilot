@@ -319,6 +319,7 @@ export class Backend {
             matchedRoles: null,
             errors: null,
             failure: null,
+            seconds: result.seconds,
           } satisfies RunSummary,
         });
         return;

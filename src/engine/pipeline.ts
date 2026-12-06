@@ -428,9 +428,18 @@ export async function runAll(
   costUsd: number;
   matches: number;
   digest?: string;
+  seconds: number;
 }> {
   const d = withDeps(deps);
   const startedAt = nowIso();
+  const startedAtMs = Date.now();
+  const stage: Record<string, number> = {};
+  let mark = startedAtMs;
+  const lap = (name: string) => {
+    const now = Date.now();
+    stage[name] = now - mark;
+    mark = now;
+  };
   const runId = startRun(db);
   let collected = 0;
   let inserted = 0;
@@ -470,6 +479,7 @@ export async function runAll(
       setMeta(db, "plan.error", `${new Date().toISOString()} ${(err as Error).message}`);
     }
 
+    lap("plan");
     // One consistent snapshot per run, seven kept. A job search is months of
     // decisions; losing the file should never mean losing them.
     const backup = backupDatabase(db, join(configDir(), "backups"));
@@ -504,13 +514,16 @@ export async function runAll(
     }
 
     stopIfCancelled(d.signal);
+    lap("board");
     const c = await runCollect(db, d);
+    lap("collect");
     collected = c.fetched;
     inserted = c.inserted;
     errors = c.errors;
 
     stopIfCancelled(d.signal);
     const s = await runScore(db, {}, d);
+    lap("score");
     filtered = s.evaluated - s.eligible;
     evaluated = s.evaluated;
     eligible = s.eligible;
@@ -521,6 +534,7 @@ export async function runAll(
 
     stopIfCancelled(d.signal);
     const digest = await runDigest(db, d);
+    lap("digest");
     digestMatches = digest.matches;
     digestPath = digest.path;
 
@@ -538,6 +552,9 @@ export async function runAll(
     }
 
     const st = stats(db);
+    const seconds = ((Date.now() - startedAtMs) / 1000).toFixed(1);
+    const parts = Object.entries(stage).map(([name, ms]) => `${name} ${(ms / 1000).toFixed(1)}s`);
+    log(`\nstage times · ${parts.join(" · ")} · total ${seconds}s`);
     log(
       `\nrun complete · ${st.jobs} postings known · ${st.scored} scores · ${st.decisions} labelled`,
     );
@@ -578,5 +595,6 @@ export async function runAll(
     costUsd,
     matches: digestMatches,
     digest: digestPath,
+    seconds: (Date.now() - startedAtMs) / 1000,
   };
 }

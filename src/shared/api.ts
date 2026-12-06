@@ -205,6 +205,8 @@ export interface RunSummary {
   matchedRoles: number | null;
   /** Search errors; a non-zero count makes the run a failure. */
   errors: number | null;
+  /** Wall-clock duration of the run, in seconds. */
+  seconds?: number | null;
   /** The class of search failure, when the run stopped. */
   failure: SearchFailure | null;
 }
