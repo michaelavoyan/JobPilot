@@ -1,4 +1,4 @@
-import { env } from "../util.ts";
+import { anySignal, env, getRunSignal } from "../util.ts";
 import { getJson } from "./types.ts";
 
 /**
@@ -12,7 +12,7 @@ export async function atsJson(
   if (!env("ATS_PROXY")) return getJson(url, headers);
 
   const res = await fetch(`/api/ats?url=${encodeURIComponent(url)}`, {
-    signal: AbortSignal.timeout(30_000),
+    signal: anySignal(AbortSignal.timeout(30_000), getRunSignal()),
   });
   if (!res.ok) {
     throw new Error(`ats proxy HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);

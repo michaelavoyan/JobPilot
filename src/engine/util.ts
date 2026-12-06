@@ -152,3 +152,30 @@ export function notify(title: string, message: string): void {
     /* no desktop session, no permission, no problem */
   }
 }
+
+/* ---------- stopping a run ---------- */
+
+let runSignal: AbortSignal | null = null;
+
+/**
+ * The signal of the run in flight. The pipeline sets it once; HTTP calls deep
+ * in the engine (model, ATS feeds) read it so a stop cancels the request in
+ * flight instead of waiting for the stage to end.
+ */
+export function setRunSignal(signal: AbortSignal | null): void {
+  runSignal = signal;
+}
+
+export function getRunSignal(): AbortSignal | null {
+  return runSignal;
+}
+
+/** One signal for several reasons to stop: a timeout, a run, an upload. */
+export function anySignal(
+  ...signals: (AbortSignal | null | undefined)[]
+): AbortSignal | undefined {
+  const list = signals.filter((signal): signal is AbortSignal => Boolean(signal));
+  if (!list.length) return undefined;
+  if (list.length === 1) return list[0];
+  return AbortSignal.any(list);
+}

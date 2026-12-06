@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { env, sleep, warn } from "../util.ts";
+import { anySignal, env, getRunSignal, sleep, warn } from "../util.ts";
 
 export type Provider = "anthropic" | "opencode" | "deepseek" | "openai" | "proxy";
 
@@ -65,6 +65,11 @@ export function maxOutputTokens(): number {
   return Number.isFinite(n) && n > 0 ? Math.min(32_000, Math.round(n)) : 4096;
 }
 
+/** The request dies with the run or the upload that started it. */
+function requestSignal(extra?: AbortSignal): AbortSignal | undefined {
+  return anySignal(extra, getRunSignal());
+}
+
 async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
   let last: unknown;
   for (let i = 0; i < attempts; i++) {
@@ -72,6 +77,7 @@ async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
       return await fn();
     } catch (err) {
       last = err;
+      if ((err as Error).name === "AbortError" || getRunSignal()?.aborted) throw err;
       const message = String((err as Error).message ?? "");
       const retryable = /\b(429|500|502|503|504|overloaded|timeout)\b/i.test(message);
       if (!retryable || i === attempts - 1) throw err;
@@ -81,7 +87,12 @@ async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
   throw last;
 }
 
-export async function chat(system: string, user: string, maxTokens = maxOutputTokens()): Promise<ChatResult> {
+export async function chat(
+  system: string,
+  user: string,
+  maxTokens = maxOutputTokens(),
+  opts: { signal?: AbortSignal } = {},
+): Promise<ChatResult> {
   const p = provider();
   if (!p) {
     throw new Error(
@@ -98,6 +109,7 @@ export async function chat(system: string, user: string, maxTokens = maxOutputTo
           "x-opencode-session": OPENCODE_SESSION,
         },
         body: JSON.stringify({ system, user, maxTokens }),
+        signal: requestSignal(opts.signal),
       }),
     );
     if (!res.ok) throw new Error(`llm proxy HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
@@ -107,7 +119,7 @@ export async function chat(system: string, user: string, maxTokens = maxOutputTo
 
   const call = (budget: number): Promise<ChatResult> =>
     p === "anthropic"
-      ? anthropic(system, user, model, budget)
+      ? anthropic(system, user, model, budget, opts.signal)
       : p === "opencode"
         ? openAiCompatible({
             label: "opencode",
@@ -117,6 +129,7 @@ export async function chat(system: string, user: string, maxTokens = maxOutputTo
             system,
             user,
             maxTokens: budget,
+            signal: opts.signal,
             extraHeaders: {
               "user-agent": "jobpilot/0.1",
               "x-opencode-session": OPENCODE_SESSION,
@@ -132,6 +145,7 @@ export async function chat(system: string, user: string, maxTokens = maxOutputTo
               system,
               user,
               maxTokens: budget,
+              signal: opts.signal,
             })
           : openAiCompatible({
               label: "openai",
@@ -141,6 +155,7 @@ export async function chat(system: string, user: string, maxTokens = maxOutputTo
               system,
               user,
               maxTokens: budget,
+              signal: opts.signal,
             });
 
   // Reasoning models can spend the whole budget thinking and answer with
@@ -168,6 +183,7 @@ async function anthropic(
   user: string,
   model: string,
   maxTokens: number,
+  extraSignal?: AbortSignal,
 ): Promise<ChatResult> {
   const res = await withRetry(() =>
     fetch("https://api.anthropic.com/v1/messages", {
@@ -187,7 +203,7 @@ async function anthropic(
         system,
         messages: [{ role: "user", content: user }],
       }),
-      signal: AbortSignal.timeout(120_000),
+      signal: anySignal(AbortSignal.timeout(120_000), extraSignal, getRunSignal()),
     }),
   );
   if (!res.ok) throw new Error(`anthropic HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
@@ -218,6 +234,7 @@ async function openAiCompatible(opts: {
   system: string;
   user: string;
   maxTokens: number;
+  signal?: AbortSignal;
   extraHeaders?: Record<string, string>;
   reportsCost?: boolean;
 }): Promise<ChatResult> {
@@ -230,6 +247,7 @@ async function openAiCompatible(opts: {
         authorization: `Bearer ${opts.apiKey}`,
         ...(opts.extraHeaders ?? {}),
       },
+      signal: anySignal(AbortSignal.timeout(120_000), opts.signal, getRunSignal()),
       body: JSON.stringify({
         model: opts.model,
         max_tokens: opts.maxTokens,
@@ -239,7 +257,6 @@ async function openAiCompatible(opts: {
           { role: "user", content: opts.user },
         ],
       }),
-      signal: AbortSignal.timeout(120_000),
     }),
   );
   if (!res.ok) {
