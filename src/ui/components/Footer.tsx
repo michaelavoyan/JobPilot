@@ -37,7 +37,7 @@ export function Footer({ version }: { version?: string }) {
           Privacy
         </button>
         <a
-          href="https://github.com/michaelavoyan"
+          href="https://github.com/michaelavoyan/JobPilot"
           target="_blank"
           rel="noreferrer noopener"
           aria-label="GitHub"
