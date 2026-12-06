@@ -32,7 +32,9 @@ export function FieldStep() {
         </>
       ) : (
         <p className="note">
-          Add your CV; the search target and its tracks are derived from it.
+          {state.data?.profile
+            ? "The target is planned when you run."
+            : "Add your CV; the search target and its tracks are derived from it."}
         </p>
       ))}
       {error && <p className="note bad">Last plan attempt: {error}</p>}

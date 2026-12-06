@@ -25,7 +25,8 @@ track exclusion contained in one of its own include phrases dropped. Plans are
 written to `config/run-plan.json` and a new one is generated on every run; the
 stored plan is both the run's input and its audit record.
 
-The same call is made at CV upload, so a fresh page has a target immediately.
+The plan is built at the start of a run, not at CV upload: an upload is one
+model call (the extraction), and the target is decided when it is first needed.
 
 A second call audits the exclusions: given the CV, the field and the current
 list, the model adds the phrases it missed — corporate IT and MIS, support and
@@ -66,8 +67,7 @@ start. Upload a CV first; that is the only source of a target.
 
 - Non-deterministic: two runs can produce different plans; the stored plan is
   the only record of what ran.
-- Cost: two plan calls per run and per CV upload (plan, then exclusion audit),
-  plus scoring.
+- Cost: two plan calls per run (plan, then exclusion audit), plus scoring.
 - A wrong plan can be corrected only by uploading a better CV or editing
   `run-plan.json`; there is no selector.
 - Israel market configuration (country, currency, cities) is still code.
