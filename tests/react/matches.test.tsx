@@ -97,11 +97,24 @@ test("a minimum of zero is honoured rather than replaced", async () => {
   });
 });
 
-test("an empty directory is named as the cause of no matches", async () => {
+test("nothing collected is named as the cause of no matches", async () => {
+  fakeServer({
+    jobs: [],
+    boards: 0,
+    state: { stats: { jobs: 0, active: 0, scored: 0, decisions: 0, rejects: 0 } },
+  });
+  renderWithClient(<App />);
+
+  expect(await screen.findByText(/Nothing collected yet/)).toBeTruthy();
+});
+
+test("a retired directory with postings is not called empty", async () => {
+  // Boards can be switched off while their postings stay in the database.
   fakeServer({ jobs: [], boards: 0 });
   renderWithClient(<App />);
 
-  expect(await screen.findByText(/No companies in the directory/)).toBeTruthy();
+  expect(await screen.findByText("No matches at 65% fit or above")).toBeTruthy();
+  expect(screen.queryByText(/Nothing collected yet/)).toBeNull();
 });
 
 test("a dead server is reported instead of an empty list", async () => {

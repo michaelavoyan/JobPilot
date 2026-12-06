@@ -54,7 +54,9 @@ export function Matches() {
     (job) => job.score < min && job.score >= nearFloor,
   );
 
-  const boards = state.data?.boards ?? 0;
+  // The directory is not what the reader sees: a board may be retired while its
+  // postings remain. Count what was collected, not how many feeds are enabled.
+  const collected = state.data?.stats.jobs ?? 0;
   let hint = "";
   if (jobs.isError) {
     // A dead server must not look like "no matches": say what happened.
@@ -63,8 +65,8 @@ export function Matches() {
     const matches = jobs.data.total;
     if (matches) {
       hint = `${matches.toLocaleString("en-US")} match${matches === 1 ? "" : "es"}`;
-    } else if (boards === 0) {
-      hint = "No companies in the directory — run discovery or import a plan.";
+    } else if (collected === 0) {
+      hint = "Nothing collected yet — press Find jobs to read the directory.";
     } else {
       hint = `No matches at ${min}% fit or above`;
     }
