@@ -10,12 +10,11 @@ import { ProgressPanel } from "../ProgressPanel.tsx";
 
 const ACCEPT = ".pdf,.docx,.md,.markdown";
 
-/** The upload runs three model calls; say which one is running. */
+/** One model call, so the panel ends when the profile is saved. */
 const CV_STEPS = [
   "Analyzing your file",
   "Understanding your experience",
-  "Choosing where to look",
-  "Saving your target",
+  "Saving your profile",
 ];
 
 export function CvStep() {
@@ -115,6 +114,10 @@ export function CvStep() {
       ) : debug ? (
         <p id="cvStatus" className="note">
           {status}
+        </p>
+      ) : upload.data ? (
+        <p id="cvStatus" className="note">
+          CV ready
         </p>
       ) : null}
       <ProgressPanel
