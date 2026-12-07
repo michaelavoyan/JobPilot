@@ -18,6 +18,9 @@ import { renderProfileYaml, writeProfile } from "../src/engine/profile/write.ts"
 import type { Job } from "../src/engine/types.ts";
 
 const PORT = 7791;
+// The screenshot is the product a visitor gets, not the owner's diagnostics.
+process.env.SHOT_DEBUG ??= "0";
+
 const BASE = `http://127.0.0.1:${PORT}`;
 const TRACK = "b_senior_em";
 
@@ -196,28 +199,42 @@ try {
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await page.waitForSelector('[role="dialog"]');
   await page.getByRole("button", { name: "Skip" }).click();
-  await page.waitForSelector("details.settings");
 
-  await page.setInputFiles('input[accept*="zip"]', zipPath);
+  // Seed through the real import route: owner builds hide the Settings control
+  // that would otherwise carry the demo data.
+  const base64 = readFileSync(zipPath).toString("base64");
+  const status = await page.evaluate(async (payload) => {
+    const binary = atob(payload);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const file = new File([bytes], "demo.zip", { type: "application/zip" });
+    const response = await fetch("/api/import", { method: "POST", body: file });
+    return response.status;
+  }, base64);
+  if (status !== 200) throw new Error(`demo import failed: HTTP ${status}`);
+  await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForSelector(".job", { timeout: 30_000 });
   await page.waitForSelector("#learning", { timeout: 30_000 });
   await page.waitForTimeout(800);
 
-  // A demo key keeps the capture from advertising a broken setup; no request
-  // is made until Find jobs is pressed.
+  // Per-user builds have Settings and need a demo key so the capture does not
+  // advertise a broken setup; owner builds hide the section entirely. The
+  // deployed site is owner mode, and the README image should look like it.
   const settings = page.locator("details.settings");
-  if ((await settings.getAttribute("open")) === null) {
-    await settings.locator("summary").click();
-  }
-  await page.selectOption("#provider", "deepseek");
-  await page.fill('input[aria-label="Model"]', "deepseek-chat");
-  await page.press('input[aria-label="Model"]', "Tab");
-  await page.fill('input[aria-label="AI key"]', "demo-key");
-  await page.press('input[aria-label="AI key"]', "Tab");
-  await page.waitForTimeout(700);
-  if ((await settings.getAttribute("open")) !== null) {
-    await settings.locator("summary").click();
-    await page.waitForTimeout(200);
+  if (await settings.count()) {
+    if ((await settings.getAttribute("open")) === null) {
+      await settings.locator("summary").click();
+    }
+    await page.selectOption("#provider", "deepseek");
+    await page.fill('input[aria-label="Model"]', "deepseek-chat");
+    await page.press('input[aria-label="Model"]', "Tab");
+    await page.fill('input[aria-label="AI key"]', "demo-key");
+    await page.press('input[aria-label="AI key"]', "Tab");
+    await page.waitForTimeout(700);
+    if ((await settings.getAttribute("open")) !== null) {
+      await settings.locator("summary").click();
+      await page.waitForTimeout(200);
+    }
   }
 
   await page.screenshot({ path: resolve("docs/screenshot.png") });
