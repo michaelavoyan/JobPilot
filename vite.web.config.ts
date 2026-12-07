@@ -24,7 +24,8 @@ function debugRoute(): Plugin {
     server.middlewares.use((req, res, next) => {
       if ((req.url ?? "").split("?")[0] !== "/debug") return next();
       res.setHeader("content-type", "application/json");
-      res.end(JSON.stringify({ debug: true }));
+      // The docs screenshot must show what a visitor sees: SHOT_DEBUG=0.
+      res.end(JSON.stringify({ debug: process.env.SHOT_DEBUG !== "0" }));
     });
   };
   return { name: "jobpilot-debug", configureServer: install, configurePreviewServer: install };
