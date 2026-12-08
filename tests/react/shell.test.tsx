@@ -23,7 +23,7 @@ test("the footer names the author and links out", async () => {
 });
 
 const footerPrivacy = () =>
-  within(screen.getByRole("contentinfo")).getByRole("button", { name: "Privacy" });
+  within(screen.getByRole("contentinfo")).getByRole("button", { name: "Privacy notice" });
 
 test("the footer opens the privacy notice", async () => {
   fakeServer();

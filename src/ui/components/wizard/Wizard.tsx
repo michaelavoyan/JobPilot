@@ -3,20 +3,18 @@ import { CvStep } from "./CvStep.tsx";
 import { FieldStep } from "./FieldStep.tsx";
 import { InterestsStep } from "./InterestsStep.tsx";
 import { MarketStep } from "./MarketStep.tsx";
-import { SettingsPanel } from "../SettingsPanel.tsx";
 
 /**
- * The five things a search needs, in the order a person decides them.
- * No step numbers: the order is the page, not a checklist.
+ * The things a search needs, in the order a person decides them. Settings live
+ * behind the header's button, not in the flow of the search.
  */
-export function Wizard({ settingsOn = true }: { settingsOn?: boolean }) {
+export function Wizard() {
   return (
     <section className="wizard">
       <CvStep />
       <FieldStep />
       <MarketStep />
       <InterestsStep />
-      {settingsOn && <SettingsPanel />}
       <SearchRun />
     </section>
   );

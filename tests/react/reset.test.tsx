@@ -9,7 +9,7 @@ test("clearing local data asks first, then calls the reset and keeps the rest", 
   renderWithClient(<App />);
   await screen.findByText(/Find jobs/);
 
-  fireEvent.click(screen.getByRole("button", { name: "Data" }));
+  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
   fireEvent.click(screen.getByRole("button", { name: "Clear data" }));
   expect(screen.getByRole("heading", { name: "Clear all data" })).toBeTruthy();
   expect(server.calls.some((call) => call.url.includes("/api/reset"))).toBe(false);
@@ -24,7 +24,7 @@ test("confirming clears everything and says it cannot be undone", async () => {
   renderWithClient(<App />);
   await screen.findByText(/Find jobs/);
 
-  fireEvent.click(screen.getByRole("button", { name: "Data" }));
+  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
   fireEvent.click(screen.getByRole("button", { name: "Clear data" }));
   expect(screen.getByText(/It cannot be undone/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Clear everything" }));

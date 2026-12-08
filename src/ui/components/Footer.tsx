@@ -63,7 +63,7 @@ export function Footer({ version }: { version?: string }) {
       </div>
       <div className="links">
         <button type="button" className="footer-button" onClick={openPrivacy}>
-          Privacy
+          Privacy notice
         </button>
       </div>
     </footer>

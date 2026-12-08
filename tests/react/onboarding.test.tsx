@@ -91,6 +91,7 @@ test("the footer can bring it back after it was dismissed", async () => {
   await screen.findByText("Mobile Team Lead");
   expect(screen.queryByRole("dialog")).toBeNull();
 
+  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
   fireEvent.click(screen.getByRole("button", { name: "Show welcome" }));
   expect(await screen.findByRole("dialog")).toBeTruthy();
 
