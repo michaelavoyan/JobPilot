@@ -167,10 +167,12 @@ test("a plan round-trips through the config directory", () => {
   }
 });
 
-test("a prose first reply is retried once", async () => {
+test("a prose first reply is retried with a larger budget", async () => {
   let calls = 0;
-  const plan = await planRun(profile, market, capabilities, async () => {
+  const budgets: number[] = [];
+  const plan = await planRun(profile, market, capabilities, async (_system, _user, maxTokens) => {
     calls++;
+    budgets.push(maxTokens);
     return {
       text:
         calls === 1
@@ -182,6 +184,7 @@ test("a prose first reply is retried once", async () => {
     };
   });
   assert.equal(calls, 3, "plan, retry, exclusion audit");
+  assert.ok(budgets[1] > budgets[0], "the retry buys more room");
   assert.equal(plan.field.id, "platform_engineering");
 });
 

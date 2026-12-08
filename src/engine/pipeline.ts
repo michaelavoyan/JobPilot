@@ -467,6 +467,7 @@ export async function runAll(
     stopIfCancelled(d.signal);
     // Plan this run with the model before touching the directory. A failure
     // keeps the previous plan; the run is not blocked by a bad reply.
+    let planFailed: string | null = null;
     try {
       const profile = d.loadProfile();
       const market = d.loadMarket();
@@ -491,8 +492,18 @@ export async function runAll(
       // A stop is not a plan failure: the previous plan is still the right one,
       // and "signal is aborted" must never reach the page as a planner error.
       if (isRunAbort(d.signal, err)) throw err;
-      warn(`run plan not generated: ${(err as Error).message}`);
-      setMeta(db, "plan.error", `${new Date().toISOString()} ${(err as Error).message}`);
+      planFailed = (err as Error).message;
+      warn(`run plan not generated: ${planFailed}`);
+      setMeta(db, "plan.error", `${new Date().toISOString()} ${planFailed}`);
+    }
+
+    // Without a plan there is no target. Falling back to the legacy catalog
+    // crashed on a tracks file that no longer has a field's tracks; say so
+    // instead, and do not spend a collection on a search nobody defined.
+    if (!loadPlan()) {
+      throw new Error(
+        `no plan — the run needs a target${planFailed ? `: ${planFailed}` : ""}`,
+      );
     }
 
     lap("plan");

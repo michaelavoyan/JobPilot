@@ -224,7 +224,7 @@ export async function planRun(
     const retry: ChatResult = await chatFn(
       `${SYSTEM}\nReturn ONLY the JSON object. No prose, no fences. Keep it compact: 8 title phrases per list, briefs under 200 characters.`,
       user,
-      9216,
+      16_384,
     );
     try {
       plan = parsePlan(retry.text, capabilities);

@@ -68,6 +68,28 @@ async function withConfig<T>(dir: string, fn: () => Promise<T>): Promise<T> {
   }
 }
 
+const samplePlan: RunPlan = {
+  version: 1,
+  createdAt: "2026-12-06T00:00:00.000Z",
+  field: { id: "it", label: "Hi-Tech", context: "", excludeTitles: [] },
+  tracks: [
+    {
+      key: "b",
+      label: "B",
+      enabled: true,
+      weight: 1,
+      order: 1,
+      brief: "Engineering management",
+      title_include: ["manager"],
+      title_exclude: [],
+    },
+  ],
+  filters: { locationPolicy: "", seniorityPolicy: "", payPolicy: "" },
+  sources: ["greenhouse"],
+  discovery: { queries: [] },
+};
+
+
 test("collect reads companies from the directory, not a file", async () => {
   const dir = quietConfigDir();
   const db = open(":memory:");
@@ -209,6 +231,7 @@ test("a full run collects, scores and digests in order", async () => {
 
   const summary = await withConfig(dir, async () =>
     runAll(db, {
+      plan: async () => samplePlan,
       collect: async () => ({
         jobs: [job("a", "Engineering Manager")],
         errors: [],
@@ -455,6 +478,7 @@ test("a failed run is recorded before the error is rethrown", async () => {
     () =>
       withConfig(dir, async () =>
         runAll(db, {
+      plan: async () => samplePlan,
           collect: async () => {
             throw new Error("network down");
           },
@@ -510,6 +534,7 @@ test("a run can grow the directory before collecting", async () => {
   const summary = await withEnv({ DISCOVER_ON_RUN: "1", DISCOVER_LIMIT: "5" }, () =>
     withConfig(dir, async () =>
       runAll(db, {
+      plan: async () => samplePlan,
         discoverFromList: async (options) => {
           skipSeen = options?.skip;
           return {
@@ -545,6 +570,7 @@ test("a second run does not probe the same companies again", async () => {
     withEnv({ DISCOVER_ON_RUN: "1" }, () =>
       withConfig(dir, async () =>
         runAll(db, {
+      plan: async () => samplePlan,
           discoverFromList: async () => ({
             names: 1,
             probed: 1,
@@ -565,6 +591,7 @@ test("a second run does not probe the same companies again", async () => {
   await withEnv({ DISCOVER_ON_RUN: "1" }, () =>
     withConfig(dir, async () =>
       runAll(db, {
+      plan: async () => samplePlan,
         discoverFromList: async (options) => {
           skipSeen = options?.skip;
           return { names: 0, probed: 0, hits: [], checked: [], errors: [] };
@@ -600,26 +627,6 @@ test("a stopped run is told apart from a planner failure", () => {
   assert.equal(isRunAbort(undefined, new Error("no model key")), false, "a real failure");
 });
 
-const samplePlan: RunPlan = {
-  version: 1,
-  createdAt: "2026-12-06T00:00:00.000Z",
-  field: { id: "it", label: "Hi-Tech", context: "", excludeTitles: [] },
-  tracks: [
-    {
-      key: "b",
-      label: "B",
-      enabled: true,
-      weight: 1,
-      order: 1,
-      brief: "Engineering management",
-      title_include: ["manager"],
-      title_exclude: [],
-    },
-  ],
-  filters: { locationPolicy: "", seniorityPolicy: "", payPolicy: "" },
-  sources: ["greenhouse"],
-  discovery: { queries: [] },
-};
 
 test("a plan is reused while the CV and the market are unchanged", async () => {
   const dir = quietConfigDir();
@@ -675,4 +682,28 @@ test("a run does not let the plan narrow the adapters", async () => {
   });
 
   assert.equal(args, 3, "collection receives companies, market and database, no allow-list");
+});
+
+test("a run with no plan stops before collecting", async () => {
+  const dir = quietConfigDir();
+  const db = open(":memory:");
+  let collected = false;
+
+  await withConfig(dir, async () => {
+    await assert.rejects(
+      () =>
+        runAll(db, {
+          plan: (async () => {
+            throw new Error("the planner returned no JSON");
+          }) as never,
+          collect: (async () => {
+            collected = true;
+            return { jobs: [], errors: [], perSource: {} };
+          }) as never,
+        }),
+      /no plan/,
+    );
+  });
+
+  assert.equal(collected, false, "no target means no collection");
 });
