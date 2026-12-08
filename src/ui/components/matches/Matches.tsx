@@ -9,17 +9,23 @@ import { HiddenPanel } from "../hidden/HiddenPanel.tsx";
 import { LearningPanel } from "../learning/LearningPanel.tsx";
 import { JobCard } from "./JobCard.tsx";
 
-/** 0 is a valid threshold, so a default must never swallow it. */
-function normalise(raw: string): number {
+/**
+ * An empty field means "no floor": every scored posting is shown, best first.
+ * A default number would decide for the user how much of their market to hide.
+ */
+function normalise(raw: string): number | null {
+  if (!raw.trim()) return null;
   const value = Number(raw);
-  if (!Number.isFinite(value)) return 65;
+  if (!Number.isFinite(value)) return null;
   return Math.min(100, Math.max(0, Math.round(value)));
 }
+
+const draftOf = (min: number | null): string => (min === null ? "" : String(min));
 
 export function Matches() {
   const min = useFilterStore((state) => state.min);
   const setMin = useFilterStore((state) => state.setMin);
-  const [draft, setDraft] = useState(String(min));
+  const [draft, setDraft] = useState(draftOf(min));
   // A run replaces these cards when it finishes; until then they are the
   // previous answer, so they stay readable but clearly not current.
   const running = useRunStore((state) => state.status === "running");
@@ -28,7 +34,7 @@ export function Matches() {
   const stale = running || uploading || outdated;
   // Merely outdated results are still browsable; only live work locks the controls.
   const locked = running || uploading;
-  useEffect(() => setDraft(String(min)), [min]);
+  useEffect(() => setDraft(draftOf(min)), [min]);
 
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
   const jobs = useQuery({
@@ -39,20 +45,21 @@ export function Matches() {
 
   const commit = (raw: string) => {
     const next = normalise(raw);
-    setDraft(String(next));
+    setDraft(draftOf(next));
     setMin(next);
   };
 
-  const nearFloor = Math.max(0, min - 10);
+  const nearFloor = min === null ? 0 : Math.max(0, min - 10);
   const near = useQuery({
     queryKey: keys.jobs(nearFloor),
     queryFn: () => api.getJobs(nearFloor, 100),
-    enabled: min > 0,
+    enabled: min !== null && min > 0,
     placeholderData: (previous) => previous,
   });
-  const nearJobs = (near.data?.jobs ?? []).filter(
-    (job) => job.score < min && job.score >= nearFloor,
-  );
+  const nearJobs =
+    min === null
+      ? []
+      : (near.data?.jobs ?? []).filter((job) => job.score < min && job.score >= nearFloor);
 
   // The directory is not what the reader sees: a board may be retired while its
   // postings remain. Count what was collected, not how many feeds are enabled.
@@ -63,10 +70,14 @@ export function Matches() {
     hint = "Could not reach the server. Is it still running?";
   } else if (jobs.data) {
     const matches = jobs.data.total;
-    if (matches) {
-      hint = `${matches.toLocaleString("en-US")} match${matches === 1 ? "" : "es"}`;
-    } else if (collected === 0) {
+    if (collected === 0) {
       hint = "Nothing collected yet — press Find jobs to read the directory.";
+    } else if (min === null) {
+      hint = matches
+        ? `${matches.toLocaleString("en-US")} posting${matches === 1 ? "" : "s"}, best fit first`
+        : "No postings to show — all of them are hidden or unscored.";
+    } else if (matches) {
+      hint = `${matches.toLocaleString("en-US")} match${matches === 1 ? "" : "es"} at ${min}% fit or above`;
     } else {
       hint = `No matches at ${min}% fit or above`;
     }
@@ -98,15 +109,18 @@ export function Matches() {
               max="100"
               className="tiny"
               value={draft}
+              placeholder="any"
               onChange={(event) => setDraft(event.target.value)}
               onBlur={(event) => commit(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") commit(event.currentTarget.value);
               }}
             />
-            <span className="tiny-unit" aria-hidden="true">
-              %
-            </span>
+            {draft.trim() !== "" && (
+              <span className="tiny-unit" aria-hidden="true">
+                %
+              </span>
+            )}
           </span>
           <button
             type="button"
@@ -129,7 +143,7 @@ export function Matches() {
         ))}
       </div>
 
-      {min > 0 && nearJobs.length > 0 && (
+      {min !== null && min > 0 && nearJobs.length > 0 && (
         <section className="near-misses">
           <h3>
             Near misses ({nearFloor}–{min - 1}% fit)
