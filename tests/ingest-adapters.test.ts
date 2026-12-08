@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { enabledSourceNames } from "../src/engine/ingest/index.ts";
 import assert from "node:assert/strict";
 import { ashby } from "../src/engine/ingest/ashby.ts";
 import { greenhouse } from "../src/engine/ingest/greenhouse.ts";
@@ -291,4 +292,21 @@ test("HiBob reads a tenant with the company header", async () => {
   } finally {
     globalThis.fetch = real;
   }
+});
+
+test("the plan narrows the adapters a run may use", () => {
+  const market = {
+    country: "IL",
+    sources: {
+      greenhouse: { enabled: true },
+      lever: { enabled: true },
+      remoteok: { enabled: true },
+      ashby: { enabled: false },
+    },
+  } as never;
+
+  assert.deepEqual(enabledSourceNames(market), ["greenhouse", "lever", "remoteok"]);
+  assert.deepEqual(enabledSourceNames(market, ["lever", "ashby"]), ["lever"], "disabled stays disabled");
+  assert.deepEqual(enabledSourceNames(market, ["lever"]), ["lever"], "the plan narrows");
+  assert.deepEqual(enabledSourceNames(market, []), ["greenhouse", "lever", "remoteok"], "an empty plan list does not empty the run");
 });
