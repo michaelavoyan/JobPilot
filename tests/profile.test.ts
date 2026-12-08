@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { docxText, normalizeProfile, readCv } from "../src/engine/profile/extract.ts";
+import { docxText, extractProfile, normalizeProfile, readCv } from "../src/engine/profile/extract.ts";
 import { strToU8, zipSync } from "fflate";
 import { profilePath, renderProfileYaml, writeProfile } from "../src/engine/profile/write.ts";
 import { configDir, setConfigDir } from "../src/engine/util.ts";
@@ -204,4 +204,46 @@ test("a text PDF is parsed by the real parser", async () => {
 test("a PDF with no text layer is refused, not turned into an empty profile", async () => {
   const path = fileURLToPath(new URL("./fixtures/scanned.pdf", import.meta.url));
   await assert.rejects(() => readCv(path), /scanned PDF/);
+});
+
+test("a truncated extraction reply is retried with a larger budget", async () => {
+  const budgets: (number | undefined)[] = [];
+  const profile = await extractProfile(
+    "Jane Doe, 19 years, engineering leader.".repeat(20),
+    undefined,
+    (async (_system: string, _user: string, maxTokens?: number) => {
+      budgets.push(maxTokens);
+      return budgets.length === 1
+        ? { text: '{"name":"Jane Doe","experience":{"total_', model: "m", tokensIn: 1, tokensOut: 4000, finishReason: "length" }
+        : {
+            text: JSON.stringify({ name: "Jane Doe", experience: { total_years: 19, management_years: 9 } }),
+            model: "m",
+            tokensIn: 1,
+            tokensOut: 300,
+            finishReason: "stop",
+          };
+    }) as never,
+  );
+
+  assert.equal(budgets.length, 2);
+  assert.equal(budgets[1], 8192, "the retry buys room");
+  assert.equal(profile.name, "Jane Doe");
+});
+
+test("a reply that is never usable names the finish reason", async () => {
+  await assert.rejects(
+    () =>
+      extractProfile(
+        "Jane Doe, 19 years.".repeat(20),
+        undefined,
+        (async () => ({
+          text: "",
+          model: "m",
+          tokensIn: 1,
+          tokensOut: 0,
+          finishReason: "length",
+        })) as never,
+      ),
+    /finish length.*\(empty\)/,
+  );
 });

@@ -158,6 +158,7 @@ Return ONLY a JSON object of this shape:
 export async function extractProfile(
   cvText: string,
   signal?: AbortSignal,
+  chatFn: typeof chat = chat,
 ): Promise<ExtractedProfile> {
   const body = cvText.slice(0, MAX_CV_CHARS);
   const truncated = cvText.length > MAX_CV_CHARS;
@@ -173,8 +174,15 @@ export async function extractProfile(
     .join("\n");
 
   let feedback = "";
+  let lastReason = "empty";
+  let lastStart = "";
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await chat(SYSTEM, user + feedback, undefined, { signal });
+    // A second attempt buys room: a reply that ran out of budget was truncated
+    // mid-JSON, and the fix is more output tokens plus a tighter instruction.
+    const budget = attempt === 0 ? undefined : 8_192;
+    const res = await chatFn(SYSTEM, user + feedback, budget, { signal });
+    lastReason = res.finishReason ?? "?";
+    lastStart = res.text.trim().slice(0, 120);
     const payload = extractJson(res.text);
     if (payload) {
       const normalized = normalizeProfile(payload);
@@ -182,10 +190,14 @@ export async function extractProfile(
       feedback = "\n\nThe previous reply was missing name or experience.total_years. Both are required.";
       continue;
     }
-    feedback = "\n\nThe previous reply was not valid JSON. Return only the JSON object.";
+    feedback =
+      "\n\nReturn only the JSON object, no prose and no fences. Keep every list to at most 12 entries.";
   }
 
-  throw new Error("could not extract a profile from this CV — the model did not return usable JSON");
+  throw new Error(
+    `could not extract a profile from this CV — the model did not return usable JSON ` +
+      `(finish ${lastReason}; reply starts: ${lastStart || "(empty)"})`,
+  );
 }
 
 /** Coerce whatever the model returned into the profile shape. Unknown keys are
