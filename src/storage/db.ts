@@ -868,7 +868,7 @@ export function recordBoardYield(
     "INSERT OR REPLACE INTO board_yield (ats, ident, at, fetched, eligible, matched) VALUES (?, ?, ?, ?, ?, ?)",
   );
   const recent = db.prepare(
-    "SELECT eligible FROM board_yield WHERE ats = ? AND ident = ? ORDER BY at DESC LIMIT ?",
+    "SELECT fetched FROM board_yield WHERE ats = ? AND ident = ? ORDER BY at DESC LIMIT ?",
   );
   const retire = db.prepare("UPDATE boards SET enabled = 0 WHERE ats = ? AND ident = ?");
 
@@ -890,11 +890,10 @@ export function recordBoardYield(
       rows.push({ ats: board.ats, ident: board.ident, name: board.name, fetched, eligible, matched });
 
       if (options.scored && board.enabled) {
-        const history = recent.all(board.ats, board.ident, keep) as { eligible: number }[];
-        if (
-          history.length >= keep &&
-          history.every((h) => Number(h.eligible) === 0)
-        ) {
+        // A dead feed retires; a board that keeps returning postings is only
+        // quiet, and retiring it deletes the employer from every future run.
+        const history = recent.all(board.ats, board.ident, keep) as { fetched: number }[];
+        if (history.length >= keep && history.every((h) => Number(h.fetched) === 0)) {
           retire.run(board.ats, board.ident);
           retired.push(board.name);
         }
