@@ -81,7 +81,6 @@ h1 { font-size: 17px; margin: 0; }
 .header-actions {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
 }
-.header-actions .ghost { font-size: 12px; padding: 5px 10px; }
 .pills { display: flex; gap: 8px; flex-wrap: wrap; }
 .pills:empty { display: none; }
 .pill {
