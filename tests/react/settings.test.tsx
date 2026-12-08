@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { SettingsFields } from "../../src/ui/components/SettingsPanel.tsx";
+import { describeDiscovery } from "../../src/ui/components/RunControls.tsx";
 import App from "../../src/ui/App.tsx";
 import { renderWithClient } from "./helpers.tsx";
 import { fakeServer } from "./server.ts";
@@ -121,4 +122,48 @@ test("owner mode has no key section at all", async () => {
   expect(screen.queryByText("Model and search")).toBeNull();
   expect(screen.queryByLabelText("Model")).toBeNull();
   expect(screen.queryByLabelText("AI key")).toBeNull();
+});
+
+class FakeStream {
+  static last: FakeStream | null = null;
+  listeners: Record<string, ((event: { data: string }) => void)[]> = {};
+  onerror: (() => void) | null = null;
+  readonly url: string;
+  closed = false;
+  constructor(url: string) {
+    this.url = url;
+    FakeStream.last = this;
+  }
+  addEventListener(type: string, listener: (event: { data: string }) => void) {
+    (this.listeners[type] ??= []).push(listener);
+  }
+  close() {
+    this.closed = true;
+  }
+}
+
+test("finding companies starts a full sweep and closes the panel", async () => {
+  fakeServer({ state: { discovery: { configured: true } } });
+  vi.stubGlobal("EventSource", FakeStream);
+  FakeStream.last = null;
+  renderWithClient(<App />);
+  await screen.findByText(/Find jobs/);
+
+  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+  fireEvent.click(screen.getByRole("button", { name: "Find more companies" }));
+
+  const stream = FakeStream.last as unknown as FakeStream;
+  expect(stream.url).toContain("action=discover-web");
+  expect(stream.url).toContain("bands=1-20,21-100");
+  expect(screen.queryByRole("heading", { name: "Settings" })).toBeNull();
+});
+
+test("a sweep reports companies, not postings", () => {
+  expect(
+    describeDiscovery({
+      code: 0,
+      summary: { added: 3, matchedRoles: 40 } as never,
+    }),
+  ).toBe("3 new companies · 40 roles in your field");
+  expect(describeDiscovery({ code: 1, summary: null })).toBe("Discovery failed — see the log.");
 });

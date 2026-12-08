@@ -1,5 +1,9 @@
 import { useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client.ts";
+import { useRunStream } from "../hooks/useRunStream.ts";
+import { keys } from "../state/queries.ts";
+import { describeDiscovery } from "./RunControls.tsx";
 import { useOnboardingStore } from "../state/onboarding.ts";
 import { usePrivacyStore } from "../state/privacy.ts";
 import { useThemeStore, type Theme } from "../theme.ts";
@@ -24,6 +28,10 @@ export function SettingsDialog({
   const [busy, setBusy] = useState<"export" | "import" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
+  const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
+  const { run, status } = useRunStream();
+  const searching = status === "running";
+  const canDiscover = Boolean(state.data?.discovery.configured);
   const theme = useThemeStore((store) => store.theme);
   const setTheme = useThemeStore((store) => store.set);
 
@@ -75,6 +83,31 @@ export function SettingsDialog({
               <SettingsFields />
             </>
           )}
+
+          <h3>Companies</h3>
+          <p className="note">
+            The directory is the employers JobPilot reads. A full sweep searches
+            every city in the market — hundreds of queries against your search
+            key — and keeps the companies whose boards carry roles in your tracks.
+          </p>
+          <div className="data-actions">
+            <button
+              type="button"
+              className="ghost"
+              disabled={searching || !canDiscover}
+              onClick={() => {
+                onClose();
+                run(
+                  "/api/run?action=discover-web&bands=1-20,21-100",
+                  "Looking for companies…",
+                  describeDiscovery,
+                );
+              }}
+            >
+              {searching ? "Searching…" : "Find more companies"}
+            </button>
+          </div>
+          {!canDiscover && <p className="note">No search key is configured.</p>}
 
           <h3>Appearance</h3>
           <div className="theme-choices" role="radiogroup" aria-label="Appearance">

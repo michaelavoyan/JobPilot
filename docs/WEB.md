@@ -122,6 +122,15 @@ The React UI is unchanged. A worker hosts the engine and answers the same
 implementation. The browser's `fetch` and `EventSource` are bridged to that
 worker in `src/web/bridge.ts`.
 
+## Companies
+
+**Settings → Companies → Find more companies** runs the full market sweep on
+demand: every city in the market against the six ATS domains, hundreds of
+queries, which is why it is a button and not a side effect of a run. It uses
+the plan's tracks to accept a board, reports how many companies it added and
+how many roles they carry, and the run panel shows its progress. The automatic
+top-up stays: weekly, or hourly while the directory has fewer than ten boards.
+
 ## Appearance
 
 **Settings → Appearance** offers **System**, **Light** and **Dark**. The choice

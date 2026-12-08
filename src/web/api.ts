@@ -44,7 +44,7 @@ import {
   loadProfile,
   loadTracks,
 } from "../engine/config.ts";
-import { fieldsTitleMatcher } from "../engine/filter/title.ts";
+import { fieldTitleMatcher, fieldsTitleMatcher } from "../engine/filter/title.ts";
 import { hardFilter } from "../engine/filter/rules.ts";
 import { initConfig } from "../engine/setup.ts";
 import { loadPlan, plannedProfile } from "../engine/plan.ts";
@@ -335,12 +335,18 @@ export class Backend {
         const bands = parseBands(parsed.searchParams.get("bands") ?? "1-20,21-100");
         const market = loadMarket();
 
-        // Boards are accepted for the roles they have in the profile's field;
-        // a page without a profile falls back to counting every role.
+        // Boards are accepted for the roles they have in the run plan's tracks;
+        // without a plan the legacy catalog decides, and a page with neither
+        // falls back to counting every role.
         let titles: ((title: string) => boolean) | undefined;
         try {
-          const profile = loadProfile();
-          titles = fieldsTitleMatcher(fieldsForProfile(profile), loadTracks(), market);
+          const plan = loadPlan();
+          if (plan) {
+            titles = fieldTitleMatcher(plan.field, plan.tracks, market);
+          } else {
+            const profile = loadProfile();
+            titles = fieldsTitleMatcher(fieldsForProfile(profile), loadTracks(), market);
+          }
         } catch {
           titles = undefined;
         }
