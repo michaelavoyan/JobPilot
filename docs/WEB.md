@@ -61,7 +61,8 @@ the caller's address is in `DEBUG_IPS`. See [`PROXY.md`](./PROXY.md).
 
 The page has no company management, and it does not need one. Before a run
 collects, `discoverIfDue` tops the directory up: when the last look was more than
-seven days ago it searches for company career pages with the configured search
+seven days ago — or more than an hour ago while the directory has fewer than ten
+boards — it searches for company career pages with the configured search
 key, probes each board and keeps those with roles in the chosen fields. It
 covers every municipal city in the market — 78 cities × six ATS domains plus one country
 query each, 474 queries for Israel — unless the run plan supplied its own
