@@ -44,7 +44,7 @@ plan. The merged list is shown under **What** when diagnostics are on.
 | Scoring prompt | plan field label and context; plan track briefs |
 | Learning scope | plan tracks |
 | Automatic discovery | plan field/track matcher and plan queries, when present |
-| Sources | plan selection among implemented adapters |
+| Sources | plan selection, narrowed further by the market's enabled adapters |
 
 ## What remains deterministic
 

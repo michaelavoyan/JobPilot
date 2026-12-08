@@ -146,7 +146,8 @@ export async function runCollect(
     warn('Run: npm run discover-web -- --bands "1-20"');
   }
 
-  const { jobs, errors, perSource } = await d.collect(companies, market, db);
+  // The plan names the adapters the run may use; without one the market does.
+  const { jobs, errors, perSource } = await d.collect(companies, market, db, loadPlan()?.sources);
   const { inserted, updated, rescored } = upsertJobs(db, jobs);
 
   log(`collected ${jobs.length} postings from ${Object.keys(perSource).length} source(s)`);

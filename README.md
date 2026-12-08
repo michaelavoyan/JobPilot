@@ -26,14 +26,16 @@ and explained. No keyword lists to maintain, no filters to tune.
 
 | | Step | What happens |
 |---|---|---|
-| 1 | **Plan** | The model reads the CV and decides the field, the tracks, the roles to exclude, the sources and the queries. |
-| 2 | **Discover** | A web search finds company careers pages on six ATS platforms. The directory grows by itself. |
+| 1 | **Plan** | The model reads the CV and decides the field, the tracks, the roles to exclude, the adapters and the queries. The plan is reused until the CV or the market changes. |
+| 2 | **Discover** | With a search key, a web search finds company careers pages on six ATS platforms. The directory grows by itself; without a key, only the global RemoteOK feed is read. |
 | 3 | **Filter** | Free checks drop the wrong place, level and function before any model call. Every rejection is recorded. |
-| 4 | **Score** | What survives is scored 0–100% against your profile, with the reasons in plain words. |
-| 5 | **Learn** | Every **Applied** and **Skip** becomes calibration: the next run is scored against your own decisions. |
+| 4 | **Score** | What survives is scored 0–100 against your profile, with the reasons in plain words. |
+| 5 | **Learn** | Your **Applied** and **Skip** decisions become calibration: the next run is scored against your own choices. |
 
-The plan is the model's, not a config file. There is no field catalog, no
-keyword list and no scoring formula in the code.
+The plan is the model's, not a config file: no field catalog and no keyword
+list. The scoring rubric is prose in the prompt, and the model decides each
+number; the code carries out the plan and applies the gates that need no
+judgement.
 
 ## 🔎 Where the jobs come from
 
@@ -85,6 +87,9 @@ Then, on the page:
 3. Choose your country.
 4. Press **Find jobs**.
 
+A search key is optional: with one, the directory is discovered from the six
+ATS platforms; without one, only the global RemoteOK feed is read.
+
 To build: `npm run build:web`, then serve `dist/web` from a host that sets
 `Cross-Origin-Opener-Policy: same-origin` and
 `Cross-Origin-Embedder-Policy: require-corp`. Details in
@@ -133,8 +138,8 @@ Everything else lives in [`docs/`](docs): storage, server, deployment, secrets,
 the React page and the trunk-based workflow.
 
 ```bash
-npm test          # build, type-check, 449 Node tests
-npm run test:ui   # 73 component tests
+npm test          # type-check, then the Node suite
+npm run test:ui   # the component tests
 npm run test:web  # the site in a real browser
 ```
 
