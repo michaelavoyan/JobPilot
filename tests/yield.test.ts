@@ -193,9 +193,15 @@ test("a pruned board can be revived by name or wholesale", () => {
   assert.equal(listBoards(db).length, 2);
 });
 
-test("a board with an old good score is not retired for being quiet", () => {
+test("a board with an old good score is not retired while it keeps fetching", () => {
   const db = dbWithBoards();
-  seedDead(db, "greenhouse", "b", 13);
+  // Thirteen prior runs that returned postings: a live feed, not a dead one.
+  const live = db.prepare(
+    "INSERT INTO board_yield (ats, ident, at, fetched, eligible, matched) VALUES (?, ?, ?, 6, 0, 0)",
+  );
+  for (let i = 0; i < 13; i++) {
+    live.run("greenhouse", "b", new Date(Date.now() - (13 - i) * 86_400_000).toISOString());
+  }
   upsertJobs(db, [job("b1", "Beta")]);
   saveScores(db, [{ jobId: "b1", track: "b", score: 90, reasons: [], flags: [] }], "m", "h");
   // The score belongs to an earlier run, not this one.
