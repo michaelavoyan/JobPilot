@@ -28,6 +28,17 @@ export function rejectLabel(reason: string): string {
   return detail ? `${label}: ${detail}` : label;
 }
 
+/** A discovery sweep reports companies, not postings. */
+export function describeDiscovery(done: RunDone): string {
+  if (done.error === "cancelled") return "Stopped.";
+  if (done.code !== 0) return "Discovery failed — see the log.";
+  const summary = done.summary;
+  const added = summary?.added ?? 0;
+  const roles = summary?.matchedRoles ?? 0;
+  const companies = `${added.toLocaleString("en-US")} new compan${added === 1 ? "y" : "ies"}`;
+  return roles ? `${companies} · ${roles.toLocaleString("en-US")} roles in your field` : companies;
+}
+
 /** Runs are minutes long; say how many. */
 function took(seconds?: number | null): string {
   if (!seconds || seconds < 1) return "";
