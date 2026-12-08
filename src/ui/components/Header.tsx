@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client.ts";
 import { useOnboardingStore } from "../state/onboarding.ts";
 import { keys } from "../state/queries.ts";
+import { DataDialog } from "./DataDialog.tsx";
 
-export function Header() {
+export function Header({ settingsOn = true }: { settingsOn?: boolean }) {
   const state = useQuery({
     queryKey: keys.state,
     queryFn: api.getState,
@@ -11,6 +13,7 @@ export function Header() {
   });
 
   const openOnboarding = useOnboardingStore((store) => store.open);
+  const [showData, setShowData] = useState(false);
   const data = state.data;
   const file = data?.profile?.cvFile ?? "";
   const subtitle = !data
@@ -41,10 +44,14 @@ export function Header() {
             <span className="pill bad">Could not reach the server — is it running?</span>
           )}
         </div>
+        <button type="button" className="ghost" onClick={() => setShowData(true)}>
+          Data
+        </button>
         <button type="button" className="ghost" onClick={openOnboarding}>
           Show welcome
         </button>
       </div>
+      {showData && <DataDialog ownerMode={!settingsOn} onClose={() => setShowData(false)} />}
     </header>
   );
 }
