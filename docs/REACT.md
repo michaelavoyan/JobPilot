@@ -83,6 +83,7 @@ src/
       Toast.tsx
       RunControls.tsx      Find jobs and the live run status
       ProgressPanel.tsx    stage-by-stage panel for a run and a CV read
+      DataDialog.tsx       export, import, clear and privacy, from the header
       wizard/              Cv, Field, Market, Interests
       matches/             Matches, JobCard
       hidden/              HiddenPanel, HiddenRow

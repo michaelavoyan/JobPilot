@@ -15,7 +15,7 @@ export default function App({
 }) {
   return (
     <>
-      <Header />
+      <Header settingsOn={settingsOn} />
       <main>
         <Wizard settingsOn={settingsOn} />
         <Matches />

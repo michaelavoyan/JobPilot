@@ -31,9 +31,9 @@ and writes `jobpilot.onboarded.v1` to localStorage when finished or skipped.
 The setup step follows the key mode. Per-user mode tells the visitor to open
 **Settings** and add a key; owner mode says the site already supplies the AI and
 search keys and lists only the CV, the market and **Find jobs**. The last step
-also differs: per-user points at **Export data** in Settings for a backup,
-owner mode says clearing site data deletes everything, because Settings — and
-with it export — is not rendered.
+also differs: per-user points at **Data** in the header for a backup, owner mode
+says clearing site data deletes everything, because Settings is not rendered
+(the **Data** panel is, in both modes).
 
 **Show welcome** in the top-right header opens it again at any time. Clearing
 site data also brings it back.
@@ -83,7 +83,7 @@ for coverage.
 | profile, market, tracks | YAML files in a virtual filesystem mirrored to IndexedDB |
 | settings and API keys | `/config/settings.json`, IndexedDB |
 | runs, digests, reports | virtual files; visible only through export |
-| backups | not files: **Export data** produces a zip |
+| backups | not files: **Data → Export data** produces a zip |
 
 `navigator.storage.persist()` is requested at boot, but browsers may still
 evict. **Export before clearing site data.** The export contains the database
@@ -91,11 +91,11 @@ and the YAML config; it deliberately excludes API keys.
 
 ## Starting over
 
-**Clear data** in the footer deletes everything this browser holds — the CV, the
-job history, scores, decisions, notes, keys and settings — after a confirmation
-that says so. It removes the OPFS database and config, the IndexedDB mirror, the
+**Data → Clear data** in the header deletes everything this browser holds — the
+CV, the job history, scores, decisions, notes, keys and settings — after a
+confirmation that says so. It removes the OPFS database and config, the IndexedDB mirror, the
 onboarding flags and any cached response, then reloads on the welcome screen. It
-cannot be undone; **Export data** first if you want a copy.
+cannot be undone; **Data → Export data** first if you want a copy.
 
 ## Privacy notice
 

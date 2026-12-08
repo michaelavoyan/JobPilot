@@ -109,7 +109,7 @@ export function Matches() {
               max="100"
               className="tiny"
               value={draft}
-              placeholder="any"
+              placeholder="%"
               onChange={(event) => setDraft(event.target.value)}
               onBlur={(event) => commit(event.target.value)}
               onKeyDown={(event) => {

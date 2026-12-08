@@ -325,3 +325,5 @@ button.danger {
 }
 button.danger:hover:not(:disabled) { background: #d93a40; border-color: #d93a40; }
 button.danger:disabled { opacity: .5; cursor: progress; }
+
+.data-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

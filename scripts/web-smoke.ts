@@ -257,6 +257,7 @@ try {
   );
 
   // The reset wipes this browser: the CV is gone and the welcome returns.
+  await page.getByRole("button", { name: "Data" }).click();
   await page.getByRole("button", { name: "Clear data" }).click();
   await page.getByRole("button", { name: "Clear everything" }).click();
   await page.waitForSelector('[role="dialog"]', { timeout: 90_000 });

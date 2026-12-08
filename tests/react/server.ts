@@ -101,6 +101,13 @@ export function fakeServer(options: Options = {}) {
 
       if (url.includes("/api/state")) return json(server.state);
       if (url.includes("/api/reset")) return json({ ok: true });
+      if (url.includes("/api/export")) {
+        return new Response(new Blob(["zip"], { type: "application/zip" }), {
+          status: 200,
+          headers: { "content-type": "application/zip" },
+        });
+      }
+      if (url.includes("/api/import")) return json({ ok: true });
 
       if (url.includes("/api/jobs")) {
         if (server.failJobs) throw new Error("offline");

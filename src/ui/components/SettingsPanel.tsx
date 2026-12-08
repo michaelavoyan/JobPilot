@@ -21,7 +21,6 @@ export function SettingsPanel() {
 
   const current = settings.data;
   const [open, setOpen] = useState(true);
-  const importInput = useRef<HTMLInputElement>(null);
   const envInput = useRef<HTMLInputElement>(null);
   const [envNote, setEnvNote] = useState<{ text: string; bad?: boolean } | null>(null);
   const [provider, setProvider] = useState<string>(current?.provider ?? "deepseek");
@@ -43,18 +42,6 @@ export function SettingsPanel() {
     setGoogleCx(current.googleCx ?? "");
   }, [current]);
 
-  const exportData = useMutation({
-    mutationFn: api.exportData,
-    onSuccess: (blob) => {
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "jobpilot-backup.zip";
-      link.click();
-      URL.revokeObjectURL(url);
-    },
-  });
-
   const importEnv = async (file: File) => {
     const result = parseEnv(await file.text());
     if (!result.used.length) {
@@ -74,11 +61,6 @@ export function SettingsPanel() {
         }),
     });
   };
-
-  const importData = useMutation({
-    mutationFn: api.importData,
-    onSuccess: () => window.location.reload(),
-  });
 
   const persist = (overrides: Record<string, string> = {}) => {
     const payload = {
@@ -181,22 +163,6 @@ export function SettingsPanel() {
         )}
 
         <div className="inline">
-          <button
-            type="button"
-            className="ghost"
-            disabled={exportData.isPending}
-            onClick={() => exportData.mutate()}
-          >
-            Export data
-          </button>
-          <button
-            type="button"
-            className="ghost"
-            disabled={importData.isPending}
-            onClick={() => importInput.current?.click()}
-          >
-            Import data
-          </button>
           <button type="button" className="ghost" onClick={() => envInput.current?.click()}>
             Import .env
           </button>
@@ -211,21 +177,6 @@ export function SettingsPanel() {
               if (file) await importEnv(file);
             }}
           />
-          <input
-            ref={importInput}
-            type="file"
-            accept=".zip,application/zip"
-            hidden
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (!file) return;
-              const agreed = window.confirm(
-                "Replace all local JobPilot data with this export? The current database will be overwritten.",
-              );
-              if (agreed) importData.mutate(file);
-            }}
-          />
         </div>
         {(save.isPending || save.isSuccess) && (
           <p className="note settings-status">{save.isPending ? "Saving…" : "Saved"}</p>
@@ -236,16 +187,10 @@ export function SettingsPanel() {
           removes them.
         </p>
         <p className="note">
-          Export before clearing site data. The export contains jobs, decisions and preferences;
-          API keys are not included.
+          Use <strong>Data</strong> in the header to export a copy, import one, or clear this
+          browser.
         </p>
         {save.isError && <p className="note bad">{(save.error as Error).message}</p>}
-        {exportData.isError && (
-          <p className="note bad">{(exportData.error as Error).message}</p>
-        )}
-        {importData.isError && (
-          <p className="note bad">{(importData.error as Error).message}</p>
-        )}
       </details>
     </div>
   );
