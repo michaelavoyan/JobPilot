@@ -11,11 +11,27 @@ import { configDir, setConfigDir, templatesDir } from "../src/engine/util.ts";
 
 test("discovery is due when configured and the week has passed", () => {
   const now = new Date("2026-12-03T12:00:00Z");
-  assert.equal(dueForDiscovery(undefined, now, true), true, "first run, whatever the directory holds");
-  assert.equal(dueForDiscovery(undefined, now, false), false, "no key, no queries");
-  assert.equal(dueForDiscovery(new Date(now.getTime() - 6 * 86_400_000).toISOString(), now, true), false);
-  assert.equal(dueForDiscovery(new Date(now.getTime() - 8 * 86_400_000).toISOString(), now, true), true);
-  assert.equal(dueForDiscovery("not a date", now, true), true);
+  const full = 40;
+  assert.equal(dueForDiscovery(undefined, now, true, full), true, "first run, whatever the directory holds");
+  assert.equal(dueForDiscovery(undefined, now, false, full), false, "no key, no queries");
+  assert.equal(
+    dueForDiscovery(new Date(now.getTime() - 6 * 86_400_000).toISOString(), now, true, full),
+    false,
+  );
+  assert.equal(
+    dueForDiscovery(new Date(now.getTime() - 8 * 86_400_000).toISOString(), now, true, full),
+    true,
+  );
+  assert.equal(dueForDiscovery("not a date", now, true, full), true);
+});
+
+test("a thin directory is due hourly, not weekly", () => {
+  const now = new Date("2026-12-03T12:00:00Z");
+  const hour = new Date(now.getTime() - 90 * 60_000).toISOString();
+  const recent = new Date(now.getTime() - 5 * 60_000).toISOString();
+  assert.equal(dueForDiscovery(hour, now, true, 3), true, "a thin directory retries after an hour");
+  assert.equal(dueForDiscovery(recent, now, true, 3), false, "but not on every run");
+  assert.equal(dueForDiscovery(hour, now, true, 40), false, "a full directory still waits a week");
 });
 
 test("a directory above ten boards still refreshes, because the timer was never written", async () => {

@@ -35,21 +35,25 @@ const RULES_KEY = "auto-discovery.rules";
 /**
  * Whether a run should spend search queries on the directory.
  *
- * The timer is the only gate. An earlier version also required fewer than ten
- * boards, which meant an install that already had a directory — every user of
- * the removed UI — never searched and never wrote a timer, so it could never
- * start. Growth is bounded by the query and board caps, not by the headcount.
+ * A healthy directory refreshes weekly. A thin one — fewer than ten boards —
+ * is due hourly instead: after a reset, or a first install, waiting a week for
+ * the next eight queries leaves the product with almost nothing to read. The
+ * hourly floor keeps a thin directory from spending queries on every run.
  */
+export const THIN_DIRECTORY = 10;
+
 export function dueForDiscovery(
   lastAt: string | undefined,
   now: Date,
   configured: boolean,
+  boards = Number.POSITIVE_INFINITY,
 ): boolean {
   if (!configured) return false;
   if (!lastAt) return true;
   const last = Date.parse(lastAt);
   if (!Number.isFinite(last)) return true;
-  return now.getTime() - last >= AUTO_DISCOVER.intervalDays * 86_400_000;
+  const intervalDays = boards < THIN_DIRECTORY ? 1 / 24 : AUTO_DISCOVER.intervalDays;
+  return now.getTime() - last >= intervalDays * 86_400_000;
 }
 
 export interface AutoDiscoverResult {
@@ -70,7 +74,7 @@ export async function discoverIfDue(
   const boards = listBoards(db, false);
   const rulesCurrent = getMeta(db, RULES_KEY) === AUTO_DISCOVER.rulesVersion;
   if (!rulesCurrent && !searchConfigured()) return null;
-  if (rulesCurrent && !dueForDiscovery(getMeta(db, META_KEY), now, searchConfigured())) {
+  if (rulesCurrent && !dueForDiscovery(getMeta(db, META_KEY), now, searchConfigured(), boards.length)) {
     return null;
   }
 
