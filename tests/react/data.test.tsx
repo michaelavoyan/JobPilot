@@ -17,15 +17,6 @@ test("the header opens one place for export, import, clearing and privacy", asyn
   }
 });
 
-test("owner mode says where the keys come from", async () => {
-  fakeServer();
-  renderWithClient(<App settingsOn={false} />);
-  await screen.findByText(/Find jobs/);
-
-  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-  expect(screen.getByText(/This deployment supplies the model and search keys/)).toBeTruthy();
-});
-
 test("export asks the server for the archive", async () => {
   const server = fakeServer();
   renderWithClient(<App />);

@@ -66,14 +66,11 @@ export function SettingsDialog({
       >
         <h2 id="settings-title">Settings</h2>
         <div className="onboarding-body">
-          <h3>Model and search</h3>
-          {ownerMode ? (
-            <p className="note">
-              This deployment supplies the model and search keys. There is nothing
-              to configure here.
-            </p>
-          ) : (
-            <SettingsFields />
+          {!ownerMode && (
+            <>
+              <h3>Model and search</h3>
+              <SettingsFields />
+            </>
           )}
 
           <h3>Your data</h3>

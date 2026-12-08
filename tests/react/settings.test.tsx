@@ -112,15 +112,13 @@ test("a field saves when it loses focus, with no save button", async () => {
   await waitFor(() => expect((key as HTMLInputElement).value).toBe(""));
 });
 
-test("owner mode explains the keys instead of showing fields", async () => {
+test("owner mode has no key section at all", async () => {
   fakeServer();
   renderWithClient(<App settingsOn={false} />);
   await screen.findByText("Mobile Team Lead");
 
   fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-  expect(
-    screen.getByText(/This deployment supplies the model and search keys/),
-  ).toBeTruthy();
+  expect(screen.queryByText("Model and search")).toBeNull();
   expect(screen.queryByLabelText("Model")).toBeNull();
   expect(screen.queryByLabelText("AI key")).toBeNull();
 });
