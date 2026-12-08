@@ -294,7 +294,7 @@ test("HiBob reads a tenant with the company header", async () => {
   }
 });
 
-test("the plan narrows the adapters a run may use", () => {
+test("every platform the market enables is read", () => {
   const market = {
     country: "IL",
     sources: {
@@ -305,8 +305,6 @@ test("the plan narrows the adapters a run may use", () => {
     },
   } as never;
 
+  // No allow-list argument exists: a run cannot be narrowed to one platform.
   assert.deepEqual(enabledSourceNames(market), ["greenhouse", "lever", "remoteok"]);
-  assert.deepEqual(enabledSourceNames(market, ["lever", "ashby"]), ["lever"], "disabled stays disabled");
-  assert.deepEqual(enabledSourceNames(market, ["lever"]), ["lever"], "the plan narrows");
-  assert.deepEqual(enabledSourceNames(market, []), ["greenhouse", "lever", "remoteok"], "an empty plan list does not empty the run");
 });

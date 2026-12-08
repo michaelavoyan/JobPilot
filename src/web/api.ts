@@ -320,6 +320,7 @@ export class Backend {
             errors: null,
             failure: null,
             seconds: result.seconds,
+            sources: result.sources,
           } satisfies RunSummary,
         });
         return;

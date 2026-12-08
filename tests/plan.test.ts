@@ -90,12 +90,16 @@ test("a planner reply becomes a validated plan", () => {
   assert.deepEqual(plan.tracks[0].level_tokens, ["manager", "lead"]);
   assert.deepEqual(plan.tracks[0].domain_tokens, ["platform"]);
   assert.deepEqual(plan.tracks[0].function_tokens, ["engineering", "development"]);
-  assert.deepEqual(plan.sources, ["greenhouse"], "unknown sources are removed");
+  assert.deepEqual(
+    plan.sources,
+    capabilities.sources,
+    "the adapters are the build's capabilities, not the model's choice",
+  );
   assert.equal(plan.discovery.queries.length, 8, "queries are capped");
   assert.equal(plan.filters.locationPolicy, "Israel only.");
 });
 
-test("a plan without a usable track or source is rejected", () => {
+test("a plan without a usable track is rejected", () => {
   assert.throws(() => parsePlan("{}", capabilities), /no field|no JSON/);
   assert.throws(
     () =>
@@ -109,18 +113,16 @@ test("a plan without a usable track or source is rejected", () => {
       ),
     /no usable track/,
   );
-  assert.throws(
-    () =>
-      parsePlan(
-        JSON.stringify({
-          field: { id: "x", label: "X" },
-          tracks: [{ key: "t", label: "T", title_include: ["a", "b"] }],
-          sources: ["unknown"],
-        }),
-        capabilities,
-      ),
-    /no available source/,
+  // A source the model invents changes nothing: the build's adapters are used.
+  const plan = parsePlan(
+    JSON.stringify({
+      field: { id: "x", label: "X" },
+      tracks: [{ key: "t", label: "T", title_include: ["a", "b"] }],
+      sources: ["unknown"],
+    }),
+    capabilities,
   );
+  assert.deepEqual(plan.sources, capabilities.sources);
 });
 
 test("the planner prompt carries the CV titles and the available sources", async () => {

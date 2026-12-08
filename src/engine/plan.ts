@@ -43,7 +43,7 @@ Return ONLY JSON:
  "field": {"id":"lower_snake","label":"...","context":"...","excludeTitles":["..."]},
  "tracks": [{"key":"lower_snake","label":"...","weight":1,"brief":"...","title_include":["..."],"title_exclude":["..."],"level_tokens":["..."],"domain_tokens":["..."],"function_tokens":["..."]}],
  "filters": {"locationPolicy":"...","seniorityPolicy":"...","payPolicy":"..."},
- "sources": ["..."],
+ "sources": ["<copy the provided list>"],
  "discovery": {"queries":["..."]}
 }
 
@@ -62,7 +62,7 @@ Rules:
 6. domain_tokens: the domain words (mobile, frontend, platform, data, r&d) in the market's languages.
 7. function_tokens: the words that prove a title belongs to this function at all (engineering, technology, software, development, r&d) in the market's languages. At least one track must have function_tokens and an empty domain_tokens list, so generic engineering leadership survives without admitting a senior title from another function such as finance, marketing or HR.
 8. filters describe the policy in one sentence each; they do not execute anything yet.
-9. sources: only names from the provided list.
+9. sources: copy the provided list unchanged; do not choose a subset.
 10. discovery.queries: at most 8 web queries that would surface employers' ATS pages.
 11. No company, product or brand names anywhere.`;
 
@@ -159,11 +159,10 @@ export function parsePlan(reply: string, capabilities: Capabilities): RunPlan {
   });
   if (!tracks.length) throw new Error("the plan has no usable track");
 
-  const chosen = list(parsed.sources, 40, 20);
-  const sources = chosen.length
-    ? chosen.filter((name) => capabilities.sources.includes(name))
-    : capabilities.sources;
-  if (!sources.length) throw new Error("the plan selected no available source");
+  // The adapters are capabilities, not a judgement: a model that lists one
+  // platform would silently skip the other six. The plan records every adapter
+  // the build implements, and collection reads them all.
+  const sources = [...capabilities.sources];
 
   const filters = (parsed.filters ?? {}) as Record<string, unknown>;
   const discovery = (parsed.discovery ?? {}) as Record<string, unknown>;

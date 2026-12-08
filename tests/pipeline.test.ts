@@ -659,20 +659,20 @@ test("a CV change asks the planner again", async () => {
   assert.equal(calls, 1);
 });
 
-test("a run hands the plan's adapters to the collector", async () => {
+test("a run does not let the plan narrow the adapters", async () => {
   const dir = quietConfigDir();
   const db = open(":memory:");
-  let allowed: string[] | undefined;
+  let args = 0;
 
   await withConfig(dir, async () => {
     await runAll(db, {
       plan: (async () => samplePlan) as never,
-      collect: (async (_companies, _market, _db, list?: string[]) => {
-        allowed = list;
+      collect: (async (...call: unknown[]) => {
+        args = call.length;
         return { jobs: [], errors: [], perSource: {} };
       }) as never,
     });
   });
 
-  assert.deepEqual(allowed, ["greenhouse"], "the plan's list reaches collection");
+  assert.equal(args, 3, "collection receives companies, market and database, no allow-list");
 });

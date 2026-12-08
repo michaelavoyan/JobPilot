@@ -29,25 +29,19 @@ export interface CollectResult {
   perSource: Record<string, number>;
 }
 
-/**
- * The adapters a run may use: those the market enables, narrowed to the plan's
- * selection when the plan named one. Without a plan the market decides.
- */
-export function enabledSourceNames(market: Market, allowed?: string[]): string[] {
-  return SOURCES.filter(
-    (source) =>
-      market.sources?.[source.name]?.enabled === true &&
-      (!allowed?.length || allowed.includes(source.name)),
-  ).map((source) => source.name);
+/** The adapters a run uses: every platform the market enables. */
+export function enabledSourceNames(market: Market): string[] {
+  return SOURCES.filter((source) => market.sources?.[source.name]?.enabled === true).map(
+    (source) => source.name,
+  );
 }
 
 export async function collect(
   companies: Company[],
   market: Market,
   db?: Db,
-  allowed?: string[],
 ): Promise<CollectResult> {
-  const names = enabledSourceNames(market, allowed);
+  const names = enabledSourceNames(market);
   const enabledSources = SOURCES.filter((source) => names.includes(source.name));
 
   const ctx: IngestCtx = {

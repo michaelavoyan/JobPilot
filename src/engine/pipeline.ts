@@ -146,8 +146,8 @@ export async function runCollect(
     warn('Run: npm run discover-web -- --bands "1-20"');
   }
 
-  // The plan names the adapters the run may use; without one the market does.
-  const { jobs, errors, perSource } = await d.collect(companies, market, db, loadPlan()?.sources);
+  // Every adapter the market enables is read; the plan cannot narrow it.
+  const { jobs, errors, perSource } = await d.collect(companies, market, db);
   const { inserted, updated, rescored } = upsertJobs(db, jobs);
 
   log(`collected ${jobs.length} postings from ${Object.keys(perSource).length} source(s)`);
@@ -433,6 +433,7 @@ export async function runAll(
   matches: number;
   digest?: string;
   seconds: number;
+  sources: number;
 }> {
   const d = withDeps(deps);
   const startedAt = nowIso();
@@ -457,6 +458,7 @@ export async function runAll(
   let errors: SourceError[] = [];
   let digestMatches = 0;
   let digestPath: string | undefined;
+  let sourcesRead: Record<string, number> = {};
 
   // Every HTTP call of this run reads the signal, so a stop cancels the request
   // in flight instead of waiting for the stage to finish.
@@ -534,6 +536,7 @@ export async function runAll(
     collected = c.fetched;
     inserted = c.inserted;
     errors = c.errors;
+    sourcesRead = c.perSource;
 
     stopIfCancelled(d.signal);
     const s = await runScore(db, {}, d);
@@ -610,5 +613,6 @@ export async function runAll(
     matches: digestMatches,
     digest: digestPath,
     seconds: (Date.now() - startedAtMs) / 1000,
+    sources: Object.keys(sourcesRead).length,
   };
 }

@@ -207,6 +207,8 @@ export interface RunSummary {
   errors: number | null;
   /** Wall-clock duration of the run, in seconds. */
   seconds?: number | null;
+  /** Adapters the run read, however many postings each returned. */
+  sources?: number | null;
   /** The class of search failure, when the run stopped. */
   failure: SearchFailure | null;
 }

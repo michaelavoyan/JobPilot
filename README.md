@@ -26,7 +26,7 @@ and explained. No keyword lists to maintain, no filters to tune.
 
 | | Step | What happens |
 |---|---|---|
-| 1 | **Plan** | The model reads the CV and decides the field, the tracks, the roles to exclude, the adapters and the queries. The plan is reused until the CV or the market changes. |
+| 1 | **Plan** | The model reads the CV and decides the field, the tracks, the roles to exclude and the queries. The plan is reused until the CV or the market changes. |
 | 2 | **Discover** | With a search key, a web search finds company careers pages on six ATS platforms. The directory grows by itself; without a key, only the global RemoteOK feed is read. |
 | 3 | **Filter** | Free checks drop the wrong place, level and function before any model call. Every rejection is recorded. |
 | 4 | **Score** | What survives is scored 0–100 against your profile, with the reasons in plain words. |
