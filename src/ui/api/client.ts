@@ -55,8 +55,8 @@ function postJson<T>(url: string, body: unknown): Promise<T> {
 export const api = {
   getState: (): Promise<StateResponse> => getJson("/api/state"),
 
-  getJobs: (min: number, limit = 500): Promise<JobsResponse> =>
-    getJson(`/api/jobs?min=${min}&limit=${limit}`),
+  getJobs: (min: number | null, limit = 500): Promise<JobsResponse> =>
+    getJson(`/api/jobs?min=${min ?? 0}&limit=${limit}`),
 
   getDecisions: (): Promise<DecisionsResponse> => getJson("/api/decisions"),
 

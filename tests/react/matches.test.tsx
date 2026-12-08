@@ -16,17 +16,19 @@ test("a card shows the score, the company and the two decisions", async () => {
   expect(screen.getByText("team size unspecified")).toBeTruthy();
   expect(screen.getByRole("button", { name: /Applied/ })).toBeTruthy();
   expect(screen.getByRole("button", { name: /Skip/ })).toBeTruthy();
-  expect(screen.getByText("1 match")).toBeTruthy();
+  expect(screen.getByText("1 posting, best fit first")).toBeTruthy();
 });
 
 test("a decision updates the match count", async () => {
   fakeServer();
   renderWithClient(<App />);
-  expect(await screen.findByText("1 match")).toBeTruthy();
+  expect(await screen.findByText("1 posting, best fit first")).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: /Skip/ }));
 
-  expect(await screen.findByText("No matches at 65% fit or above")).toBeTruthy();
+  expect(
+    await screen.findByText("No postings to show — all of them are hidden or unscored."),
+  ).toBeTruthy();
 });
 
 test("the apply link opens safely in a new tab", async () => {
@@ -67,9 +69,11 @@ test("a card shows one location and keeps the rest in the tooltip", async () => 
 test("changing the minimum asks the server for that threshold", async () => {
   const server = fakeServer();
   renderWithClient(<App />);
-  expect(await screen.findByText("1 match")).toBeTruthy();
+  expect(await screen.findByText("1 posting, best fit first")).toBeTruthy();
 
   const input = screen.getByLabelText("min fit");
+  // No floor is the default: the field is empty, not 65.
+  expect((input as HTMLInputElement).value).toBe("");
   fireEvent.change(input, { target: { value: "90" } });
   fireEvent.blur(input);
 
@@ -78,13 +82,13 @@ test("changing the minimum asks the server for that threshold", async () => {
       server.calls.some((call) => call.url.includes("/api/jobs") && call.url.includes("min=90")),
     ).toBe(true);
   });
-  expect(await screen.findByText("No matches at 90% fit or above")).toBeTruthy();
+  expect(await screen.findByText("1 match at 90% fit or above")).toBeTruthy();
 });
 
 test("a minimum of zero is honoured rather than replaced", async () => {
   const server = fakeServer();
   renderWithClient(<App />);
-  await screen.findByText("1 match");
+  await screen.findByText("1 posting, best fit first");
 
   const input = screen.getByLabelText("min fit");
   fireEvent.change(input, { target: { value: "0" } });
@@ -113,7 +117,9 @@ test("a retired directory with postings is not called empty", async () => {
   fakeServer({ jobs: [], boards: 0 });
   renderWithClient(<App />);
 
-  expect(await screen.findByText("No matches at 65% fit or above")).toBeTruthy();
+  expect(
+    await screen.findByText("No postings to show — all of them are hidden or unscored."),
+  ).toBeTruthy();
   expect(screen.queryByText(/Nothing collected yet/)).toBeNull();
 });
 

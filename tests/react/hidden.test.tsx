@@ -14,7 +14,7 @@ test("the hidden section is absent when nothing is hidden", async () => {
   fakeServer({ jobs: [] });
   const { container } = renderWithClient(<App />);
 
-  await screen.findByText("No matches at 65% fit or above");
+  await screen.findByText("No postings to show — all of them are hidden or unscored.");
   expect(container.querySelector("#hiddenBox")).toBeNull();
 });
 

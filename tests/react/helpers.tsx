@@ -3,12 +3,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import type { StateResponse } from "../../src/shared/api.ts";
 import { useDebugStore } from "../../src/ui/state/debug.ts";
+import { useFilterStore } from "../../src/ui/state/filter.ts";
 import { useResultsStore } from "../../src/ui/state/results.ts";
 
 export function renderWithClient(ui: ReactElement, options: { debug?: boolean } = {}) {
   // Diagnostics are on in tests unless a test asks for the visitor's view.
   useDebugStore.setState({ debug: options.debug ?? true });
   useResultsStore.setState({ outdated: false });
+  useFilterStore.setState({ min: null });
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
