@@ -12,6 +12,7 @@ test("the wizard walks through its three steps and finishes", () => {
   expect(screen.getByRole("heading", { name: "An AI search that learns you" })).toBeTruthy();
   expect(screen.getByText("1 of 3")).toBeTruthy();
   expect(screen.getByText(/The model makes every decision/)).toBeTruthy();
+  expect(screen.getByText(/best fit first/)).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: "Next" }));
   expect(screen.getByRole("heading", { name: "Set up in a few minutes" })).toBeTruthy();
@@ -25,6 +26,10 @@ test("the wizard walks through its three steps and finishes", () => {
   fireEvent.click(screen.getByRole("button", { name: "Next" }));
   expect(
     screen.getByRole("heading", { name: "Everything stays in this browser" }),
+  ).toBeTruthy();
+  expect(screen.getByText(/System, Light or Dark/)).toBeTruthy();
+  expect(
+    screen.getByText(/Export data/),
   ).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
 
@@ -43,7 +48,8 @@ test("owner mode does not send the visitor to Settings", () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Next" }));
   expect(screen.getByText(/supplies the keys and pays/)).toBeTruthy();
-  expect(screen.queryByText(/Export data/)).toBeNull();
+  // Export works in owner mode too: it lives in Settings, not in the hidden section.
+  expect(screen.getByText(/Export data/)).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: "Start using JobPilot" }));
   expect(done).toHaveBeenCalledTimes(1);
