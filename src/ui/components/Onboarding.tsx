@@ -6,8 +6,8 @@ import { useOnboardingStore } from "../state/onboarding.ts";
 import { keys } from "../state/queries.ts";
 
 /**
- * The setup step differs by key mode: owner-mode visitors cannot open Settings
- * because it is not rendered, and have no key to add.
+ * The setup step differs by key mode: per-user builds hold the keys in Settings,
+ * owner-mode deployments supply them and have nothing to configure.
  */
 function steps(settingsOn: boolean) {
   return [
@@ -16,7 +16,7 @@ function steps(settingsOn: boolean) {
       body: (
         <>
           <p><strong>The model makes every decision.</strong> It reads your CV and plans the search — the field, the tracks, the roles from another function, the companies and the queries. There is no keyword list to tune and no filter to set.</p>
-          <p>It scores every posting it finds against your background and says why. Mark a job Applied or Skip and the next run is scored against your own decisions: <strong>it improves as you use it.</strong></p>
+          <p>It reads companies' own career pages, scores every posting against your background and says why. Everything is listed best fit first; set a floor when you want a shorter list. Mark a job Applied or Skip and the next run is scored against your own decisions: <strong>it improves as you use it.</strong></p>
         </>
       ),
     },
@@ -25,7 +25,7 @@ function steps(settingsOn: boolean) {
           title: "Set up in a few minutes",
           body: (
             <ol>
-              <li>Open <strong>Settings</strong> and add your AI key. A search key is optional, and finds more companies.</li>
+              <li>Open <strong>Settings</strong> (top right) and add your AI key. A search key is optional, and finds more companies.</li>
               <li>Drop your CV as PDF, Word or Markdown.</li>
               <li>Choose your country.</li>
               <li>Press <strong>Find jobs</strong>. Mark each result Applied or Skip.</li>
@@ -36,7 +36,7 @@ function steps(settingsOn: boolean) {
           title: "Set up in a few minutes",
           body: (
             <>
-              <p>This site already supplies the AI and search keys. There is nothing to configure.</p>
+              <p>This site already supplies the AI and search keys. There is nothing to configure; <strong>Settings</strong> holds appearance and your data.</p>
               <ol>
                 <li>Drop your CV as PDF, Word or Markdown.</li>
                 <li>Choose your country.</li>
@@ -50,12 +50,12 @@ function steps(settingsOn: boolean) {
       body: settingsOn ? (
         <>
           <p>Your CV, jobs, decisions and keys are stored locally. There is no account and no JobPilot server.</p>
-          <p>Clearing site data deletes them, so use <strong>Export data</strong> in Settings for a backup. Your CV and job text go only to the model provider that reads them.</p>
+          <p><strong>Settings</strong> switches the theme — System, Light or Dark — and holds <strong>Export data</strong> and <strong>Clear data</strong>. Your CV and job text go only to the model provider that reads them.</p>
         </>
       ) : (
         <>
           <p>Your CV, jobs and decisions are stored locally. There is no account and no JobPilot database.</p>
-          <p>Clearing site data deletes them for good. Your CV and job text go only to the model provider that reads them; this site supplies the keys and pays for the requests.</p>
+          <p><strong>Settings</strong> switches the theme — System, Light or Dark — and holds <strong>Export data</strong> and <strong>Clear data</strong>. Your CV and job text go only to the model provider that reads them; this site supplies the keys and pays for the requests.</p>
         </>
       ),
     },

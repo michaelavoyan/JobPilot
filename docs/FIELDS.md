@@ -16,7 +16,8 @@ After a CV is read, one model call proposes a plan:
   token, so a senior title in another function — VP Finance, Director of
   Marketing — does not pass on its level word alone.
 - **filters** — location, seniority and pay policy, in prose
-- **sources** — which implemented adapters the run may use
+- **sources** — recorded as the adapters the build implements. The model cannot
+  choose a subset: a plan naming one platform would silently skip the other six
 - **discovery queries** — up to eight web queries
 
 The reply is validated: usable tracks only, 2–20 phrases per list, clamped
@@ -44,7 +45,7 @@ plan. The merged list is shown under **What** when diagnostics are on.
 | Scoring prompt | plan field label and context; plan track briefs |
 | Learning scope | plan tracks |
 | Automatic discovery | plan field/track matcher and plan queries, when present |
-| Sources | plan selection, narrowed further by the market's enabled adapters |
+| Sources | every adapter the market enables; the plan records them, it cannot narrow them |
 
 ## What remains deterministic
 

@@ -42,11 +42,14 @@ export function describeRun(done: RunDone, debug: boolean): string {
     const reason = (done.error ?? "").trim().replace(/^run failed:\s*/i, "");
     return reason ? `The run failed: ${reason.slice(0, 160)}` : "The run failed — try again.";
   }
-  if (!debug) return "Done. Your matches are on the right.";
   const summary = done.summary;
   if (!debug) {
     const seconds = took(summary?.seconds);
-    return `Done. Your matches are on the right.${seconds ? ` Took ${seconds}.` : ""}`;
+    const read =
+      summary?.sources && summary.collected
+        ? ` ${summary.collected.toLocaleString("en-US")} postings read from ${summary.sources} sources.`
+        : "";
+    return `Done.${read || " Your matches are on the right."}${seconds ? ` Took ${seconds}.` : ""}`;
   }
   if (!summary) return "Done. Your matches are on the right.";
   const parts: string[] = [];
@@ -55,8 +58,9 @@ export function describeRun(done: RunDone, debug: boolean): string {
   if (summary.eligible != null) parts.push(`${summary.eligible} passed the filters`);
   if (summary.scored != null) parts.push(`${summary.scored} scored`);
   const seconds = took(summary.seconds);
+  const sources = summary.sources ? ` · ${summary.sources} source${summary.sources === 1 ? "" : "s"}` : "";
   if (!parts.length) return "Done. Your matches are on the right.";
-  return parts.join(" · ") + (seconds ? ` · took ${seconds}` : "");
+  return parts.join(" · ") + sources + (seconds ? ` · took ${seconds}` : "");
 }
 
 const RUN_STEPS = [
