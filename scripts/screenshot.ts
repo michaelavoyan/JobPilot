@@ -190,6 +190,8 @@ const browser = await chromium.launch();
 const page = await browser.newPage({
   viewport: { width: 1440, height: 1200 },
   deviceScaleFactor: 1,
+  // The brand image is the dark theme, whatever the machine prefers.
+  colorScheme: "dark",
 });
 page.on("dialog", (dialog) => dialog.accept());
 

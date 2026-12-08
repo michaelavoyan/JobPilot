@@ -121,6 +121,13 @@ The React UI is unchanged. A worker hosts the engine and answers the same
 implementation. The browser's `fetch` and `EventSource` are bridged to that
 worker in `src/web/bridge.ts`.
 
+## Appearance
+
+**Settings → Appearance** offers **System**, **Light** and **Dark**. The choice
+is stored in `localStorage` (`jobpilot.theme.v1`), applied before the first
+render, and **System** follows the OS preference while the page is open. The
+light palette is a set of CSS variables; no rule is duplicated.
+
 ## Settings
 
 Settings saves when a field loses focus; there is no Save button. Selects save

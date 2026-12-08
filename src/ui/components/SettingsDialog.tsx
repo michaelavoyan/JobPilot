@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { api } from "../api/client.ts";
 import { useOnboardingStore } from "../state/onboarding.ts";
 import { usePrivacyStore } from "../state/privacy.ts";
+import { useThemeStore, type Theme } from "../theme.ts";
 import { ResetDialog } from "./ResetDialog.tsx";
 import { SettingsFields } from "./SettingsPanel.tsx";
 
@@ -23,6 +24,8 @@ export function SettingsDialog({
   const [busy, setBusy] = useState<"export" | "import" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
+  const theme = useThemeStore((store) => store.theme);
+  const setTheme = useThemeStore((store) => store.set);
 
   const exportData = async () => {
     setBusy("export");
@@ -66,15 +69,34 @@ export function SettingsDialog({
       >
         <h2 id="settings-title">Settings</h2>
         <div className="onboarding-body">
-          <h3>Model and search</h3>
-          {ownerMode ? (
-            <p className="note">
-              This deployment supplies the model and search keys. There is nothing
-              to configure here.
-            </p>
-          ) : (
-            <SettingsFields />
+          {!ownerMode && (
+            <>
+              <h3>Model and search</h3>
+              <SettingsFields />
+            </>
           )}
+
+          <h3>Appearance</h3>
+          <div className="theme-choices" role="radiogroup" aria-label="Appearance">
+            {(
+              [
+                ["system", "System"],
+                ["light", "Light"],
+                ["dark", "Dark"],
+              ] as [Theme, string][]
+            ).map(([value, label]) => (
+              <label key={value} className="theme-choice">
+                <input
+                  type="radio"
+                  name="appearance"
+                  value={value}
+                  checked={theme === value}
+                  onChange={() => setTheme(value)}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
 
           <h3>Your data</h3>
           <p className="note">

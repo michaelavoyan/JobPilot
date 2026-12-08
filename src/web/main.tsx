@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import App from "../ui/App.tsx";
 import { useDebugStore } from "../ui/state/debug.ts";
+import { initTheme } from "../ui/theme.ts";
 import { createQueryClient } from "../ui/state/queries.ts";
 import { APP_VERSION, SETTINGS_ON } from "./build.ts";
 import { installBridge } from "./bridge.ts";
@@ -28,6 +29,7 @@ async function loadDebug(): Promise<void> {
   }
 }
 void loadDebug();
+initTheme();
 
 createRoot(container).render(
   <StrictMode>
