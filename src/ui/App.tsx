@@ -17,7 +17,7 @@ export default function App({
     <>
       <Header settingsOn={settingsOn} />
       <main>
-        <Wizard settingsOn={settingsOn} />
+        <Wizard />
         <Matches />
       </main>
       <Footer version={version} />

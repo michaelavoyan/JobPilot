@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { SettingsPanel } from "../../src/ui/components/SettingsPanel.tsx";
+import { SettingsFields } from "../../src/ui/components/SettingsPanel.tsx";
 import App from "../../src/ui/App.tsx";
 import { renderWithClient } from "./helpers.tsx";
 import { fakeServer } from "./server.ts";
@@ -42,7 +42,7 @@ test("a .env file fills the settings and saves them", async () => {
     }),
   );
 
-  renderWithClient(<SettingsPanel />);
+  renderWithClient(<SettingsFields />);
   await screen.findByLabelText("Model");
 
   const content = "LLM_MODEL=deepseek-chat\nDEEPSEEK_API_KEY=sk-test\nSERPER_API_KEY=serper-test\n";
@@ -93,7 +93,7 @@ test("a field saves when it loses focus, with no save button", async () => {
     }),
   );
 
-  renderWithClient(<SettingsPanel />);
+  renderWithClient(<SettingsFields />);
   const loaded = screen.getByLabelText("Model") as HTMLInputElement;
   await waitFor(() => expect(loaded.value).toBe("existing-model"));
   expect(screen.queryByRole("button", { name: "Save settings" })).toBeNull();
@@ -112,12 +112,15 @@ test("a field saves when it loses focus, with no save button", async () => {
   await waitFor(() => expect((key as HTMLInputElement).value).toBe(""));
 });
 
-test("owner mode hides Settings and its fields", async () => {
+test("owner mode explains the keys instead of showing fields", async () => {
   fakeServer();
   renderWithClient(<App settingsOn={false} />);
   await screen.findByText("Mobile Team Lead");
 
-  expect(screen.queryByText("Settings")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+  expect(
+    screen.getByText(/This deployment supplies the model and search keys/),
+  ).toBeTruthy();
   expect(screen.queryByLabelText("Model")).toBeNull();
   expect(screen.queryByLabelText("AI key")).toBeNull();
 });

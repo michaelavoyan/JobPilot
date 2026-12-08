@@ -78,12 +78,12 @@ src/
     components/
       Header.tsx           title, status, replay welcome
       Footer.tsx           copyright, version, Privacy, GitHub/LinkedIn/Medium
-      SettingsPanel.tsx    keys (autosaved), .env import, export/import
+      SettingsPanel.tsx    the key fields (autosaved) and .env import
       Privacy.tsx          your-data notice, opened from the CV step and footer
       Toast.tsx
       RunControls.tsx      Find jobs and the live run status
       ProgressPanel.tsx    stage-by-stage panel for a run and a CV read
-      DataDialog.tsx       export, import, clear and privacy, from the header
+      SettingsDialog.tsx   keys, data (export/import/clear) and the tour
       wizard/              Cv, Field, Market, Interests
       matches/             Matches, JobCard
       hidden/              HiddenPanel, HiddenRow

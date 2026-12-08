@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client.ts";
-import { useOnboardingStore } from "../state/onboarding.ts";
 import { keys } from "../state/queries.ts";
-import { DataDialog } from "./DataDialog.tsx";
+import { SettingsDialog } from "./SettingsDialog.tsx";
 
 export function Header({ settingsOn = true }: { settingsOn?: boolean }) {
   const state = useQuery({
@@ -12,8 +11,7 @@ export function Header({ settingsOn = true }: { settingsOn?: boolean }) {
     refetchInterval: 20_000,
   });
 
-  const openOnboarding = useOnboardingStore((store) => store.open);
-  const [showData, setShowData] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const data = state.data;
   const file = data?.profile?.cvFile ?? "";
   const subtitle = !data
@@ -44,14 +42,13 @@ export function Header({ settingsOn = true }: { settingsOn?: boolean }) {
             <span className="pill bad">Could not reach the server — is it running?</span>
           )}
         </div>
-        <button type="button" className="ghost" onClick={() => setShowData(true)}>
-          Data
-        </button>
-        <button type="button" className="ghost" onClick={openOnboarding}>
-          Show welcome
+        <button type="button" className="ghost" onClick={() => setShowSettings(true)}>
+          Settings
         </button>
       </div>
-      {showData && <DataDialog ownerMode={!settingsOn} onClose={() => setShowData(false)} />}
+      {showSettings && (
+        <SettingsDialog ownerMode={!settingsOn} onClose={() => setShowSettings(false)} />
+      )}
     </header>
   );
 }

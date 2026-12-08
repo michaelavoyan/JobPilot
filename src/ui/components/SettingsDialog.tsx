@@ -1,14 +1,16 @@
 import { useRef, useState } from "react";
 import { api } from "../api/client.ts";
+import { useOnboardingStore } from "../state/onboarding.ts";
 import { usePrivacyStore } from "../state/privacy.ts";
 import { ResetDialog } from "./ResetDialog.tsx";
+import { SettingsFields } from "./SettingsPanel.tsx";
 
 /**
- * The one place for the data itself: a copy out, a copy in, and starting over.
- * It lives in the header because the footer is below the fold on a long list,
- * and because owner mode hides Settings, where export used to be.
+ * One settings surface for both key modes: the keys when this build has them,
+ * the data in either case, and the tour. Owner mode explains that the site
+ * supplies the keys instead of hiding the section.
  */
-export function DataDialog({
+export function SettingsDialog({
   onClose,
   ownerMode,
 }: {
@@ -17,6 +19,7 @@ export function DataDialog({
 }) {
   const importInput = useRef<HTMLInputElement>(null);
   const openPrivacy = usePrivacyStore((store) => store.open);
+  const openWelcome = useOnboardingStore((store) => store.open);
   const [busy, setBusy] = useState<"export" | "import" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
@@ -55,27 +58,37 @@ export function DataDialog({
   return (
     <div className="onboarding-backdrop" onClick={onClose}>
       <div
-        className="onboarding data"
+        className="onboarding settings-dialog"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="data-title"
+        aria-labelledby="settings-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 id="data-title">Your data</h2>
+        <h2 id="settings-title">Settings</h2>
         <div className="onboarding-body">
-          <p>
+          <h3>Model and search</h3>
+          {ownerMode ? (
+            <p className="note">
+              This deployment supplies the model and search keys. There is nothing
+              to configure here.
+            </p>
+          ) : (
+            <SettingsFields />
+          )}
+
+          <h3>Your data</h3>
+          <p className="note">
             Everything JobPilot knows lives in this browser. A copy is the only
             backup; starting over deletes the rest.
           </p>
-          {ownerMode && (
-            <p className="note">
-              This deployment supplies the model and search keys; there is no
-              Settings section to configure them.
-            </p>
-          )}
           {error && <p className="bad">{error}</p>}
           <div className="data-actions">
-            <button type="button" className="ghost" disabled={busy !== null} onClick={() => void exportData()}>
+            <button
+              type="button"
+              className="ghost"
+              disabled={busy !== null}
+              onClick={() => void exportData()}
+            >
               {busy === "export" ? "Exporting…" : "Export data"}
             </button>
             <button
@@ -86,11 +99,13 @@ export function DataDialog({
             >
               {busy === "import" ? "Importing…" : "Import data"}
             </button>
-            <button type="button" className="ghost" disabled={busy !== null} onClick={() => setResetting(true)}>
+            <button
+              type="button"
+              className="ghost"
+              disabled={busy !== null}
+              onClick={() => setResetting(true)}
+            >
               Clear data
-            </button>
-            <button type="button" className="ghost" onClick={openPrivacy}>
-              Privacy notice
             </button>
           </div>
           <input
@@ -105,6 +120,23 @@ export function DataDialog({
               if (file) void importFile(file);
             }}
           />
+
+          <h3>About</h3>
+          <div className="data-actions">
+            <button type="button" className="ghost" onClick={openPrivacy}>
+              Privacy notice
+            </button>
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => {
+                onClose();
+                openWelcome();
+              }}
+            >
+              Show welcome
+            </button>
+          </div>
         </div>
         <div className="onboarding-actions">
           <span className="onboarding-progress" />
@@ -113,13 +145,7 @@ export function DataDialog({
           </button>
         </div>
       </div>
-      {resetting && (
-        <ResetDialog
-          onClose={() => {
-            setResetting(false);
-          }}
-        />
-      )}
+      {resetting && <ResetDialog onClose={() => setResetting(false)} />}
     </div>
   );
 }

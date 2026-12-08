@@ -158,7 +158,8 @@ try {
   await page.waitForSelector('[role="dialog"]');
   await page.getByRole("button", { name: "Skip" }).click();
   // Per-user mode has Settings; owner mode hides it and calls the proxy.
-  if (await page.locator("details.settings").count()) {
+  await page.getByRole("button", { name: "Settings" }).click();
+  if (await page.locator("#provider").count()) {
     await page.selectOption("#provider", "deepseek");
     await page.fill('input[aria-label="Model"]', "deepseek-chat");
     await page.press('input[aria-label="Model"]', "Tab");
@@ -166,6 +167,7 @@ try {
     await page.press('input[aria-label="AI key"]', "Tab");
     await page.waitForSelector(".settings-status");
   }
+  await page.getByRole("button", { name: "Close" }).click();
 
   await page.setInputFiles("#cv", {
     name: "jane.md",
@@ -257,7 +259,7 @@ try {
   );
 
   // The reset wipes this browser: the CV is gone and the welcome returns.
-  await page.getByRole("button", { name: "Data" }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: "Clear data" }).click();
   await page.getByRole("button", { name: "Clear everything" }).click();
   await page.waitForSelector('[role="dialog"]', { timeout: 90_000 });

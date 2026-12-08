@@ -8,7 +8,7 @@ import { keys } from "../state/queries.ts";
  * Keys belong to the person using the page. They are stored in this browser
  * and sent only to the provider the user chooses; no JobPilot server sees them.
  */
-export function SettingsPanel() {
+export function SettingsFields() {
   const queryClient = useQueryClient();
   const settings = useQuery({ queryKey: ["settings"], queryFn: api.getSettings });
   const save = useMutation({
@@ -20,7 +20,6 @@ export function SettingsPanel() {
   });
 
   const current = settings.data;
-  const [open, setOpen] = useState(true);
   const envInput = useRef<HTMLInputElement>(null);
   const [envNote, setEnvNote] = useState<{ text: string; bad?: boolean } | null>(null);
   const [provider, setProvider] = useState<string>(current?.provider ?? "deepseek");
@@ -81,14 +80,8 @@ export function SettingsPanel() {
   };
 
   return (
-    <div className="step">
-      <details
-        className="settings"
-        open={open}
-        onToggle={(event) => setOpen(event.currentTarget.open)}
-      >
-        <summary>Settings</summary>
-        <div className="inline">
+    <>
+      <div className="inline">
           <label className="tiny-label" htmlFor="provider">
             AI provider
           </label>
@@ -186,12 +179,7 @@ export function SettingsPanel() {
           Keys stay in this browser and go only to the provider you choose. Clearing site data
           removes them.
         </p>
-        <p className="note">
-          Use <strong>Data</strong> in the header to export a copy, import one, or clear this
-          browser.
-        </p>
         {save.isError && <p className="note bad">{(save.error as Error).message}</p>}
-      </details>
-    </div>
+    </>
   );
 }

@@ -220,21 +220,17 @@ try {
   // Per-user builds have Settings and need a demo key so the capture does not
   // advertise a broken setup; owner builds hide the section entirely. The
   // deployed site is owner mode, and the README image should look like it.
-  const settings = page.locator("details.settings");
-  if (await settings.count()) {
-    if ((await settings.getAttribute("open")) === null) {
-      await settings.locator("summary").click();
+  if (await page.getByRole("button", { name: "Settings" }).count()) {
+    await page.getByRole("button", { name: "Settings" }).click();
+    if (await page.locator("#provider").count()) {
+      await page.selectOption("#provider", "deepseek");
+      await page.fill('input[aria-label="Model"]', "deepseek-chat");
+      await page.press('input[aria-label="Model"]', "Tab");
+      await page.fill('input[aria-label="AI key"]', "demo-key");
+      await page.press('input[aria-label="AI key"]', "Tab");
+      await page.waitForTimeout(700);
     }
-    await page.selectOption("#provider", "deepseek");
-    await page.fill('input[aria-label="Model"]', "deepseek-chat");
-    await page.press('input[aria-label="Model"]', "Tab");
-    await page.fill('input[aria-label="AI key"]', "demo-key");
-    await page.press('input[aria-label="AI key"]', "Tab");
-    await page.waitForTimeout(700);
-    if ((await settings.getAttribute("open")) !== null) {
-      await settings.locator("summary").click();
-      await page.waitForTimeout(200);
-    }
+    await page.getByRole("button", { name: "Close" }).click();
   }
 
   await page.screenshot({ path: resolve("docs/screenshot.png") });
