@@ -67,6 +67,7 @@ src/
       run.ts               the live run
       results.ts           whether the scored cards predate the current CV
       debug.ts             diagnostics: on only for the owner's address
+      theme.ts             appearance: system, light or dark
       privacy.ts           whether the privacy notice is open
       toast.ts             one toast with optional Undo
     hooks/
