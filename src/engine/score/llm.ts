@@ -165,7 +165,10 @@ export async function chat(
   for (let attempt = 0; attempt < 3; attempt++) {
     const result = await call(budget);
     if (result.text.trim()) return result;
-    if (result.tokensOut === 0) return result;
+    // Truncated while thinking is not an empty answer: the budget was too
+    // small. Usage is unreliable here (some providers report 0 on a cut), so
+    // the finish reason decides.
+    if (result.tokensOut === 0 && result.finishReason !== "length") return result;
     if (budget >= 32_000) {
       throw new Error(
         `${result.model} returned no content even with a ${budget}-token budget. ` +
