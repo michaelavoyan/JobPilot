@@ -35,10 +35,11 @@ const RULES_KEY = "auto-discovery.rules";
 /**
  * Whether a run should spend search queries on the directory.
  *
- * A healthy directory refreshes weekly. A thin one — fewer than ten boards —
- * is due hourly instead: after a reset, or a first install, waiting a week for
- * the next eight queries leaves the product with almost nothing to read. The
- * hourly floor keeps a thin directory from spending queries on every run.
+ * The check happens at the start of a run; there is no background timer. It
+ * passes when the last look is more than a week old, or more than an hour old
+ * while the directory has fewer than ten boards: after a reset, waiting a week
+ * for the next queries leaves the product with almost nothing to read. The
+ * hour is a floor, so a thin directory does not spend queries on every run.
  */
 export const THIN_DIRECTORY = 10;
 
