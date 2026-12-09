@@ -64,7 +64,7 @@ Return ONLY JSON, no prose and no markdown fences:
 Include an entry for every job index and every track key requested for it.
 `.trim();
 
-export function buildProfileBlock(p: Profile, fieldOverride?: Field): string {
+function buildProfileBlock(p: Profile, fieldOverride?: Field): string {
   const lines: string[] = [];
   const field = fieldOverride ?? fieldById(p.field);
   if (field) lines.push(`Target field: ${field.label} — ${field.context}`);

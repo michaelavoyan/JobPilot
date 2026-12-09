@@ -1,5 +1,5 @@
 import type { Comp, Job } from "../types.ts";
-import type { Company, Market } from "../config.ts";
+import type { Market } from "../config.ts";
 import type { Source, SourceResult, IngestCtx } from "./types.ts";
 import { asArray, getJson, pick } from "./types.ts";
 import { buildJob } from "../enrich/index.ts";
@@ -97,6 +97,3 @@ export const adzuna: Source = {
   },
 };
 
-export function adzunaCompany(): Company {
-  return { name: "Adzuna", source: "adzuna" };
-}

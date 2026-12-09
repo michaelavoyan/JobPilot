@@ -273,9 +273,6 @@ export function buildLearning(
 function derivePreferences(rows: Row[], profile: Profile): Preference[] {
   const applied = rows.filter((r) => isPositive(String(r.label)));
   const skipped = rows.filter((r) => isNegative(String(r.label)));
-  // A posting can carry a score in two tracks; the user still made one decision.
-  const appliedJobs = new Set(applied.map((r) => String(r.jobId)));
-  const skippedJobs = new Set(skipped.map((r) => String(r.jobId)));
   if (!applied.length || !skipped.length) return [];
 
   // Compared against the decisions that express a preference, not every row:

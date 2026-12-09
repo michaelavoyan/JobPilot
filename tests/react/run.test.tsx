@@ -121,22 +121,6 @@ test("a lost connection is reported and the button comes back", async () => {
   );
 });
 
-test("the page says why postings were dropped", async () => {
-  fakeServer({
-    state: {
-      rejects: [
-        { reason: "title_not_in_track", n: 4100 },
-        { reason: "remote_outside:kyiv", n: 20 },
-      ],
-    },
-  });
-  renderWithClient(<App />);
-
-  expect(await screen.findByText(/4120 posting\(s\) dropped/)).toBeTruthy();
-  expect(screen.getByText("Title not in a track")).toBeTruthy();
-  expect(screen.getByText(/Remote, tied to another country: kyiv/)).toBeTruthy();
-});
-
 test("Stop asks the engine to stop and waits for it to confirm", async () => {
   fakeServer();
   installStreams();

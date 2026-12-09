@@ -156,7 +156,7 @@ test("a scoring run sends every posting to the model", async () => {
 
   const asked: string[] = [];
   const summary = await withConfig(dir, async () =>
-    runScore(db, {}, {
+    runScore(db, {
       provider: () => "opencode",
       scoreJobs: async (requests) => {
         asked.push(...requests.map((r) => r.job.title));
@@ -182,7 +182,7 @@ test("a failed model call writes no score rather than a zero", async () => {
   upsertJobs(db, [job("a", "Engineering Manager")]);
 
   const summary = await withConfig(dir, async () =>
-    runScore(db, {}, {
+    runScore(db, {
       provider: () => "opencode",
       scoreJobs: async (requests) => outcome([], requests.map((r) => r.job)),
     }),
@@ -277,7 +277,7 @@ test("learned scores carry their rule version and a record of what was shown", a
   upsertJobs(db, [job("a", "Engineering Manager")]);
 
   await withConfig(dir, async () =>
-    runScore(db, {}, {
+    runScore(db, {
       provider: () => "opencode",
       scoreJobs: async (requests) => ({
         ...outcome(requests.map((r) => ({ jobId: r.job.id, score: 80 }))),
@@ -303,7 +303,7 @@ test("without learned evidence the score is baseline and no run is recorded", as
   upsertJobs(db, [job("a", "Engineering Manager")]);
 
   await withConfig(dir, async () =>
-    runScore(db, {}, {
+    runScore(db, {
       provider: () => "opencode",
       scoreJobs: async (requests) => outcome(requests.map((r) => ({ jobId: r.job.id, score: 80 }))),
     }),
@@ -327,7 +327,7 @@ test("shadow scoring saves a baseline twin for the learned postings only", async
   const calls: { learning: unknown }[] = [];
   await withEnv({ LEARNING_SHADOW: "10" }, () =>
     withConfig(dir, async () =>
-      runScore(db, {}, {
+      runScore(db, {
         provider: () => "opencode",
         scoreJobs: async (requests, _tracks, _profile, options) => {
           calls.push({ learning: options.learning });
@@ -355,7 +355,7 @@ test("nothing learned means no shadow twin is paid for", async () => {
   let calls = 0;
   await withEnv({ LEARNING_SHADOW: "10" }, () =>
     withConfig(dir, async () =>
-      runScore(db, {}, {
+      runScore(db, {
         provider: () => "opencode",
         scoreJobs: async (requests) => {
           calls++;
@@ -379,7 +379,7 @@ test("two samples are averaged before a score is stored", async () => {
   const seen: number[] = [];
   await withEnv({ SCORE_SAMPLES: "2" }, () =>
     withConfig(dir, async () =>
-      runScore(db, {}, {
+      runScore(db, {
         provider: () => "opencode",
         scoreJobs: async (requests) => {
           call++;
@@ -403,7 +403,7 @@ test("without a key the run filters and reports, but never calls the model", asy
 
   let called = false;
   const summary = await withConfig(dir, async () =>
-    runScore(db, {}, {
+    runScore(db, {
       provider: () => null,
       scoreJobs: async (requests) => {
         called = true;
@@ -423,7 +423,7 @@ test("editing the profile invalidates stored scores instead of keeping them", as
   upsertJobs(db, [job("a", "Engineering Manager")]);
 
   const run = () =>
-    runScore(db, {}, {
+    runScore(db, {
       provider: () => "opencode",
       scoreJobs: async (requests) => outcome(requests.map((r) => ({ jobId: r.job.id, score: 80 }))),
     });
@@ -453,7 +453,7 @@ test("a posting the model scores zero is kept out of the list", async () => {
   upsertJobs(db, [job("a", "Sales Manager")]);
 
   const summary = await withConfig(dir, async () =>
-    runScore(db, {}, {
+    runScore(db, {
       provider: () => "opencode",
       scoreJobs: async (requests) =>
         outcome(requests.map((r) => ({ jobId: r.job.id, score: 0 }))),
@@ -505,7 +505,7 @@ test("shadow scoring moves on to postings that have no twin yet", async () => {
   let call = 0;
   await withEnv({ LEARNING_SHADOW: "1" }, () =>
     withConfig(dir, async () =>
-      runScore(db, {}, {
+      runScore(db, {
         provider: () => "opencode",
         scoreJobs: async (requests, _tracks, _profile, options) => {
           call++;

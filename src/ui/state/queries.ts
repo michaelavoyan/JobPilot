@@ -3,13 +3,13 @@ import { QueryClient } from "@tanstack/react-query";
 /** Every server read the page performs. One place, so invalidation can name it. */
 export const keys = {
   state: ["state"] as const,
-  jobs: () => ["jobs"] as const,
+  jobs: (min = 1, q = "") => ["jobs", min, q] as const,
   decisions: ["decisions"] as const,
   learning: ["learning"] as const,
 };
 
 /** What a decision changes. Kept here rather than repeated in components. */
-export const afterDecision = [
+const afterDecision = [
   ["jobs"],
   keys.decisions,
   keys.learning,

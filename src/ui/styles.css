@@ -167,7 +167,6 @@ button:not(:disabled):hover { filter: brightness(1.12); }
 .drop.locked:hover { border-color: var(--border); background: var(--panel); }
 .drop.busy .spinner { margin-right: 8px; }
 button.primary .spinner { margin-right: 8px; color: var(--on-accent); }
-.busy-lock { opacity: .45; pointer-events: none; }
 .note.warn { color: var(--warn); }
 .note.bad { color: var(--bad); }
 
@@ -177,8 +176,6 @@ button.primary .spinner { margin-right: 8px; color: var(--on-accent); }
 .inline { display: flex; gap: 8px; align-items: center; }
 .tiny { width: 68px; }
 .tiny-label { font-size: 12px; color: var(--muted); white-space: nowrap; flex: none; }
-.fit-field { display: inline-flex; align-items: center; gap: 4px; }
-.tiny-unit { font-size: 12px; color: var(--muted); }
 .narrow { max-width: 130px; }
 
 .job {
@@ -240,7 +237,6 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
 .constraint-text { flex: 1; min-width: 180px; }
 .constraint-note { color: var(--muted); font-size: 12px; }
 .constraint button { font-size: 12px; padding: 4px 10px; }
-.threshold-button { font-size: 12px; padding: 3px 9px; margin-left: 6px; }
 .toast > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toast-note {
   background: var(--bg); border: 1px solid var(--border); border-radius: 7px;
@@ -288,24 +284,6 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
 }
 .text-button:hover { color: var(--text); }
 .privacy-note { margin-top: 6px; }
-.rejects { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
-.rejects summary { cursor: pointer; }
-.rejects ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
-.rejects li { display: flex; justify-content: space-between; gap: 16px; }
-.rejects b { color: var(--text); font-weight: 600; }
-.reject-samples { margin: 8px 0 0; line-height: 1.5; }
-.check-title { display: flex; gap: 8px; margin-top: 10px; }
-.check-title input { flex: 1; min-width: 0; }
-.also-fields {
-  margin: 10px 0 0; padding: 0; border: 0;
-  display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
-}
-.also-fields legend { padding: 0; margin-bottom: 6px; }
-.also-fields label {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 13px; color: var(--muted);
-}
-.also-fields input { margin: 0; accent-color: var(--accent); }
 .privacy { max-width: 520px; }
 
 .onboarding-backdrop {
@@ -331,9 +309,6 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
 .onboarding-progress { color: var(--muted); font-size: 12px; }
 .onboarding-actions .primary { padding: 8px 16px; font-size: 14px; }
 
-.near-misses { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 14px; }
-.near-misses h3 { font-size: 14px; color: var(--muted); margin: 0 0 4px; }
-.near-misses .note { margin: 0 0 10px; }
 
 .plan-exclusions { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
 .plan-exclusions summary { cursor: pointer; }
@@ -355,7 +330,7 @@ a.ghost { color: var(--text); border: 1px solid var(--border); border-radius: 8p
 .run-progress li.active::before { content: "●"; color: var(--accent); }
 .run-progress .note { margin: 4px 0 0; font-size: 12px; }
 
-.results.stale #jobs, .results.stale .near-misses { opacity: .35; pointer-events: none; }
+.results.stale #jobs { opacity: .35; pointer-events: none; }
 .results-head .updating {
   margin-left: 10px; font-size: 12px; font-weight: 400; color: var(--muted);
   display: inline-flex; align-items: center; gap: 6px; text-transform: none;
@@ -378,3 +353,9 @@ button.danger:disabled { opacity: .5; cursor: progress; }
 
 /* A visible ring for keyboard users in both themes. */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.refine { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0 6px; }
+.refine input { flex: 1; min-width: 180px; }
+.chips { display: flex; gap: 6px; }
+.chips .ghost { padding: 5px 10px; font-size: 12px; }
+.chips .active { border-color: var(--accent); color: var(--text); background: var(--hover); }

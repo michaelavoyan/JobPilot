@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client.ts";
 import { keys } from "../../state/queries.ts";
@@ -11,6 +12,23 @@ import { JobCard } from "./JobCard.tsx";
  * Every posting the model judged above zero, best fit first. There is no
  * manual floor: a score of 0 means "not for this candidate" and never appears.
  */
+const BANDS = [
+  { value: 1, label: "All" },
+  { value: 60, label: "60+" },
+  { value: 70, label: "70+" },
+  { value: 80, label: "80+" },
+];
+
+/** The view survives a refresh: band and search live in the address. */
+function fromUrl(): { band: number; q: string } {
+  const params = new URLSearchParams(window.location.search);
+  const band = Number(params.get("min") ?? 1);
+  return {
+    band: Number.isFinite(band) && band > 1 ? Math.min(100, band) : 1,
+    q: (params.get("q") ?? "").slice(0, 80),
+  };
+}
+
 export function Matches() {
   // A run replaces these cards when it finishes; until then they are the
   // previous answer, so they stay readable but clearly not current.
@@ -20,10 +38,31 @@ export function Matches() {
   const stale = running || uploading || outdated;
   const locked = running || uploading;
 
+  const initial = fromUrl();
+  const [band, setBand] = useState(initial.band);
+  const [query, setQuery] = useState(initial.q);
+  const [draft, setDraft] = useState(initial.q);
+
+  // Typing narrows the list after a pause; the address keeps the view.
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(draft.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [draft]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (band > 1) params.set("min", String(band));
+    else params.delete("min");
+    if (query) params.set("q", query);
+    else params.delete("q");
+    const next = params.toString();
+    window.history.replaceState(null, "", next ? `?${next}` : window.location.pathname);
+  }, [band, query]);
+
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
   const jobs = useQuery({
-    queryKey: keys.jobs(),
-    queryFn: () => api.getJobs(),
+    queryKey: keys.jobs(band, query),
+    queryFn: () => api.getJobs({ min: band, q: query }),
     placeholderData: (previous) => previous,
   });
 
@@ -39,7 +78,10 @@ export function Matches() {
     if (collected === 0) {
       hint = "Nothing collected yet — press Find jobs to read the directory.";
     } else if (shown) {
-      hint = `${shown.toLocaleString("en-US")} posting${shown === 1 ? "" : "s"}, best fit first`;
+      const parts = [`${shown.toLocaleString("en-US")} posting${shown === 1 ? "" : "s"}`];
+      if (query) parts.push(`for “${query}”`);
+      if (band > 1) parts.push(`at ${band}% or above`);
+      hint = parts.length === 1 ? `${parts[0]}, best fit first` : parts.join(" ");
     } else {
       hint = "No posting scored above zero — press Find jobs to try again.";
     }
@@ -67,6 +109,31 @@ export function Matches() {
           >
             Refresh
           </button>
+        </div>
+      </div>
+
+      <div className="refine">
+        <input
+          type="search"
+          aria-label="Search jobs"
+          placeholder="Search title or company"
+          value={draft}
+          disabled={locked}
+          onChange={(event) => setDraft(event.target.value)}
+        />
+        <div className="chips" role="group" aria-label="Fit band">
+          {BANDS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              className={"ghost" + (band === option.value ? " active" : "")}
+              aria-pressed={band === option.value}
+              disabled={locked}
+              onClick={() => setBand(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
         </div>
       </div>
 

@@ -1,7 +1,6 @@
 import type {
   CvResponse,
   DecisionsResponse,
-  FieldResponse,
   InterestsResponse,
   JobsResponse,
   LearningResponse,
@@ -55,7 +54,13 @@ function postJson<T>(url: string, body: unknown): Promise<T> {
 export const api = {
   getState: (): Promise<StateResponse> => getJson("/api/state"),
 
-  getJobs: (limit = 500): Promise<JobsResponse> => getJson(`/api/jobs?limit=${limit}`),
+  getJobs: (options: { min?: number; q?: string; limit?: number } = {}): Promise<JobsResponse> => {
+    const params = new URLSearchParams();
+    if (options.min !== undefined) params.set("min", String(options.min));
+    if (options.q) params.set("q", options.q);
+    params.set("limit", String(options.limit ?? 300));
+    return getJson(`/api/jobs?${params.toString()}`);
+  },
 
   getDecisions: (): Promise<DecisionsResponse> => getJson("/api/decisions"),
 
@@ -76,12 +81,6 @@ export const api = {
     }),
 
   reset: (): Promise<{ ok: boolean }> => postJson("/api/reset", {}),
-
-  checkTitle: (title: string): Promise<{ results: { track: string; ok: boolean; reason: string | null }[] }> =>
-    postJson("/api/check", { title }),
-
-  setField: (field: string, also: string[] = []): Promise<FieldResponse> =>
-    postJson("/api/field", { field, also }),
 
   setMarket: (market: string): Promise<MarketResponse> =>
     postJson("/api/market", { market }),

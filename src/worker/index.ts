@@ -25,7 +25,7 @@ export interface Env {
 }
 
 /** An address as a number, or null when it is not one. */
-export function ipBits(value: string): { family: 4 | 6; bits: bigint } | null {
+function ipBits(value: string): { family: 4 | 6; bits: bigint } | null {
   const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(value);
   if (v4) {
     const octets = v4.slice(1).map(Number);

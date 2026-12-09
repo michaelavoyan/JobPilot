@@ -16,8 +16,8 @@ request.
 3. **Tag from `main`:**
 
    ```bash
-   git tag -a v0.12.61 -m "JobPilot 0.12.61"
-   git push origin v0.12.61
+   git tag -a v0.12.62 -m "JobPilot 0.12.62"
+   git push origin v0.12.62
    ```
 
 4. **The `release` workflow does the rest.** Pushing a `v*` tag runs it, and it
@@ -50,8 +50,17 @@ the notes can be corrected without touching the tag.
 ### Release notes are required
 
 Commit `docs/releases/vX.Y.Z.md` before tagging; the workflow **fails** without
-it. What a note must contain — and the rule that it states what was not
-verified — is in [`releases/README.md`](./releases/README.md).
+it. One file per tag, named exactly like the tag. Generated notes are not a
+fallback.
+
+A note must contain:
+
+- what changed, in the user's terms
+- what was actually verified — tests, platforms, live runs
+- **what was not verified** — the paths nobody exercised
+- known limits, stated plainly
+
+A note that only lists features is incomplete.
 
 ### Continuous integration
 

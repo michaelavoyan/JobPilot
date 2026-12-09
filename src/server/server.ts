@@ -24,7 +24,6 @@ import {
   listDecisions,
   rejectSummary,
   rejectTitles,
-  setMeta,
   stats,
   topScored,
   type Db,
@@ -39,7 +38,6 @@ import {
   loadTracks,
 } from "../engine/config.ts";
 import { loadPlan, plannedProfile } from "../engine/plan.ts";
-import { SOURCES } from "../engine/ingest/index.ts";
 import type {
   JobsResponse,
   MarketSummary,
@@ -493,15 +491,18 @@ export function startServer(options: ServerOptions = {}) {
 
       if (pathname === "/api/jobs" && req.method === "GET") {
         const min = Number(url.searchParams.get("min") ?? 1);
-        const limit = Number(url.searchParams.get("limit") ?? 30);
+        const limit = Number(url.searchParams.get("limit") ?? 100);
+        const threshold = Number.isFinite(min) ? Math.min(100, Math.max(1, min)) : 1;
+        const query = String(url.searchParams.get("q") ?? "").trim().slice(0, 80);
         const rows = topScored(
           db,
-          Number.isFinite(min) ? Math.min(100, Math.max(0, min)) : 65,
-          Number.isFinite(limit) ? Math.min(100, Math.max(1, limit)) : 30,
+          threshold,
+          Number.isFinite(limit) ? Math.min(500, Math.max(1, limit)) : 100,
+          query,
         );
         const payload = {
           jobs: rows,
-          total: countScored(db, Number.isFinite(min) ? Math.min(100, Math.max(0, min)) : 65),
+          total: countScored(db, threshold, query),
           postings: stats(db).active,
         } satisfies JobsResponse;
         json(res, 200, payload);

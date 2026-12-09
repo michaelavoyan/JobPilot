@@ -1,5 +1,5 @@
 import type { Db } from "../storage/db.ts";
-import { getMeta, listBoards, setMeta, upsertBoards } from "../storage/db.ts";
+import { listBoards, setMeta, upsertBoards } from "../storage/db.ts";
 import type { Market } from "./config.ts";
 import {
   enabledTracksForFields,
@@ -23,7 +23,7 @@ import { loadPlan } from "./plan.ts";
  * companies with roles in the plan's tracks. Every query spends search quota,
  * so the plan supplies at most eight.
  */
-export const AUTO_DISCOVER = {
+const AUTO_DISCOVER = {
   /** Bump when the discovery rule changes; the next run uses it immediately. */
   rulesVersion: "3",
 } as const;

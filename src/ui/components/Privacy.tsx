@@ -5,7 +5,7 @@ import { usePrivacyStore } from "../state/privacy.ts";
  * What leaves the browser, in plain words. Shown from the CV step and the
  * footer; the owner-mode sentence appears only when this deployment pays.
  */
-export function PrivacyDialog({
+function PrivacyDialog({
   ownerMode,
   onClose,
 }: {

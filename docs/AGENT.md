@@ -13,10 +13,10 @@ three capabilities it does not have — **outcomes**, **choices**, **autonomy** 
 in that order. Autonomy first would produce a machine that searches more and
 knows less.
 
-> **Status (2026-11-25).** A0–A3 are implemented: stage outcomes, a board-yield
-> ledger with retirement, holdout evaluation, and a planner behind
-> `npm run agent` that the scheduler now runs. A4 needs a search key. A5 needs
-> outcomes that do not exist yet. A6 waits on both.
+> **Status (2026-12-09).** A0–A4 are implemented: stage outcomes, a board-yield
+> ledger with retirement, holdout evaluation, search-driven discovery, and a
+> planner that ships in the site as the run plan. A5 needs outcomes that do not
+> exist yet; A6 waits on it.
 
 ---
 

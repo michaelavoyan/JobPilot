@@ -37,12 +37,6 @@ export function useCvUpload() {
   return { mutation, cancel: () => controller.current?.abort() };
 }
 
-export function useFieldChange() {
-  return useProfileMutation((input: { field: string; also: string[] }) =>
-    api.setField(input.field, input.also),
-  );
-}
-
 export function useMarketChange() {
   return useProfileMutation((market: string) => api.setMarket(market));
 }

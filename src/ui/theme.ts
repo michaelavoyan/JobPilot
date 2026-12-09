@@ -9,7 +9,7 @@ const media = (): MediaQueryList | null =>
     ? window.matchMedia("(prefers-color-scheme: dark)")
     : null;
 
-export function storedTheme(): Theme {
+function storedTheme(): Theme {
   try {
     const value = localStorage.getItem(KEY);
     if (value === "light" || value === "dark" || value === "system") return value;
@@ -20,12 +20,12 @@ export function storedTheme(): Theme {
 }
 
 /** "system" resolves against the OS preference; the other two are explicit. */
-export function resolvedTheme(theme: Theme): "light" | "dark" {
+function resolvedTheme(theme: Theme): "light" | "dark" {
   if (theme !== "system") return theme;
   return media()?.matches ? "dark" : "light";
 }
 
-export function applyTheme(theme: Theme): void {
+function applyTheme(theme: Theme): void {
   if (typeof document === "undefined") return;
   document.documentElement.dataset.theme = resolvedTheme(theme);
 }

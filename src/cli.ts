@@ -52,7 +52,6 @@ import {
 } from "./engine/discovery.ts";
 import { collect, SOURCES } from "./engine/ingest/index.ts";
 import { apiUrl, getJson } from "./engine/ingest/types.ts";
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { readCv, extractProfile } from "./engine/profile/extract.ts";
 import { renderProfileYaml, writeProfile } from "./engine/profile/write.ts";
@@ -75,7 +74,6 @@ import {
   log,
   notify,
   setConfigDir,
-  templatesDir,
   today,
   numEnv,
   warn,
@@ -325,7 +323,7 @@ async function main(): Promise<void> {
 
     case "score": {
       const db = open();
-      const summary = await runScore(db, { rescore: args.includes("--rescore") });
+      const summary = await runScore(db);
       log(`report: ${writeRunReport(db, "score", { ...summary })}`);
       return;
     }

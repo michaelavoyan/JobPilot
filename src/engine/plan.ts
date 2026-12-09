@@ -1,11 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { stringify } from "yaml";
 import type { Market, Profile, Track } from "./config.ts";
 import { loadTracks } from "./config.ts";
 import { chat, type ChatResult } from "./score/llm.ts";
 import { extractJson } from "./score/json.ts";
-import { configDir, warn } from "./util.ts";
+import { configDir } from "./util.ts";
 
 export interface PlanField {
   id: string;
@@ -360,14 +359,3 @@ export function plannedProfile(profile: Profile): { profile: Profile; tracks: Tr
 }
 
 /** Plans are advice, not authority: an unusable one must not start a run. */
-export function planSummary(plan: RunPlan): string {
-  return [
-    `${plan.field.label}: ${plan.tracks.map((t) => t.label).join(" · ")}`,
-    `sources ${plan.sources.join(", ")}`,
-    `${plan.discovery.queries.length} queries`,
-  ].join(" | ");
-}
-
-export function warnPlan(plan: RunPlan): void {
-  warn(planSummary(plan));
-}
