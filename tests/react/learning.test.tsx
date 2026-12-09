@@ -35,16 +35,8 @@ test("with enough decisions it shows the counts, the bar and a way to adopt it",
   expect(evidence.textContent).toMatch(/around 85/);
   expect(evidence.textContent).toMatch(/bar at about 68/);
 
-  fireEvent.click(screen.getByRole("button", { name: "Use it" }));
-
-  await waitFor(() =>
-    expect((screen.getByLabelText("min fit") as HTMLInputElement).value).toBe("68"),
-  );
-  expect(
-    server.calls.some(
-      (call) => call.url.includes("/api/jobs") && call.url.includes("min=68"),
-    ),
-  ).toBe(true);
+  // The bar is information now: there is no floor to adopt.
+  expect(screen.queryByRole("button", { name: "Use it" })).toBeNull();
 });
 
 test("below the sample gate it says so instead of inventing a bar", async () => {

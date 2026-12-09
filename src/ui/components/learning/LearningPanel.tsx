@@ -5,7 +5,6 @@ import type {
   TrackCalibration,
 } from "../../../shared/api.ts";
 import { useLearning } from "../../hooks/useLearning.ts";
-import { useFilterStore } from "../../state/filter.ts";
 import { ConstraintRow } from "./ConstraintRow.tsx";
 
 function percent(value: number): string {
@@ -85,7 +84,6 @@ function comparisonText(shadow: ShadowView | null): string {
 
 export function LearningPanel() {
   const learning = useLearning();
-  const setMin = useFilterStore((state) => state.setMin);
   const data: LearningResponse | undefined = learning.data;
 
   if (!data) return null;
@@ -128,15 +126,6 @@ export function LearningPanel() {
       </p>
       <p className="note" id="learningEvidence">
         {evidence.join(" ")}
-        {enough && data.suggestedMinScore !== null && (
-          <button
-            type="button"
-            className="ghost threshold-button"
-            onClick={() => setMin(data.suggestedMinScore as number)}
-          >
-            Use it
-          </button>
-        )}
       </p>
       <p className="note" id="learningComparison">
         {comparisonText(data.shadow)}

@@ -492,7 +492,7 @@ export function startServer(options: ServerOptions = {}) {
       }
 
       if (pathname === "/api/jobs" && req.method === "GET") {
-        const min = Number(url.searchParams.get("min") ?? 65);
+        const min = Number(url.searchParams.get("min") ?? 1);
         const limit = Number(url.searchParams.get("limit") ?? 30);
         const rows = topScored(
           db,

@@ -28,14 +28,16 @@ and explained. No keyword lists to maintain, no filters to tune.
 |---|---|---|
 | 1 | **Plan** | The model reads the CV and decides the field, the tracks, the roles to exclude and the queries. The plan is reused until the CV or the market changes. |
 | 2 | **Discover** | With a search key, a web search finds company careers pages on six ATS platforms. The directory grows by itself; without a key, only the global RemoteOK feed is read. |
-| 3 | **Filter** | Free checks drop the wrong place, level and function before any model call. Every rejection is recorded. |
-| 4 | **Score** | What survives is scored 0–100 against your profile, with the reasons in plain words. |
+| 3 | **Fetch** | Every company in the directory is read, whatever its current titles. Nothing is dropped by a title rule. |
+| 4 | **Score** | **Every** posting goes to the model, 0–100 against your profile, with the reasons in plain words. A score of 0 means "not for this candidate": it is stored, never shown. Everything above 0 is listed, best first. |
 | 5 | **Learn** | Your **Applied** and **Skip** decisions become calibration: the next run is scored against your own choices. |
 
 The plan is the model's, not a config file: no field catalog and no keyword
-list. The scoring rubric is prose in the prompt, and the model decides each
-number; the code carries out the plan and applies the gates that need no
-judgement.
+list. The scoring rubric is prose in the prompt, and the model decides every
+number; no rule in the code filters postings in front of it.
+
+This makes a run cost model calls in proportion to the directory, not to a
+shortlist. Expect minutes and a real token bill, not seconds.
 
 ## 🔎 Where the jobs come from
 

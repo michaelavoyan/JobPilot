@@ -215,44 +215,20 @@ export async function runScore(
     return summary;
   }
 
-  const requests: ScoreRequest[] = [];
-  const rejects: { jobId: string; track: string; reason: string }[] = [];
-  const staleTracks: { jobId: string; track: string }[] = [];
-  const market = d.loadMarket();
+  // Every posting is judged by the model. A score of 0 means "not for this
+  // candidate" and is dropped; anything above it is shown, best first.
+  const requests: ScoreRequest[] = jobs.map((job) => ({
+    job,
+    tracks: tracks.map((track) => track.key),
+  }));
+  summary.eligible = requests.length;
 
-  for (const job of jobs) {
-    const eligibleFor: string[] = [];
-    for (const track of tracks) {
-      const verdict = d.hardFilter(job, track, scheduled, market, field);
-      if (verdict.ok) {
-        eligibleFor.push(track.key);
-      } else {
-        const reason = verdict.reason ?? "filtered";
-        rejects.push({ jobId: job.id, track: track.key, reason });
-        staleTracks.push({ jobId: job.id, track: track.key });
-        summary.rejectReasons[reason] = (summary.rejectReasons[reason] ?? 0) + 1;
-      }
-    }
-    if (eligibleFor.length) {
-      requests.push({ job, tracks: eligibleFor });
-      summary.eligible++;
-    }
-  }
-
-  recordRejects(db, rejects);
-  dropScores(db, staleTracks);
   markEvaluated(
     db,
     jobs.map((j) => j.id),
   );
 
-  log(
-    `evaluated ${summary.evaluated} posting(s) · ${summary.eligible} passed the filters · ${rejects.length} rejection(s)`,
-  );
-  const topReasons = Object.entries(summary.rejectReasons)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 6);
-  for (const [reason, n] of topReasons) log(`  ${reason.padEnd(28)} ${n}`);
+  log(`evaluated ${summary.evaluated} posting(s) · every one is scored`);
 
   if (!requests.length) return summary;
 
@@ -281,8 +257,9 @@ export async function runScore(
   // twice the cost, which is the user's trade to make, not a silent default.
   const samples = Math.min(3, Math.max(1, numEnv("SCORE_SAMPLES", 1)));
   const scoreOptions = {
-    batchSize: numEnv("BATCH_SIZE", 6),
-    concurrency: numEnv("LLM_CONCURRENCY", 2),
+    // Every posting is scored, so the batching is what keeps a run finite.
+    batchSize: numEnv("BATCH_SIZE", 20),
+    concurrency: numEnv("LLM_CONCURRENCY", 4),
     learning: usingLearning ? learning : undefined,
     field,
     signal: d.signal,

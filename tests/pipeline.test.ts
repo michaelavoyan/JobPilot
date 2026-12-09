@@ -149,7 +149,7 @@ function outcome(scores: { jobId: string; score: number }[], failed: Job[] = [])
   };
 }
 
-test("a scoring run filters first and scores only the survivors", async () => {
+test("a scoring run sends every posting to the model", async () => {
   const dir = quietConfigDir();
   const db = open(":memory:");
   upsertJobs(db, [job("a", "Engineering Manager"), job("b", "Sales Manager")]);
@@ -166,16 +166,14 @@ test("a scoring run filters first and scores only the survivors", async () => {
   );
 
   assert.equal(summary.evaluated, 2);
-  assert.equal(summary.eligible, 1, "the sales title never reaches the model");
-  assert.equal(summary.scored, 1);
-  assert.deepEqual(asked, ["Engineering Manager"]);
-  assert.ok(
-    Object.keys(summary.rejectReasons).some((r) => r.includes("sales")),
-    "the rejection is recorded with its reason",
-  );
+  assert.equal(summary.eligible, 2, "no title gate sits in front of the model");
+  assert.equal(summary.scored, 2);
+  assert.deepEqual(asked.sort(), ["Engineering Manager", "Sales Manager"]);
 
-  const scores = db.prepare("SELECT job_id FROM scores").all() as { job_id: string }[];
-  assert.deepEqual(scores.map((s) => s.job_id), ["a"]);
+  const scores = db.prepare("SELECT job_id FROM scores ORDER BY job_id").all() as {
+    job_id: string;
+  }[];
+  assert.deepEqual(scores.map((s) => s.job_id), ["a", "b"]);
 });
 
 test("a failed model call writes no score rather than a zero", async () => {
@@ -449,25 +447,24 @@ test("editing the profile invalidates stored scores instead of keeping them", as
   assert.equal(rows.n, 1, "the old score is gone and the posting was scored again");
 });
 
-test("a run where nothing passes the filters stops before the model", async () => {
+test("a posting the model scores zero is kept out of the list", async () => {
   const dir = quietConfigDir();
   const db = open(":memory:");
   upsertJobs(db, [job("a", "Sales Manager")]);
 
-  let called = false;
   const summary = await withConfig(dir, async () =>
     runScore(db, {}, {
       provider: () => "opencode",
-      scoreJobs: async (requests) => {
-        called = true;
-        return outcome([]);
-      },
+      scoreJobs: async (requests) =>
+        outcome(requests.map((r) => ({ jobId: r.job.id, score: 0 }))),
     }),
   );
 
-  assert.equal(called, false);
-  assert.equal(summary.eligible, 0);
-  assert.equal(summary.scored, 0);
+  assert.equal(summary.eligible, 1, "it was judged, not filtered out");
+  const listed = db
+    .prepare("SELECT COUNT(*) AS n FROM scores WHERE score > 0")
+    .get() as { n: number };
+  assert.equal(Number(listed.n), 0, "a zero is stored but never shown");
 });
 
 test("a failed run is recorded before the error is rethrown", async () => {

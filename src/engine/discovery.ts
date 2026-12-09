@@ -349,7 +349,10 @@ export async function discoverCompanies(opts: DiscoverOptions): Promise<Discover
             `https://www.comeet.co/careers-api/2.0/company/${encodeURIComponent(candidate.uid!)}/positions?token=${encodeURIComponent(token)}`,
           );
           const count = countRoles(candidate.ats, data, opts.titles);
-          if (count.matched > 0) {
+          // A company is kept for having open roles, not for matching today's
+          // titles: the filter runs per posting, and a company that hires for
+          // this field next month is still the same company.
+          if (count.total > 0) {
             verified.push({
               ...candidate,
               name: displayName(candidate.uid!),
@@ -362,7 +365,7 @@ export async function discoverCompanies(opts: DiscoverOptions): Promise<Discover
         }
         const data = await getJson(atsUrl(candidate));
         const count = countRoles(candidate.ats, data, opts.titles);
-        if (count.matched > 0) {
+        if (count.total > 0) {
           verified.push({
             ...candidate,
             name: displayName(candidate.slug!),
