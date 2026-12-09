@@ -19,43 +19,17 @@ import { log } from "./util.ts";
 import { loadPlan } from "./plan.ts";
 
 /**
- * The directory grows without a control. The first run in a browser buys a
- * useful base; later runs only top it up, at most weekly, because every query
- * spends search quota.
+ * The directory grows on every run: each one searches the six ATS domains for
+ * companies with roles in the plan's tracks. Every query spends search quota,
+ * so the plan supplies at most eight.
  */
 export const AUTO_DISCOVER = {
-  intervalDays: 7,
-  /** Bump when the discovery rule changes; a new rule runs once immediately. */
-  rulesVersion: "2",
+  /** Bump when the discovery rule changes; the next run uses it immediately. */
+  rulesVersion: "3",
 } as const;
 
 const META_KEY = "auto-discovery.at";
 const RULES_KEY = "auto-discovery.rules";
-
-/**
- * Whether a run should spend search queries on the directory.
- *
- * The check happens at the start of a run; there is no background timer. It
- * passes when the last look is more than a week old, or more than an hour old
- * while the directory has fewer than ten boards: after a reset, waiting a week
- * for the next queries leaves the product with almost nothing to read. The
- * hour is a floor, so a thin directory does not spend queries on every run.
- */
-export const THIN_DIRECTORY = 10;
-
-export function dueForDiscovery(
-  lastAt: string | undefined,
-  now: Date,
-  configured: boolean,
-  boards = Number.POSITIVE_INFINITY,
-): boolean {
-  if (!configured) return false;
-  if (!lastAt) return true;
-  const last = Date.parse(lastAt);
-  if (!Number.isFinite(last)) return true;
-  const intervalDays = boards < THIN_DIRECTORY ? 1 / 24 : AUTO_DISCOVER.intervalDays;
-  return now.getTime() - last >= intervalDays * 86_400_000;
-}
 
 export interface AutoDiscoverResult {
   added: number;
@@ -63,21 +37,17 @@ export interface AutoDiscoverResult {
 }
 
 /**
- * Discovers companies for the profile's fields. Returns null when the directory
- * is full enough, the timer has not elapsed, there is no search key, or there is
- * no readable profile — never an error the run has to handle.
+ * Discovers companies for the profile's fields, on every run. Returns null only
+ * when there is no search key or no readable profile — never an error the run
+ * has to handle.
  */
-export async function discoverIfDue(
+export async function discoverBeforeRun(
   db: Db,
   market: Market,
   now: Date = new Date(),
 ): Promise<AutoDiscoverResult | null> {
   const boards = listBoards(db, false);
-  const rulesCurrent = getMeta(db, RULES_KEY) === AUTO_DISCOVER.rulesVersion;
-  if (!rulesCurrent && !searchConfigured()) return null;
-  if (rulesCurrent && !dueForDiscovery(getMeta(db, META_KEY), now, searchConfigured(), boards.length)) {
-    return null;
-  }
+  if (!searchConfigured()) return null;
 
   // The run plan defines the target; without one there is nothing to filter
   // discovery by, so fall back to the profile's field and stored tracks.
