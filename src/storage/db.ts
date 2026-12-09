@@ -530,7 +530,12 @@ export function dropScores(db: Db, pairs: { jobId: string; track: string }[]): v
 }
 
 /** How many scored postings meet a threshold, ignoring the display limit. */
-export function countScored(db: Db, minScore: number, query = ""): number {
+export function countScored(
+  db: Db,
+  minScore: number,
+  query = "",
+  remote = false,
+): number {
   const search = `%${query.trim().toLowerCase()}%`;
   // A posting can be scored once per track; the page shows one card per
   // posting, so the count is postings, not score rows.
@@ -540,9 +545,10 @@ export function countScored(db: Db, minScore: number, query = ""): number {
        JOIN jobs j ON j.id = s.job_id
        LEFT JOIN decisions d ON d.job_id = s.job_id
        WHERE s.score >= ? AND d.job_id IS NULL AND j.active = 1
-         AND (? = '%%' OR lower(j.title) LIKE ? OR lower(j.company) LIKE ?)`,
+         AND (? = '%%' OR lower(j.title) LIKE ? OR lower(j.company) LIKE ?)
+         AND (? = 0 OR j.remote = 1)`,
     )
-    .get(minScore, search, search, search) as Row;
+    .get(minScore, search, search, search, remote ? 1 : 0) as Row;
   return Number(row.n);
 }
 
@@ -997,16 +1003,21 @@ export function recordAttempts(db: Db, names: string[], outcome = "probed"): num
   return names.length;
 }
 
-export function topScored(
-  db: Db,
-  minScore: number,
-  limit: number,
-  query = "",
-): ScoredJob[] {
-  const search = `%${query.trim().toLowerCase()}%`;
-  // One row per posting: a job scored in two tracks keeps its best score. Two
-  // rows for one id would render the same card twice and make a decision
-  // ambiguous.
+export interface JobListOptions {
+  minScore: number;
+  limit: number;
+  query?: string;
+  remote?: boolean;
+  /** "fit" (default) or "newest". */
+  sort?: "fit" | "newest";
+}
+
+export function topScored(db: Db, options: JobListOptions): ScoredJob[] {
+  const search = `%${(options.query ?? "").trim().toLowerCase()}%`;
+  const order =
+    options.sort === "newest"
+      ? "j.posted_at IS NULL, j.posted_at DESC, s.score DESC, j.id"
+      : "s.score DESC, j.id";
   const rows = db
     .prepare(
       `SELECT s.track, s.score, s.reasons, s.flags, j.*
@@ -1015,16 +1026,17 @@ export function topScored(
        LEFT JOIN decisions d ON d.job_id = j.id
        WHERE s.score >= ? AND d.job_id IS NULL AND j.active = 1
          AND (? = '%%' OR lower(j.title) LIKE ? OR lower(j.company) LIKE ?)
+         AND (? = 0 OR j.remote = 1)
          AND s.rowid = (
            SELECT s2.rowid FROM scores s2
            WHERE s2.job_id = j.id
            ORDER BY s2.score DESC, s2.rowid ASC
            LIMIT 1
          )
-       ORDER BY s.score DESC, j.id
+       ORDER BY ${order}
        LIMIT ?`,
     )
-    .all(minScore, search, search, search, limit) as Row[];
+    .all(options.minScore, search, search, search, options.remote ? 1 : 0, options.limit) as Row[];
   return rows.map((r) => ({
     ...rowToJob(r),
     track: String(r.track),

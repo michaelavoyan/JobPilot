@@ -494,15 +494,18 @@ export function startServer(options: ServerOptions = {}) {
         const limit = Number(url.searchParams.get("limit") ?? 100);
         const threshold = Number.isFinite(min) ? Math.min(100, Math.max(1, min)) : 1;
         const query = String(url.searchParams.get("q") ?? "").trim().slice(0, 80);
-        const rows = topScored(
-          db,
-          threshold,
-          Number.isFinite(limit) ? Math.min(500, Math.max(1, limit)) : 100,
+        const remote = url.searchParams.get("remote") === "1";
+        const sort = url.searchParams.get("sort") === "newest" ? "newest" : "fit";
+        const rows = topScored(db, {
+          minScore: threshold,
+          limit: Number.isFinite(limit) ? Math.min(500, Math.max(1, limit)) : 100,
           query,
-        );
+          remote,
+          sort,
+        });
         const payload = {
           jobs: rows,
-          total: countScored(db, threshold, query),
+          total: countScored(db, threshold, query, remote),
           postings: stats(db).active,
         } satisfies JobsResponse;
         json(res, 200, payload);

@@ -125,7 +125,7 @@ function collectFilters(db: Db): Record<string, unknown> {
 }
 
 function collectResults(db: Db): Record<string, unknown> {
-  const matches = topScored(db, 0, 50).map((j) => ({
+  const matches = topScored(db, { minScore: 0, limit: 50 }).map((j) => ({
     id: j.id,
     score: j.score,
     track: j.track,

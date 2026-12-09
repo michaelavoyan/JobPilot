@@ -103,9 +103,9 @@ test("topScored respects threshold and excludes decided jobs", () => {
     "h",
   );
 
-  assert.equal(topScored(db, 65, 10).length, 1);
+  assert.equal(topScored(db, { minScore: 65, limit: 10 }).length, 1);
   recordDecision(db, "job1", "skipped");
-  assert.equal(topScored(db, 65, 10).length, 0);
+  assert.equal(topScored(db, { minScore: 65, limit: 10 }).length, 0);
 });
 
 test("a posting scored in two tracks appears once, under its best score", () => {
@@ -121,7 +121,7 @@ test("a posting scored in two tracks appears once, under its best score", () => 
     "h",
   );
 
-  const rows = topScored(db, 0, 10);
+  const rows = topScored(db, { minScore: 0, limit: 10 });
   assert.equal(rows.length, 1, "one posting, one card");
   assert.equal(rows[0].score, 90, "the best track is the one shown");
   assert.equal(rows[0].track, "b_em");
@@ -144,10 +144,10 @@ test("a decision can be cleared so the posting returns", () => {
   upsertJobs(db, [makeJob({ id: "job1" })]);
   saveScores(db, [{ jobId: "job1", track: "b_senior_em", score: 80, reasons: [], flags: [] }], "m", "h");
   recordDecision(db, "job1", "skipped");
-  assert.equal(topScored(db, 0, 10).length, 0, "a decided posting is hidden");
+  assert.equal(topScored(db, { minScore: 0, limit: 10 }).length, 0, "a decided posting is hidden");
 
   assert.equal(clearDecision(db, "job1"), true);
-  assert.equal(topScored(db, 0, 10).length, 1, "clearing the decision brings it back");
+  assert.equal(topScored(db, { minScore: 0, limit: 10 }).length, 1, "clearing the decision brings it back");
   assert.equal(clearDecision(db, "job1"), false, "clearing twice is a no-op");
 });
 
@@ -220,7 +220,7 @@ test("dropScores removes a stale verdict for one track only", () => {  const db 
     "h",
   );
   dropScores(db, [{ jobId: "job1", track: "a_director" }]);
-  const rows = topScored(db, 0, 10);
+  const rows = topScored(db, { minScore: 0, limit: 10 });
   assert.equal(rows.length, 1);
   assert.equal(rows[0].track, "b_senior_em");
 });
@@ -228,8 +228,37 @@ test("dropScores removes a stale verdict for one track only", () => {  const db 
 test("topScored returns reasons and locations parsed from JSON", () => {  const db = open(":memory:");
   upsertJobs(db, [makeJob({ id: "job1", locations: ["Tel Aviv", "Herzliya"] })]);
   saveScores(db, [{ jobId: "job1", track: "b_senior_em", score: 90, reasons: ["a", "b"], flags: ["remote"] }], "m", "h");
-  const [row] = topScored(db, 65, 10);
+  const [row] = topScored(db, { minScore: 65, limit: 10 });
   assert.deepEqual(row.locations, ["Tel Aviv", "Herzliya"]);
   assert.deepEqual(row.reasons, ["a", "b"]);
   assert.deepEqual(row.flags, ["remote"]);
+});
+
+test("topScored filters remote roles and orders by date when asked", () => {
+  const db = open(":memory:");
+  upsertJobs(db, [
+    makeJob({ id: "a", remote: true, postedAt: "2026-12-01" }),
+    makeJob({ id: "b", remote: false, postedAt: "2026-12-03" }),
+    makeJob({ id: "c", remote: true, postedAt: "2026-12-02" }),
+  ]);
+  saveScores(
+    db,
+    [
+      { jobId: "a", track: "t", score: 60, reasons: [], flags: [] },
+      { jobId: "b", track: "t", score: 90, reasons: [], flags: [] },
+      { jobId: "c", track: "t", score: 70, reasons: [], flags: [] },
+    ],
+    "m",
+    "h",
+  );
+
+  assert.deepEqual(
+    topScored(db, { minScore: 1, limit: 10, remote: true }).map((j) => j.id),
+    ["c", "a"],
+  );
+  assert.deepEqual(
+    topScored(db, { minScore: 1, limit: 10, sort: "newest" }).map((j) => j.id),
+    ["b", "c", "a"],
+  );
+  assert.equal(countScored(db, 1, "", true), 2, "the count honours the remote filter");
 });
