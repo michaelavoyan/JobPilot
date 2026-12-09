@@ -20,12 +20,14 @@ const BANDS = [
 ];
 
 /** The view survives a refresh: band and search live in the address. */
-function fromUrl(): { band: number; q: string } {
+function fromUrl(): { band: number; q: string; remote: boolean; sort: "fit" | "newest" } {
   const params = new URLSearchParams(window.location.search);
   const band = Number(params.get("min") ?? 1);
   return {
     band: Number.isFinite(band) && band > 1 ? Math.min(100, band) : 1,
     q: (params.get("q") ?? "").slice(0, 80),
+    remote: params.get("remote") === "1",
+    sort: params.get("sort") === "newest" ? "newest" : "fit",
   };
 }
 
@@ -42,6 +44,8 @@ export function Matches() {
   const [band, setBand] = useState(initial.band);
   const [query, setQuery] = useState(initial.q);
   const [draft, setDraft] = useState(initial.q);
+  const [remote, setRemote] = useState(initial.remote);
+  const [sort, setSort] = useState<"fit" | "newest">(initial.sort);
 
   // Typing narrows the list after a pause; the address keeps the view.
   useEffect(() => {
@@ -55,14 +59,18 @@ export function Matches() {
     else params.delete("min");
     if (query) params.set("q", query);
     else params.delete("q");
+    if (remote) params.set("remote", "1");
+    else params.delete("remote");
+    if (sort === "newest") params.set("sort", "newest");
+    else params.delete("sort");
     const next = params.toString();
     window.history.replaceState(null, "", next ? `?${next}` : window.location.pathname);
-  }, [band, query]);
+  }, [band, query, remote, sort]);
 
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
   const jobs = useQuery({
-    queryKey: keys.jobs(band, query),
-    queryFn: () => api.getJobs({ min: band, q: query }),
+    queryKey: keys.jobs(band, query, remote, sort),
+    queryFn: () => api.getJobs({ min: band, q: query, remote, sort }),
     placeholderData: (previous) => previous,
   });
 
@@ -81,6 +89,7 @@ export function Matches() {
       const parts = [`${shown.toLocaleString("en-US")} posting${shown === 1 ? "" : "s"}`];
       if (query) parts.push(`for “${query}”`);
       if (band > 1) parts.push(`at ${band}% or above`);
+      if (remote) parts.push("remote");
       hint = parts.length === 1 ? `${parts[0]}, best fit first` : parts.join(" ");
     } else {
       hint = "No posting scored above zero — press Find jobs to try again.";
@@ -134,6 +143,26 @@ export function Matches() {
               {option.label}
             </button>
           ))}
+        </div>
+        <div className="chips" role="group" aria-label="Options">
+          <button
+            type="button"
+            className={"ghost" + (remote ? " active" : "")}
+            aria-pressed={remote}
+            disabled={locked}
+            onClick={() => setRemote((value) => !value)}
+          >
+            Remote only
+          </button>
+          <button
+            type="button"
+            className={"ghost" + (sort === "newest" ? " active" : "")}
+            aria-pressed={sort === "newest"}
+            disabled={locked}
+            onClick={() => setSort((value) => (value === "fit" ? "newest" : "fit"))}
+          >
+            {sort === "newest" ? "Newest" : "Best fit"}
+          </button>
         </div>
       </div>
 

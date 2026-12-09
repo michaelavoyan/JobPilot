@@ -3,7 +3,8 @@ import { QueryClient } from "@tanstack/react-query";
 /** Every server read the page performs. One place, so invalidation can name it. */
 export const keys = {
   state: ["state"] as const,
-  jobs: (min = 1, q = "") => ["jobs", min, q] as const,
+  jobs: (min = 1, q = "", remote = false, sort = "fit") =>
+    ["jobs", min, q, remote, sort] as const,
   decisions: ["decisions"] as const,
   learning: ["learning"] as const,
 };

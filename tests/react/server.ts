@@ -114,15 +114,23 @@ export function fakeServer(options: Options = {}) {
         const params = new URL(url, "http://localhost").searchParams;
         const min = Number(params.get("min") ?? 1);
         const query = (params.get("q") ?? "").toLowerCase();
+        const remoteOnly = params.get("remote") === "1";
         const decided = new Set(server.decisions.map((d) => d.jobId));
-        const visible = server.jobs.filter(
-          (job) =>
-            job.score >= min &&
-            !decided.has(job.id) &&
-            (!query ||
-              job.title.toLowerCase().includes(query) ||
-              job.company.toLowerCase().includes(query)),
-        );
+        const visible = server.jobs
+          .filter(
+            (job) =>
+              job.score >= min &&
+              !decided.has(job.id) &&
+              (!remoteOnly || job.remote) &&
+              (!query ||
+                job.title.toLowerCase().includes(query) ||
+                job.company.toLowerCase().includes(query)),
+          )
+          .sort((a, b) =>
+            params.get("sort") === "newest"
+              ? String(b.postedAt ?? "").localeCompare(String(a.postedAt ?? ""))
+              : b.score - a.score,
+          );
         return json({ jobs: visible, total: visible.length, postings: 1726 });
       }
 

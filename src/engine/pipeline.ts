@@ -382,7 +382,7 @@ export async function runDigest(db: Db, deps: Partial<PipelineDeps> = {}): Promi
   const minScore = numEnv("MIN_SCORE", 65);
   const maxRows = numEnv("MAX_DIGEST_ROWS", 15);
 
-  const jobs = topScored(db, minScore, 200);
+  const jobs = topScored(db, { minScore, limit: 200 });
   const markdown = d.renderDigest(jobs, tracks, { minScore, maxRows });
   const path = d.writeDigest(markdown);
   const pushed = await d.pushTelegram(
