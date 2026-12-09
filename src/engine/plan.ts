@@ -90,7 +90,31 @@ function slug(value: string): string {
  * market. Two runs with the same fingerprint would receive the same prompt, so
  * the previous answer is reused instead of asking again.
  */
-export function planInputKey(profile: Profile, market: { country?: string }): string {
+export function planInputKey(
+  profile: Profile,
+  market: {
+    country?: string;
+    currency?: string;
+    comp_period?: string;
+    sources?: Record<string, { enabled?: boolean }>;
+    city_aliases?: Record<string, string>;
+    country_names?: string[];
+  },
+): string {
+  // Everything here changes the prompt or the queries the plan produces. A
+  // city or an enabled source that changes after the plan was cached would
+  // otherwise keep the old queries.
+  const cities = [
+    ...new Set(
+      Object.values(market.city_aliases ?? {}).filter(
+        (value) => value !== "Remote" && value !== "Hybrid" && value.length > 2,
+      ),
+    ),
+  ].sort();
+  const enabledSources = Object.entries(market.sources ?? {})
+    .filter(([, value]) => value?.enabled === true)
+    .map(([name]) => name)
+    .sort();
   const text = JSON.stringify({
     profile: {
       name: profile.name,
@@ -105,8 +129,14 @@ export function planInputKey(profile: Profile, market: { country?: string }): st
       education: profile.education ?? null,
       languages: profile.languages ?? null,
     },
-    country: market.country ?? "",
-    sources: ["greenhouse", "lever", "ashby", "comeet", "workable", "hibob", "remoteok"],
+    market: {
+      country: market.country ?? "",
+      currency: market.currency ?? "",
+      period: market.comp_period ?? "",
+      countryNames: [...(market.country_names ?? [])].sort(),
+      cities,
+      enabledSources,
+    },
   });
   // A small deterministic hash: the key is stored in `meta`, not audited.
   let hash = 2166136261;

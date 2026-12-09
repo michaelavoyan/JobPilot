@@ -9,6 +9,7 @@ import {
   loadPlan,
   parseExclusions,
   parsePlan,
+  planInputKey,
   planRun,
   savePlan,
   type Capabilities,
@@ -232,4 +233,28 @@ test("a track exclusion that is contained in a leadership title is dropped", () 
     capabilities,
   );
   assert.deepEqual(plan.tracks[0].title_exclude, ["intern"]);
+});
+
+test("the plan key follows the CV and the market, not only its country", () => {
+  const market = {
+    country: "IL",
+    currency: "ILS",
+    comp_period: "month",
+    country_names: ["Israel"],
+    city_aliases: { TLV: "Tel Aviv" },
+    sources: { greenhouse: { enabled: true }, lever: { enabled: false } },
+  };
+  const key = planInputKey(profile, market);
+
+  assert.equal(planInputKey(profile, { ...market }), key, "the same inputs give the same key");
+  assert.notEqual(planInputKey(profile, { ...market, country: "US" }), key);
+  assert.notEqual(planInputKey(profile, { ...market, currency: "USD" }), key);
+  assert.notEqual(planInputKey(profile, { ...market, city_aliases: { TLV: "Haifa" } }), key);
+  assert.notEqual(
+    planInputKey(profile, { ...market, sources: { greenhouse: { enabled: false } } }),
+    key,
+    "a source switched off changes the plan's queries",
+  );
+  const changedProfile = { ...profile, stack: [] } as unknown as Profile;
+  assert.notEqual(planInputKey(changedProfile, market), key, "a CV change does too");
 });
