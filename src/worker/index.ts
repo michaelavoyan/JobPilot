@@ -1,7 +1,7 @@
 /**
  * The only server in the local-first design: a key proxy for owner mode.
  *
- * With IS_SETTINGS_ON=false the page hides Settings and sends model/search
+ * With IS_SETTINGS_ON=false the page drops the key fields and sends model/search
  * requests here. The owner keys live in Worker secrets, never in dist/web.
  * The endpoint is public; put Cloudflare Access or a rate limit in front of it
  * if the site is not private.

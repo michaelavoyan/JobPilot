@@ -2,10 +2,10 @@
 
 There are two ways to supply model and search keys:
 
-| `IS_SETTINGS_ON` | Settings section | Who pays | Where the key lives |
+| `IS_SETTINGS_ON` | Key fields | Who pays | Where the key lives |
 |---|---|---|---|
-| `true` | visible | each visitor | their browser |
-| `false` | hidden | the owner | Cloudflare Worker secrets |
+| `true` | in Settings | each visitor | their browser |
+| `false` | absent | the owner | Cloudflare Worker secrets |
 
 The flag is required; a build without it fails.
 
@@ -47,7 +47,7 @@ gh secret set IS_SETTINGS_ON --body false
 ```
 
 The deploy workflow passes it to `npm run build:web`. With `false`, the site
-hides Settings and the engine uses the proxy.
+removes the key fields and the engine uses the proxy.
 
 ### 2. Worker secrets
 

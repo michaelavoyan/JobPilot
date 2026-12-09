@@ -13,7 +13,7 @@ package rules see [`../AGENTS.md`](../AGENTS.md); for learning see
             │
             ▼
    plan.ts ──▶ model ──▶ run-plan.json      field · tracks · exclusions · queries
-            │                              reused while the CV and market match
+            │                              reused while its input key matches
             ▼
    storage/backup.ts ──▶ config/backups/jobs-<stamp>.db   (seven kept)
                                      │
