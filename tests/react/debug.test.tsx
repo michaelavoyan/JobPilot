@@ -42,6 +42,6 @@ test("a run ends with a plain sentence when diagnostics are off", () => {
     "Done. 4,145 postings read from 6 sources.",
   );
   expect(describeRun({ code: 0, summary }, true)).toBe(
-    "4145 collected · 4157 checked · 16 passed the filters · 16 scored · 6 sources",
+    "4145 collected · 4157 checked · 16 scored · 6 sources",
   );
 });

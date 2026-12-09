@@ -34,7 +34,7 @@ military: {}
 # Filled in by `npm run profile` from your CV. Empty means "unknown".
 citizenship: []
 
-# null disables the salary filter. A wrong floor silently deletes jobs,
+# null disables the salary floor. A wrong floor silently drops jobs,
 # so set it deliberately in config/profile.yaml.
 comp_floor: null
 

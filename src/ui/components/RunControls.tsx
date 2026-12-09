@@ -66,7 +66,6 @@ export function describeRun(done: RunDone, debug: boolean): string {
   const parts: string[] = [];
   if (summary.collected) parts.push(`${summary.collected} collected`);
   if (summary.evaluated) parts.push(`${summary.evaluated} checked`);
-  if (summary.eligible != null) parts.push(`${summary.eligible} passed the filters`);
   if (summary.scored != null) parts.push(`${summary.scored} scored`);
   const seconds = took(summary.seconds);
   const sources = summary.sources ? ` · ${summary.sources} source${summary.sources === 1 ? "" : "s"}` : "";

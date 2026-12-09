@@ -7,7 +7,7 @@
 What it takes to turn a fixed pipeline that scores jobs into something that
 chooses where to look, learns from what happened, and can explain itself.
 
-The current product is a **reliable filter**: collect → filter → score → digest,
+The current product is a **reliable judge**: collect → score → digest,
 with a fixed order and a fixed set of boards. Making it an agent means adding
 three capabilities it does not have — **outcomes**, **choices**, **autonomy** —
 in that order. Autonomy first would produce a machine that searches more and
@@ -330,7 +330,7 @@ honest before roughly 50 applications.
 - Scraping job boards or LinkedIn.
 - An LLM planner choosing actions from scratch.
 - Multi-user or hosted concerns.
-- Embeddings or a vector store; the filters earn their place first.
+- Embeddings or a vector store; scoring the directory has to earn it first.
 
 ---
 

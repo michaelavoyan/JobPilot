@@ -515,9 +515,10 @@ export class Backend {
   }
 
   private jobs(url: URL): ApiResponse {
-    const min = Number(url.searchParams.get("min") ?? 65);
+    // A score of 0 is the model's "not for this candidate"; it is stored but
+    // never listed.
     const limit = Number(url.searchParams.get("limit") ?? 30);
-    const threshold = Number.isFinite(min) ? Math.min(100, Math.max(0, min)) : 65;
+    const threshold = 1;
     const payload = {
       jobs: topScored(this.db, threshold, Number.isFinite(limit) ? Math.min(100, Math.max(1, limit)) : 30),
       total: countScored(this.db, threshold),

@@ -80,7 +80,7 @@ test("a search streams, shows the last line, and refreshes the matches", async (
   });
 
   expect(
-    await screen.findByText("10 collected · 10 checked · 2 passed the filters · 2 scored"),
+    await screen.findByText("10 collected · 10 checked · 2 scored"),
   ).toBeTruthy();
   await waitFor(() =>
     expect(server.calls.filter((call) => call.url.includes("/api/jobs")).length).toBeGreaterThan(

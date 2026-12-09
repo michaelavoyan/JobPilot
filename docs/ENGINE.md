@@ -18,7 +18,7 @@ package rules see [`../AGENTS.md`](../AGENTS.md); for learning see
    storage/backup.ts ──▶ config/backups/jobs-<stamp>.db   (seven kept)
                                      │
                                      ▼
-   discover-list.ts ──▶ boards      optional: DISCOVER_ON_RUN=1
+   discoverBeforeRun ──▶ boards     every run · the plan's queries
                                      │
                                      ▼
    ingest/            six adapters, one per platform
@@ -30,13 +30,9 @@ package rules see [`../AGENTS.md`](../AGENTS.md); for learning see
    storage/           upsert · dedupe by description hash · queue pending
                                      │
                                      ▼
-   filter/            title · field · seniority · location · clearance
+   score/             every posting · batches · temperature 0 · strict JSON
                                      │
-                                     ├────────▶ rejects: every drop, with its reason
-                                     ▼
-   score/             batches · temperature 0 · N samples · strict JSON
-                                     │
-                                     ├────────▶ shadow_scores: a subset, scored without learning
+                                     ├────────▶ a 0 is stored, never listed
                                      ▼
    storage/           scores + variant + rule version · learning_runs
                                      │

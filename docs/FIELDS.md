@@ -44,7 +44,8 @@ plan. The merged list is shown under **What** when diagnostics are on.
 
 | Stage | Uses |
 |---|---|
-| Filtering | plan field exclusions and plan tracks |
+| Discovery | the plan's tracks decide which companies are kept |
+| Scoring | every fetched posting, for every track |
 | Scoring prompt | plan field label and context; plan track briefs |
 | Learning scope | plan tracks |
 | Automatic discovery | plan field/track matcher and plan queries, when present |

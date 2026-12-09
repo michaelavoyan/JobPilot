@@ -32,7 +32,7 @@ sources:
     enabled: true
   remoteok:
     enabled: true
-    note: "Global remote feed. Noisy; filters do the work."
+    note: "Global remote feed. Noisy; the model sorts it out."
   workable:
     enabled: true
     note: "Global feed, filtered by the market country."
