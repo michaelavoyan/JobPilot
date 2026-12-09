@@ -77,9 +77,10 @@ src/
       useProfileMutations.ts  CV, field, market, interests, company
       useRunStream.ts      EventSource lifecycle
     components/
-      Header.tsx           title, status, replay welcome
+      Header.tsx           title, status, the Settings button
       Footer.tsx           copyright, version, Privacy, GitHub/LinkedIn/Medium
       SettingsPanel.tsx    the key fields (autosaved) and .env import
+      ResetDialog.tsx      the destructive confirmation
       Privacy.tsx          your-data notice, opened from the CV step and footer
       Toast.tsx
       RunControls.tsx      Find jobs and the live run status

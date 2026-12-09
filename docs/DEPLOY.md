@@ -47,9 +47,9 @@ and on manual dispatch — never on `pull_request`.
 
 ## Owner-key mode
 
-Set the repository secret `IS_SETTINGS_ON=false` to hide Settings and use keys
-stored in Worker secrets. The build flag is passed by the deploy workflow; the
-keys never enter the bundle.
+Set the repository secret `IS_SETTINGS_ON=false` to use keys stored in Worker
+secrets: Settings keeps its panel but loses the key fields, and the keys never
+enter the bundle. The build flag is passed by the deploy workflow.
 
 The deploy also syncs the owner values from GitHub to the Worker:
 

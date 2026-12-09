@@ -30,12 +30,10 @@ and writes `jobpilot.onboarded.v1` to localStorage when finished or skipped.
 
 The setup step follows the key mode. Per-user mode tells the visitor to open
 **Settings** and add a key; owner mode says the site already supplies the AI and
-search keys and lists only the CV, the market and **Find jobs**. The last step
-also differs: per-user points at **Settings** in the header for a backup, owner mode
-says clearing site data deletes everything, because Settings is not rendered
-(the **Settings** panel is, in both modes).
+search keys. The last step names **Settings → Appearance** and
+**Settings → Your data** in both modes.
 
-**Show welcome** in the top-right header opens it again at any time. Clearing
+**Settings → About → Show welcome** opens the wizard again at any time. Clearing
 site data also brings it back.
 
 The **What** step is read-only: the target and its tracks come from the run
@@ -59,29 +57,34 @@ the caller's address is in `DEBUG_IPS`. See [`PROXY.md`](./PROXY.md).
 
 ## Companies
 
-The page has no company management, and it does not need one. Before a run
-collects, `discoverIfDue` tops the directory up: when the last look was more than
-seven days ago — or more than an hour ago while the directory has fewer than ten
-boards — it searches for company career pages with the configured search
-key, probes each board and keeps those with roles in the chosen fields. It
-covers every municipal city in the market — 78 cities × six ATS domains plus one country
-query each, 474 queries for Israel — unless the run plan supplied its own
-queries, which is the usual case and the reason a run is shorter. The first run
-in a browser therefore takes longer; the line under **Find jobs** says what was
-added when diagnostics are on.
+The page has no company management, and it does not need one. **Every run
+searches before it collects**: `discoverBeforeRun` asks the configured search
+provider for company career pages on the six ATS domains, probes each board and
+keeps the ones that carry roles in the plan's tracks. The plan supplies at most
+eight queries, so a run spends eight.
+
+**Settings → Companies** states the result — *"6 companies across 3 platforms"* —
+and holds **Find more companies**, which runs the full market sweep on demand:
+every city in the market against the six ATS domains, hundreds of queries, which
+is why it is a button and not a side effect of a run. It reports how many
+companies it added and how many roles they carry, and the run panel shows its
+progress.
+
+Without a plan the automatic path falls back to the catalog's titles and the
+full 474-query market sweep (78 cities × six ATS domains plus one country query
+each).
 
 Owner mode always has a search key. A per-user install without one falls back to
 the global RemoteOK feed; the CLI can still build a directory
 (`discover-web`, `discover-list`, `discover -- <url>`) and **Import data** brings
-it in. Owner mode hides Settings and therefore Import, but it no longer needs it
-for coverage.
+it in. Import lives in Settings in both modes, so owner mode has it too.
 
 ## Where the data lives
 
 | Data | Place |
 |---|---|
 | jobs, scores, decisions, boards, constraints | SQLite in OPFS (`/config/jobs.db`) |
-| profile, market, tracks | YAML files in a virtual filesystem mirrored to IndexedDB |
+| profile, market, run plan | YAML and JSON files in a virtual filesystem mirrored to IndexedDB |
 | settings and API keys | `/config/settings.json`, IndexedDB |
 | runs, digests, reports | virtual files; visible only through export |
 | backups | not files: **Settings → Export data** produces a zip |
@@ -92,7 +95,7 @@ and the YAML config; it deliberately excludes API keys.
 
 ## Starting over
 
-**Settings → Clear data** in the header deletes everything this browser holds — the
+**Settings → Your data → Clear data** deletes everything this browser holds — the
 CV, the job history, scores, decisions, notes, keys and settings — after a
 confirmation that says so. It removes the OPFS database and config, the IndexedDB mirror, the
 onboarding flags and any cached response, then reloads on the welcome screen. It
@@ -105,8 +108,8 @@ nobody reads. Two places carry it:
 
 - a line under the CV drop zone: the CV stays in the browser, and reading it
   sends the text to the model provider;
-- **Privacy notice** in the footer, which opens the same dialog as the Data
-  panel: what is
+- **Privacy notice** in the footer, which opens the same dialog as
+  **Settings → About**: what is
   stored locally, the
   two outbound calls and when they happen, that clearing site data deletes
   everything, and — when the build is in owner mode — that the site supplies the
@@ -122,15 +125,6 @@ The React UI is unchanged. A worker hosts the engine and answers the same
 implementation. The browser's `fetch` and `EventSource` are bridged to that
 worker in `src/web/bridge.ts`.
 
-## Companies
-
-**Settings → Companies → Find more companies** runs the full market sweep on
-demand: every city in the market against the six ATS domains, hundreds of
-queries, which is why it is a button and not a side effect of a run. It uses
-the plan's tracks to accept a board, reports how many companies it added and
-how many roles they carry, and the run panel shows its progress. The automatic
-top-up stays: every run searches, before it collects.
-
 ## Appearance
 
 **Settings → Appearance** offers **System**, **Light** and **Dark**. The choice
@@ -140,10 +134,16 @@ light palette is a set of CSS variables; no rule is duplicated.
 
 ## Settings
 
-Settings saves when a field loses focus; there is no Save button. Selects save
-on change. In owner mode (`IS_SETTINGS_ON=false`) the section is hidden and the
-Worker supplies the keys. The note under the fields says **Saving…** then **Saved**. Keys are
-cleared from the field after they are stored.
+One panel, opened from the header, with four sections:
+
+- **Model and search** — per-user keys, saved when a field loses focus; selects
+  save on change; the note says **Saving…** then **Saved**, and keys are cleared
+  from the field once stored. Owner mode (`IS_SETTINGS_ON=false`) has no fields:
+  the Worker supplies the keys.
+- **Companies** — the directory's size and the on-demand full sweep.
+- **Appearance** — System, Light or Dark.
+- **Your data** — export, import, clear — and **About**: the privacy notice and
+  the welcome.
 
 ## Providers
 
