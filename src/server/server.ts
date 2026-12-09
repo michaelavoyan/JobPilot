@@ -329,6 +329,7 @@ export function startServer(options: ServerOptions = {}) {
             }
           })(),
           boards: listBoards(db).length,
+          platforms: new Set(listBoards(db).map((board) => board.ats)).size,
           discovery: { configured: searchConfigured() },
           markets: readdirSync(templatesDir())
             .filter((f) => /^market\..+\.yaml$/.test(f))

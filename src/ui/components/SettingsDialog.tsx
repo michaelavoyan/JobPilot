@@ -86,9 +86,11 @@ export function SettingsDialog({
 
           <h3>Companies</h3>
           <p className="note">
-            The directory is the employers JobPilot reads. A full sweep searches
-            every city in the market — hundreds of queries against your search
-            key — and keeps the companies whose boards carry roles in your tracks.
+            The directory is the employers JobPilot reads
+            {state.data ? `: ${state.data.boards} compan${state.data.boards === 1 ? "y" : "ies"} across ${state.data.platforms} platform${state.data.platforms === 1 ? "" : "s"}` : ""}
+            . A full sweep searches every city in the market — hundreds of
+            queries against your search key — and keeps the companies whose
+            boards carry roles in your tracks.
           </p>
           <div className="data-actions">
             <button

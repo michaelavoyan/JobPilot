@@ -91,6 +91,8 @@ export interface StateResponse {
   } | null;
   fields: FieldInfo[];
   boards: number;
+  /** Platforms those companies' boards live on, e.g. 3 for six companies. */
+  platforms: number;
   discovery: { configured: boolean };
   markets: string[];
   running: boolean;
