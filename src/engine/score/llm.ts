@@ -60,7 +60,7 @@ function temperature(): number {
  * answer. Too small a budget yields an empty reply, which looks like a broken
  * model rather than a truncated one.
  */
-export function maxOutputTokens(): number {
+function maxOutputTokens(): number {
   const n = Number(env("LLM_MAX_TOKENS") ?? 4096);
   return Number.isFinite(n) && n > 0 ? Math.min(32_000, Math.round(n)) : 4096;
 }

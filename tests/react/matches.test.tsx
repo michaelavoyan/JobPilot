@@ -167,3 +167,36 @@ test("a run marks the previous cards as stale instead of emptying the list", asy
     useRunStore.setState({ status: "idle", label: "" });
   }
 });
+
+test("the band chips narrow the list and the address", async () => {
+  const server = fakeServer();
+  renderWithClient(<App />);
+  await screen.findByText("1 posting, best fit first");
+
+  fireEvent.click(screen.getByRole("button", { name: "70+" }));
+
+  await waitFor(() => {
+    expect(
+      server.calls.some((call) => call.url.includes("/api/jobs") && call.url.includes("min=70")),
+    ).toBe(true);
+  });
+  expect(screen.getByRole("button", { name: "70+" }).getAttribute("aria-pressed")).toBe("true");
+});
+
+test("search asks the server for the whole directory", async () => {
+  const server = fakeServer();
+  renderWithClient(<App />);
+  await screen.findByText("1 posting, best fit first");
+
+  fireEvent.change(screen.getByLabelText("Search jobs"), { target: { value: "mobile" } });
+
+  await waitFor(
+    () => {
+      expect(
+        server.calls.some((call) => call.url.includes("/api/jobs") && call.url.includes("q=mobile")),
+      ).toBe(true);
+    },
+    { timeout: 2_000 },
+  );
+  expect(await screen.findByText(/for “mobile”/)).toBeTruthy();
+});

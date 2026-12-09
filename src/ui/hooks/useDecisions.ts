@@ -33,9 +33,8 @@ export function useRestoreAll() {
   const show = useToastStore((state) => state.show);
 
   return useMutation({
-    mutationFn: (count: number) => api.undoAll(),
-    onSuccess: (_result, count) =>
-      show({ message: `Restored ${plural(count)}.` }),
+    mutationFn: (_count: number) => api.undoAll(),
+    onSuccess: (_result, count) => show({ message: `Restored ${plural(count)}.` }),
     onError: () =>
       show({ message: "Could not restore the hidden jobs. Try again.", kind: "bad" }),
     onSettled: () => invalidateAfterDecision(queryClient),

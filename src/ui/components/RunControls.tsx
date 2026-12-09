@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import type { RunDone } from "../../shared/api.ts";
 import { api } from "../api/client.ts";
@@ -9,25 +8,6 @@ import { ProgressPanel } from "./ProgressPanel.tsx";
 import { useRunStore } from "../state/run.ts";
 
 /** The funnel, in one line: what was fetched, filtered, scored, skipped. */
-const REJECT_LABELS: Record<string, string> = {
-  title_not_in_track: "Title not in a track",
-  title_exclude: "Title excluded by the track",
-  field_exclude: "Role from another field",
-  seniority_trap: "Wrong seniority",
-  location: "Outside the commute area",
-  location_country: "Outside the market's country",
-  remote_outside: "Remote, tied to another country",
-  remote_region: "Remote, tied to another region",
-  comp_below_floor: "Below the salary floor",
-  clearance_required: "Clearance required",
-};
-
-export function rejectLabel(reason: string): string {
-  const [kind, detail] = reason.split(":");
-  const label = REJECT_LABELS[kind] ?? kind.replace(/_/g, " ");
-  return detail ? `${label}: ${detail}` : label;
-}
-
 /** A discovery sweep reports companies, not postings. */
 export function describeDiscovery(done: RunDone): string {
   if (done.error === "cancelled") return "Stopped.";
@@ -82,13 +62,6 @@ const RUN_STEPS = [
 
 export function SearchRun() {
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
-  const rejects = state.data?.rejects ?? [];
-  const samples = state.data?.rejectSamples ?? [];
-  const [probe, setProbe] = useState("");
-  const [verdicts, setVerdicts] = useState<
-    { track: string; ok: boolean; reason: string | null }[] | null
-  >(null);
-  const dropped = rejects.reduce((total, row) => total + row.n, 0);
   const { run, status, cancel } = useRunStream();
   const label = useRunStore((store) => store.label);
   const kind = useRunStore((store) => store.kind);
@@ -133,61 +106,6 @@ export function SearchRun() {
         foot="Keep this tab open; the run stops when it closes."
         onStop={cancel}
       />
-      {debug && dropped > 0 && (
-        <details className="rejects">
-          <summary>{dropped} posting(s) dropped — why</summary>
-          <ul>
-            {rejects.slice(0, 8).map((row) => (
-              <li key={row.reason}>
-                <span>{rejectLabel(row.reason)}</span>
-                <b>{row.n}</b>
-              </li>
-            ))}
-          </ul>
-          {samples.length > 0 && (
-            <p className="reject-samples">Dropped titles: {samples.join(" · ")}</p>
-          )}
-          {(state.data?.activeTracks?.length ?? 0) > 0 && (
-            <p className="reject-samples">
-              Active tracks: {state.data?.activeTracks.join(" · ")}
-            </p>
-          )}
-          {(state.data?.trackTerms?.length ?? 0) > 0 && (
-            <p className="reject-samples">
-              Terms:{" "}
-              {state.data?.trackTerms
-                .map((track) => `${track.key}=[${track.include.join(", ")}]`)
-                .join(" · ")}
-            </p>
-          )}
-          <form
-            className="check-title"
-            onSubmit={async (event) => {
-              event.preventDefault();
-              if (!probe.trim()) return;
-              const result = await api.checkTitle(probe.trim());
-              setVerdicts(result.results);
-            }}
-          >
-            <input
-              aria-label="Check a title"
-              placeholder="Check a title against the current filters"
-              value={probe}
-              onChange={(event) => setProbe(event.target.value)}
-            />
-            <button type="submit" className="ghost">
-              Check
-            </button>
-          </form>
-          {verdicts && (
-            <p className="reject-samples">
-              {verdicts
-                .map((row) => `${row.track}: ${row.ok ? "PASS" : row.reason}`)
-                .join(" · ")}
-            </p>
-          )}
-        </details>
-      )}
     </>
   );
 }

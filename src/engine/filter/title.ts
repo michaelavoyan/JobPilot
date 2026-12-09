@@ -41,7 +41,7 @@ export function trackAcceptsTitle(title: string, track: Track): boolean {
   return Boolean(matchesAny(text, gates));
 }
 
-export function titleInField(
+function titleInField(
   title: string,
   field: Field | undefined,
   tracks: Track[],

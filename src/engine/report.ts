@@ -1,7 +1,6 @@
 import type { Db } from "../storage/db.ts";
 import {
   decisions,
-  funnelCounts,
   rejectSummary,
   scoreDistribution,
   shadowPairs,
@@ -135,9 +134,9 @@ export function bootstrapAuc(
  * estimate and reads as certainty. The plan says nothing is concluded from a
  * sample this small, so no interval is printed at all.
  */
-export const MIN_COMPARISON = 20;
+const MIN_COMPARISON = 20;
 /** From here a comparison is a real comparison rather than a direction. */
-export const SOLID_COMPARISON = 50;
+const SOLID_COMPARISON = 50;
 
 export interface ShadowPair {
   jobId: string;

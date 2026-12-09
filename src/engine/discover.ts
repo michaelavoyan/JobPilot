@@ -1,8 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { parse } from "yaml";
-import { resolve } from "node:path";
 import type { Company } from "./config.ts";
-import { configDir } from "./util.ts";
 
 interface Detection {
   company: Company;

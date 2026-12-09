@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "./shims/fs.ts";
+import { readFileSync, writeFileSync } from "./shims/fs.ts";
 import { envObject } from "../engine/util.ts";
 
 export type LlmProvider = "anthropic" | "opencode" | "deepseek" | "openai";

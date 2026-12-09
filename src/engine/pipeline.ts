@@ -1,10 +1,8 @@
 import type { Db } from "../storage/db.ts";
 import {
-  dropScores,
   listBoards,
   finishRun,
   markEvaluated,
-  recordRejects,
   recordLearningRun,
   attemptedNames,
   recordAttempts,
@@ -177,7 +175,6 @@ export interface ScoreSummary {
 
 export async function runScore(
   db: Db,
-  options: { rescore?: boolean } = {},
   deps: Partial<PipelineDeps> = {},
 ): Promise<ScoreSummary> {
   const d = withDeps(deps);
@@ -527,7 +524,7 @@ export async function runAll(
     sourcesRead = c.perSource;
 
     stopIfCancelled(d.signal);
-    const s = await runScore(db, {}, d);
+    const s = await runScore(db, d);
     lap("score");
     filtered = s.evaluated - s.eligible;
     evaluated = s.evaluated;

@@ -49,7 +49,7 @@ export function commissionHeavy(text: string): boolean {
   return COMMISSION.test(text);
 }
 
-export function detectCurrency(text: string, markers: CurrencyMarkers): string | undefined {
+function detectCurrency(text: string, markers: CurrencyMarkers): string | undefined {
   for (const [code, list] of Object.entries(markers)) {
     for (const marker of list) {
       if (marker && markerPattern(marker).test(text)) return code;

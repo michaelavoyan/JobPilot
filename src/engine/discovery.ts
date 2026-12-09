@@ -211,7 +211,7 @@ function atsUrl(c: Candidate): string {
 }
 
 /** The titles a board publishes, in the shape its platform uses. */
-export function boardTitles(ats: string, data: unknown): string[] {
+function boardTitles(ats: string, data: unknown): string[] {
   if (ats === "lever") {
     return Array.isArray(data)
       ? data.map((job) => String((job as { text?: string })?.text ?? ""))
@@ -455,9 +455,3 @@ export function boardToCompany(board: {
   return { name: board.name, source: board.ats, slug: board.ident };
 }
 
-export function toCompany(board: FoundBoard): Company {
-  if (board.ats === "comeet") {
-    return { name: board.name, source: "comeet", uid: board.uid!, token: board.token! };
-  }
-  return { name: board.name, source: board.ats, slug: board.slug! };
-}

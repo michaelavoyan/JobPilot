@@ -111,9 +111,18 @@ export function fakeServer(options: Options = {}) {
 
       if (url.includes("/api/jobs")) {
         if (server.failJobs) throw new Error("offline");
-        const min = Number(new URL(url, "http://localhost").searchParams.get("min") ?? 65);
+        const params = new URL(url, "http://localhost").searchParams;
+        const min = Number(params.get("min") ?? 1);
+        const query = (params.get("q") ?? "").toLowerCase();
         const decided = new Set(server.decisions.map((d) => d.jobId));
-        const visible = server.jobs.filter((job) => job.score >= min && !decided.has(job.id));
+        const visible = server.jobs.filter(
+          (job) =>
+            job.score >= min &&
+            !decided.has(job.id) &&
+            (!query ||
+              job.title.toLowerCase().includes(query) ||
+              job.company.toLowerCase().includes(query)),
+        );
         return json({ jobs: visible, total: visible.length, postings: 1726 });
       }
 

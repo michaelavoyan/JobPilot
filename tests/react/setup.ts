@@ -12,6 +12,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  // Matches keeps its band and search in the address; a file shares one.
+  window.history.replaceState(null, "", "/");
   vi.unstubAllGlobals();
   // The toast store outlives a render; a leftover message would leak forward.
   useToastStore.getState().dismiss();
