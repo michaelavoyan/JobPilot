@@ -32,7 +32,7 @@ import {
 } from "./config.ts";
 import { collect, SOURCES } from "./ingest/index.ts";
 import { loadPlan, planInputKey, planRun, savePlan } from "./plan.ts";
-import { discoverIfDue } from "./auto-discover.ts";
+import { discoverBeforeRun } from "./auto-discover.ts";
 import { boardToCompany } from "./discovery.ts";
 import { hardFilter } from "./filter/rules.ts";
 import { combineScoreOutcomes } from "./score/merge.ts";
@@ -125,10 +125,10 @@ export async function runCollect(
   const d = withDeps(deps);
   const market = d.loadMarket();
 
-  // Under the hood: a small or stale directory is topped up before collecting,
-  // so the first run is useful and later runs are cheap.
+  // Every run searches for companies before collecting: the directory is the
+  // inventory, and the plan supplies at most eight queries for it.
   try {
-    await discoverIfDue(db, market);
+    await discoverBeforeRun(db, market);
   } catch (error) {
     warn(`automatic discovery skipped: ${(error as Error).message}`);
   }

@@ -16,8 +16,8 @@ request.
 3. **Tag from `main`:**
 
    ```bash
-   git tag -a v0.12.58 -m "JobPilot 0.12.58"
-   git push origin v0.12.58
+   git tag -a v0.12.59 -m "JobPilot 0.12.59"
+   git push origin v0.12.59
    ```
 
 4. **The `release` workflow does the rest.** Pushing a `v*` tag runs it, and it

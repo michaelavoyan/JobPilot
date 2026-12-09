@@ -129,9 +129,7 @@ demand: every city in the market against the six ATS domains, hundreds of
 queries, which is why it is a button and not a side effect of a run. It uses
 the plan's tracks to accept a board, reports how many companies it added and
 how many roles they carry, and the run panel shows its progress. The automatic
-top-up stays, on the same timer: a run looks for companies only when the last
-look was more than a week ago — or more than an hour ago while the directory
-has fewer than ten companies.
+top-up stays: every run searches, before it collects.
 
 ## Appearance
 
