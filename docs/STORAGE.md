@@ -57,7 +57,7 @@ Snapshots live in `config/backups/`.
 ```
 
 `runs` records every session: `id · started · finished · collected · new_jobs ·
-filtered · scored · tokens_in · tokens_out · cost_usd · errors`.
+scored · tokens_in · tokens_out · cost_usd · errors`.
 
 ---
 
@@ -65,7 +65,6 @@ filtered · scored · tokens_in · tokens_out · cost_usd · errors`.
 
 ```
   engine/ingest     ──writes──▶  jobs · boards (open_roles)
-  engine/filter     ──writes──▶  rejects          one row per job per track
   engine/score      ──writes──▶  scores           one row per job per track
                                 shadow_scores    the baseline twin
                                 learning_runs    the block that was shown
@@ -86,17 +85,16 @@ through the same storage functions: decisions are written by the page and by
   discovered ──▶ stored                evaluated = 0
                    │
                    ▼
-             filter each track
+             score every track
                    │
         ┌──────────┴───────────┐
-        │ rejected             │ passed
+        │ score = 0            │ score > 0
         ▼                      ▼
-   rejects row            scores row
-   score deleted          evaluated = 1
-        │                      │
-        └──────────┬───────────┘
-                   ▼
-             appears in the list
+   stored, never listed    scores row
+                           evaluated = 1
+                                │
+                                ▼
+                        appears in the list
                    │
         ┌──────────┴───────────┐
         │ applied / skipped    │ nothing yet
@@ -112,8 +110,8 @@ through the same storage functions: decisions are written by the page and by
 
 Two things to notice:
 
-- a rejection **deletes** any score the posting had, so a tightened filter can
-  never leave an old verdict behind
+- a **score of 0** is stored and never listed, so the model's "not for this
+  candidate" is auditable without appearing in the list
 - a decision **hides** the posting at read time, and undo deletes the row — but
   `decision_log` is append-only, so the fact that a choice was made survives
 - undo also **withdraws unconfirmed constraints** proposed from that decision's
@@ -144,7 +142,7 @@ Two things to notice:
 
 Change detection is a hash comparison, which is why re-running a collection does
 not duplicate rows: unchanged text produces the same hash. Scoring is separate:
-every run re-scores the postings that pass the filters.
+every run re-scores every posting in the directory.
 
 ---
 

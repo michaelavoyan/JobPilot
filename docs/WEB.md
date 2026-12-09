@@ -60,7 +60,7 @@ the caller's address is in `DEBUG_IPS`. See [`PROXY.md`](./PROXY.md).
 The page has no company management, and it does not need one. **Every run
 searches before it collects**: `discoverBeforeRun` asks the configured search
 provider for company career pages on the six ATS domains, probes each board and
-keeps the ones that carry roles in the plan's tracks. The plan supplies at most
+keeps the ones that have open roles. The model judges each posting later. The plan supplies at most
 eight queries, so a run spends eight.
 
 **Settings → Companies** states the result — *"6 companies across 3 platforms"* —

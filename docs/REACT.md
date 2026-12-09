@@ -63,7 +63,6 @@ src/
     api/client.ts          the only place that calls fetch
     state/
       queries.ts           keys, defaults, invalidation set
-      filter.ts            the min fit % both panels agree on
       run.ts               the live run
       results.ts           whether the scored cards predate the current CV
       debug.ts             diagnostics: on only for the owner's address
@@ -123,7 +122,7 @@ The decision is **which state belongs to whom**:
 | server data (jobs, decisions, learning, state) | the database | TanStack Query |
 | a live run (SSE) | the session | Zustand |
 | the toast | the session | Zustand, one toast by design |
-| the minimum score | the view | Zustand, shared by results and learning |
+
 | form input not yet saved | the component | `useState` |
 
 No state is duplicated: the browser caches what the server returns and
@@ -174,8 +173,6 @@ that is rarely exercised.
 // toast.ts
 { toast: { message, undo?, note?, kind? } | null, show(toast), dismiss() }
 
-// filter.ts
-{ min: number, setMin(min) }
 ```
 
 Selectors keep an SSE log line from re-rendering the job list. Context was
@@ -216,7 +213,7 @@ App
 │  │  ├─ InterestsStep    chips: comma, Enter, blur, backspace
 │  │  └─ SearchRun        Find jobs, live status, funnel, progress panel
 │  └─ Matches
-│     ├─ min fit %, refresh, match hint, near misses
+│     ├─ refresh, match hint
 │     ├─ JobCard[]        score, location, reasons, flags, actions
 │     ├─ HiddenPanel → HiddenRow[]   search, stage, restore
 │     └─ LearningPanel → ConstraintRow[]

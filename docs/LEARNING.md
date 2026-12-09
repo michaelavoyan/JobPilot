@@ -152,7 +152,7 @@ learning.
 | Per-track derivation | ≥ 3 in that track |
 | Preferences | ≥ 4 mentions **and** a 30-point lift, and only above the 5/10 gate |
 | Note classification | nothing — one note is one data point |
-| Suggested threshold | ≥ 8 points of separation |
+| The bar, as information | ≥ 8 points of separation |
 
 ---
 
@@ -166,7 +166,7 @@ Ordered by risk, lowest first:
 3. similarity-selected examples done, nearest the track being scored
 4. preference hints             done, domains and stack
 5. note constraints             done, proposed then confirmed
-6. threshold proposal           printed, never applied
+6. the bar                      printed, never applied as a filter
 ```
 
 Steps 1–5 change the prompt only. **No score arithmetic, no weight changes.**
@@ -247,10 +247,11 @@ Learning
 
 ## 9. Safety
 
-- **Every constraint is confirmed** before it filters anything.
+- **Every constraint is confirmed** before it changes a score.
 - **Reset is one command**, and labels survive it.
 - **Variants are recorded**, so a regression is attributable, not mysterious.
-- **Nothing moves the user's threshold.** Ever.
+- **Nothing hides a posting by score.** The bar is reported, not applied; a
+  score of 0 is the only thing the model drops.
 - **The learning version is hashed** from the derivation gates, so a rules
   change invalidates old comparisons instead of silently mixing them.
 
@@ -280,7 +281,7 @@ result arrived before any score arithmetic was written.
 
 - Fine-tuning or training weights: the corpus is tens of labels, not thousands
 - Embeddings-based personalisation: same reason, see DECISIONS 2
-- Fully automatic filter changes: a wrong inference would silently narrow the
+- Fully automatic scoring changes: a wrong inference would silently narrow the
   search, and silence is indistinguishable from "nothing matched"
 - Multi-user learning: one candidate, one model of their taste
 
