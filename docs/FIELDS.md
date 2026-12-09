@@ -25,7 +25,10 @@ weights, sources restricted to implemented adapters, queries capped, and any
 track exclusion contained in one of its own include phrases dropped. Plans are
 written to `config/run-plan.json`. A run generates a plan when the CV or the
 market changed since the last one, and reuses it otherwise — the prompt would be
-identical, so asking again only adds a minute. `REPLAN=1` forces a fresh plan.
+identical, so asking again only adds a minute. "The market" means the country,
+the currency and period, the country names, the cities and which adapters are
+enabled: all of them change the prompt or the queries. `REPLAN=1` forces a fresh
+plan.
 The stored plan is both the input and the audit record.
 
 The plan is built at the start of a run, not at CV upload: an upload is one
