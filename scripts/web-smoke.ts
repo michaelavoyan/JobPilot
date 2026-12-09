@@ -182,9 +182,10 @@ try {
   await page.click("#search");
   await page.waitForFunction(
     () =>
-      /1 collected · 1 checked · 1 passed the filters · 1 scored/.test(
+      /1 collected · 1 checked · 1 scored/.test(
         document.querySelector("#searchStatus")?.textContent ?? "",
       ),
+    null,
     { timeout: 90_000 },
   );
 
@@ -253,7 +254,7 @@ try {
   // The engine really exited: a new run goes through and finishes.
   await page.click("#search");
   await page.waitForFunction(
-    () => /passed the filters/.test(document.querySelector("#searchStatus")?.textContent ?? ""),
+    () => /scored/.test(document.querySelector("#searchStatus")?.textContent ?? ""),
     null,
     { timeout: 90_000 },
   );
