@@ -504,6 +504,7 @@ export class Backend {
       })(),
       fields,
       boards: listBoards(this.db).length,
+      platforms: new Set(listBoards(this.db).map((board) => board.ats)).size,
       discovery: { configured: searchConfigured() },
       markets: readdirSync(templatesDir())
         .filter((file) => /^market\..+\.yaml$/.test(file))

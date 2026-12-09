@@ -50,6 +50,7 @@ export const stateFixture: StateResponse = {
   tracksDebug: null,
   fields: [{ id: "it", label: "Hi-Tech & Software" }],
   boards: 28,
+  platforms: 5,
   discovery: { configured: false },
   markets: ["il", "us"],
   running: false,
