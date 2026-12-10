@@ -80,13 +80,15 @@ Two paths, one directory.
 ```
    with a search key                        without a key
    ─────────────────                        ──────────────
-   Brave / Google CSE                       Wikipedia category APIs
+   Brave / Google CSE                       Wikipedia · public company
+        │                                   directory (IL)
         │                                         │
         ▼                                         ▼
    ATS urls from results                   company names
         │                                         │
         │                                         ▼
         │                                   slug candidates
+        │                                   (name and website)
         │                                         │
         ▼                                         ▼
    GET the board ────────┬─────────────── GET the board
@@ -105,10 +107,14 @@ Two paths, one directory.
 - The plan supplies up to eight discovery queries; without them the search
   covers every city in the market in the market's language.
 - Search finds boards by query; it is precise and needs a credential.
-- The keyless path guesses slugs and verifies them. Measured yield: about one
-  board per fifteen names.
-- `discover-list` remembers every name it probed, so a daily run does not ask
-  the same companies again.
+- The keyless path guesses slugs and verifies them. Measured yield on the three
+  original platforms: about one board per fifteen names.
+- `discover-list` remembers every Wikipedia name it probed, so a daily run does
+  not ask the same companies again.
+- For Israel, `COMPANY_LIST=1` adds a public company directory. Its ~900 names
+  are read in full on every run; names already in the directory are skipped and
+  the rest are probed against the six platforms that accept a company slug. No
+  attempt memory: a name that produced no board is probed again.
 - `collect` reads `boards` from storage. There is no company file.
 
 ---

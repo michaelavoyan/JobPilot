@@ -184,6 +184,28 @@ secrets** and it must run on `workflow_dispatch` or `main` only — never on
 | `v0.12.43` | 2026-12-08 | The fit floor starts empty, not at 65. |
 | `v0.12.44` | 2026-12-08 | Data has one home, in the header. |
 | `v0.12.46` | 2026-12-06 | One Settings surface, in the header. |
+| `v0.12.48` | 2026-12-08 | A light theme, and a choice in Settings. |
+| `v0.12.49` | 2026-12-08 | The light theme reads as a theme, not a washed-out dark one. |
+| `v0.12.50` | 2026-12-08 | The header button is the same shape as the other controls. |
+| `v0.12.52` | 2026-12-08 | The plan no longer chooses which platforms are read. |
+| `v0.12.53` | 2026-12-08 | A truncated planner retries with more room, and a run without a target says so. |
+| `v0.12.54` | 2026-12-08 | A quiet board is not a dead one. |
+| `v0.12.55` | 2026-12-08 | A thin directory may look for companies after an hour, not a week. |
+| `v0.12.56` | 2026-12-08 | The directory can be refilled in one action. |
+| `v0.12.57` | 2026-12-08 | A CV extraction that runs out of room is retried with more room, and says why. |
+| `v0.12.58` | 2026-12-09 | The directory states its size. |
+| `v0.12.59` | 2026-12-09 | Every run searches for companies. |
+| `v0.12.60` | 2026-12-09 | A plan is rebuilt when the market changes, not only the country. |
+| `v0.12.61` | 2026-12-09 | Every posting is judged by the model. |
+| `v0.12.62` | 2026-12-09 | Search and fit bands for the list, and less code that nothing uses. |
+| `v0.12.63` | 2026-12-09 | Two more ways to narrow the list. |
+| `v0.12.64` | 2026-12-10 | The search marks what it matched, and the fit floor is a field again. |
+| `v0.12.65` | 2026-12-10 | The fit field sits where it belongs. |
+| `v0.12.66` | 2026-12-10 | The list's controls are one row. |
+| `v0.12.67` | 2026-12-10 | The list's controls stack on a phone. |
+| `v0.12.68` | 2026-12-10 | Three more sources: Workday, SmartRecruiters and Jooble. |
+| `v0.12.69` | 2026-12-10 | The remote-only filter shows whether it is on. |
+| `v0.12.70` | 2026-12-10 | A public company directory feeds discovery on every Israeli run. |
 
 Each release page carries the full notes:
 <https://github.com/michaelavoyan/JobPilot/releases>

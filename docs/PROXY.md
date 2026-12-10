@@ -32,6 +32,19 @@ The second mode uses the Worker proxy in `src/worker/`. The browser calls
 `/api/llm` and `/api/search`; the Worker adds the key and forwards to the
 provider. **No key is compiled into `dist/web`.**
 
+## ATS proxy
+
+`/api/ats` is not owner-specific: every mode uses it for hosts that send no CORS
+headers. It forwards GET, and POST for Workday's POST-only listing endpoint, and
+only to an allowlist:
+
+- `jobs.workable.com`, `apply.workable.com`, `api.smartrecruiters.com`
+- `*.careers.hibob.com`, with the tenant header added from the hostname
+- `*.myworkdayjobs.com`
+
+Every other host is rejected with `400`. No key is involved and nothing is
+stored.
+
 OpenCode Go requires `x-opencode-session` for routing and prompt caching. The
 page sends one per load; the Worker forwards it when it looks like an id and
 generates one otherwise, so a request can never go upstream without it.
@@ -100,6 +113,7 @@ npx wrangler dev
 
 ## What this changes
 
-- The site is no longer serverless-only: one Worker route proxies two APIs.
+- The site is no longer serverless-only: the Worker proxies model and search
+  calls in owner mode and the allowlisted ATS hosts in every mode.
 - Owner mode has no per-user quota; add Access/rate limits or accept the cost.
 - Per-user mode is unchanged: Settings visible, direct provider calls.
