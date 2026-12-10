@@ -364,3 +364,21 @@ button.danger:disabled { opacity: .5; cursor: progress; }
 .chips .active { border-color: var(--accent); color: var(--text); background: var(--hover); }
 
 .job mark { background: var(--accent); color: var(--on-accent); border-radius: 3px; padding: 0 2px; }
+
+/* Phones: the heading keeps the refresh on its row; the filters take two. */
+@media (max-width: 640px) {
+  .results-head { flex-wrap: wrap; row-gap: 8px; }
+  .results-head h2 { order: 0; flex: 1 1 auto; }
+  .results-head > button { order: 1; }
+  .controls {
+    order: 2;
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    justify-content: stretch;
+  }
+  .controls input[type="search"] { grid-column: 1 / -1; width: 100%; }
+  .controls input[type="number"] { width: 100%; }
+  .controls button { width: 100%; }
+}
