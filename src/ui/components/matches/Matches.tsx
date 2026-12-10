@@ -13,14 +13,13 @@ import { JobCard } from "./JobCard.tsx";
  * manual floor: a score of 0 means "not for this candidate" and never appears.
  */
 /** The view survives a refresh: band and search live in the address. */
-function fromUrl(): { band: number; q: string; remote: boolean; sort: "fit" | "newest" } {
+function fromUrl(): { band: number; q: string; remote: boolean } {
   const params = new URLSearchParams(window.location.search);
   const band = Number(params.get("min") ?? 1);
   return {
     band: Number.isFinite(band) && band > 1 ? Math.min(100, band) : 1,
     q: (params.get("q") ?? "").slice(0, 80),
     remote: params.get("remote") === "1",
-    sort: params.get("sort") === "newest" ? "newest" : "fit",
   };
 }
 
@@ -38,7 +37,6 @@ export function Matches() {
   const [query, setQuery] = useState(initial.q);
   const [draft, setDraft] = useState(initial.q);
   const [remote, setRemote] = useState(initial.remote);
-  const [sort, setSort] = useState<"fit" | "newest">(initial.sort);
 
   // Typing narrows the list after a pause; the address keeps the view.
   useEffect(() => {
@@ -54,16 +52,14 @@ export function Matches() {
     else params.delete("q");
     if (remote) params.set("remote", "1");
     else params.delete("remote");
-    if (sort === "newest") params.set("sort", "newest");
-    else params.delete("sort");
     const next = params.toString();
     window.history.replaceState(null, "", next ? `?${next}` : window.location.pathname);
-  }, [band, query, remote, sort]);
+  }, [band, query, remote]);
 
   const state = useQuery({ queryKey: keys.state, queryFn: api.getState });
   const jobs = useQuery({
-    queryKey: keys.jobs(band, query, remote, sort),
-    queryFn: () => api.getJobs({ min: band, q: query, remote, sort }),
+    queryKey: keys.jobs(band, query, remote),
+    queryFn: () => api.getJobs({ min: band, q: query, remote }),
     placeholderData: (previous) => previous,
   });
 
@@ -155,15 +151,6 @@ export function Matches() {
             onClick={() => setRemote((value) => !value)}
           >
             Remote only
-          </button>
-          <button
-            type="button"
-            className={"ghost" + (sort === "newest" ? " active" : "")}
-            aria-pressed={sort === "newest"}
-            disabled={locked}
-            onClick={() => setSort((value) => (value === "fit" ? "newest" : "fit"))}
-          >
-            {sort === "newest" ? "Newest" : "Best fit"}
           </button>
         </div>
       </div>

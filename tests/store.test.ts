@@ -234,7 +234,7 @@ test("topScored returns reasons and locations parsed from JSON", () => {  const 
   assert.deepEqual(row.flags, ["remote"]);
 });
 
-test("topScored filters remote roles and orders by date when asked", () => {
+test("topScored filters remote roles", () => {
   const db = open(":memory:");
   upsertJobs(db, [
     makeJob({ id: "a", remote: true, postedAt: "2026-12-01" }),
@@ -255,10 +255,6 @@ test("topScored filters remote roles and orders by date when asked", () => {
   assert.deepEqual(
     topScored(db, { minScore: 1, limit: 10, remote: true }).map((j) => j.id),
     ["c", "a"],
-  );
-  assert.deepEqual(
-    topScored(db, { minScore: 1, limit: 10, sort: "newest" }).map((j) => j.id),
-    ["b", "c", "a"],
   );
   assert.equal(countScored(db, 1, "", true), 2, "the count honours the remote filter");
 });
