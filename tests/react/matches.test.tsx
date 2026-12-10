@@ -168,19 +168,22 @@ test("a run marks the previous cards as stale instead of emptying the list", asy
   }
 });
 
-test("the band chips narrow the list and the address", async () => {
+test("the fit input narrows the list and the address", async () => {
   const server = fakeServer();
   renderWithClient(<App />);
   await screen.findByText("1 posting, best fit first");
 
-  fireEvent.click(screen.getByRole("button", { name: "70+" }));
+  const input = screen.getByLabelText("min fit");
+  // Empty means every score.
+  expect((input as HTMLInputElement).value).toBe("");
+  fireEvent.change(input, { target: { value: "70" } });
 
   await waitFor(() => {
     expect(
       server.calls.some((call) => call.url.includes("/api/jobs") && call.url.includes("min=70")),
     ).toBe(true);
   });
-  expect(screen.getByRole("button", { name: "70+" }).getAttribute("aria-pressed")).toBe("true");
+  expect(await screen.findByText(/at 70% or above/)).toBeTruthy();
 });
 
 test("search asks the server for the whole directory", async () => {
@@ -199,6 +202,8 @@ test("search asks the server for the whole directory", async () => {
     { timeout: 2_000 },
   );
   expect(await screen.findByText(/for “mobile”/)).toBeTruthy();
+  const marks = screen.getAllByText("Mobile");
+  expect(marks.some((node) => node.tagName === "MARK")).toBe(true);
 });
 
 test("remote only and sort are sent to the server", async () => {

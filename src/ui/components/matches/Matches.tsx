@@ -12,13 +12,6 @@ import { JobCard } from "./JobCard.tsx";
  * Every posting the model judged above zero, best fit first. There is no
  * manual floor: a score of 0 means "not for this candidate" and never appears.
  */
-const BANDS = [
-  { value: 1, label: "All" },
-  { value: 60, label: "60+" },
-  { value: 70, label: "70+" },
-  { value: 80, label: "80+" },
-];
-
 /** The view survives a refresh: band and search live in the address. */
 function fromUrl(): { band: number; q: string; remote: boolean; sort: "fit" | "newest" } {
   const params = new URLSearchParams(window.location.search);
@@ -130,20 +123,29 @@ export function Matches() {
           disabled={locked}
           onChange={(event) => setDraft(event.target.value)}
         />
-        <div className="chips" role="group" aria-label="Fit band">
-          {BANDS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className={"ghost" + (band === option.value ? " active" : "")}
-              aria-pressed={band === option.value}
-              disabled={locked}
-              onClick={() => setBand(option.value)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <span className="fit-field">
+          <label className="tiny-label" htmlFor="minFit">
+            min fit
+          </label>
+          <input
+            id="minFit"
+            type="number"
+            min="0"
+            max="100"
+            className="tiny"
+            placeholder="%"
+            value={band > 1 ? String(band) : ""}
+            disabled={locked}
+            onChange={(event) => {
+              const next = Number(event.target.value);
+              setBand(
+                event.target.value.trim() === "" || !Number.isFinite(next)
+                  ? 1
+                  : Math.min(100, Math.max(1, Math.round(next))),
+              );
+            }}
+          />
+        </span>
         <div className="chips" role="group" aria-label="Options">
           <button
             type="button"
@@ -172,7 +174,7 @@ export function Matches() {
 
       <div id="jobs">
         {jobs.data?.jobs.map((job) => (
-          <JobCard key={job.id} job={job} />
+          <JobCard key={job.id} job={job} query={query} />
         ))}
       </div>
 

@@ -1,7 +1,21 @@
 import type { ScoredJob } from "../../../shared/api.ts";
 import { useFeedback } from "../../hooks/useFeedback.ts";
 
-export function JobCard({ job }: { job: ScoredJob }) {
+/** The part of the text that matched the search, marked, first occurrence. */
+function Highlight({ text, query }: { text: string; query: string }) {
+  if (!query) return <>{text}</>;
+  const at = text.toLowerCase().indexOf(query.toLowerCase());
+  if (at === -1) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark>{text.slice(at, at + query.length)}</mark>
+      {text.slice(at + query.length)}
+    </>
+  );
+}
+
+export function JobCard({ job, query = "" }: { job: ScoredJob; query?: string }) {
   const feedback = useFeedback();
 
   // The feed repeats one city in several spellings; the card shows one and
@@ -14,9 +28,11 @@ export function JobCard({ job }: { job: ScoredJob }) {
       <div className="job-top">
         <div className={"score" + (job.score < 80 ? " mid" : "")}>{job.score}%</div>
         <div>
-          <div className="job-title">{job.title}</div>
+          <div className="job-title">
+            <Highlight text={job.title} query={query} />
+          </div>
           <div className="job-meta" title={places.length > 1 ? places.join(" · ") : undefined}>
-            {job.company} · {where}
+            <Highlight text={job.company} query={query} /> · {where}
           </div>
         </div>
       </div>
