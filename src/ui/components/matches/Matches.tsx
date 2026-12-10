@@ -127,7 +127,7 @@ export function Matches() {
           />
           <button
             type="button"
-            className={"ghost" + (remote ? " active" : "")}
+            className="ghost"
             aria-pressed={remote}
             disabled={locked}
             onClick={() => setRemote((value) => !value)}
