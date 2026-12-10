@@ -98,38 +98,22 @@ export function Matches() {
             <span className="updating">outdated — run again</span>
           ) : null}
         </h2>
-        <div className="inline">
-          <button
-            type="button"
-            className="ghost"
-            disabled={locked}
-            onClick={() => void jobs.refetch()}
-          >
-            Refresh
-          </button>
-        </div>
-      </div>
-
-      <div className="refine">
-        <input
-          type="search"
-          aria-label="Search jobs"
-          placeholder="Search title or company"
-          value={draft}
-          disabled={locked}
-          onChange={(event) => setDraft(event.target.value)}
-        />
-        <span className="fit-field">
-          <label className="tiny-label" htmlFor="minFit">
-            min fit
-          </label>
+        <div className="controls">
           <input
-            id="minFit"
+            type="search"
+            aria-label="Search jobs"
+            placeholder="Search title or company"
+            value={draft}
+            disabled={locked}
+            onChange={(event) => setDraft(event.target.value)}
+          />
+          <input
             type="number"
+            aria-label="min fit"
             min="0"
             max="100"
             className="tiny"
-            placeholder="%"
+            placeholder="min fit %"
             value={band > 1 ? String(band) : ""}
             disabled={locked}
             onChange={(event) => {
@@ -141,8 +125,6 @@ export function Matches() {
               );
             }}
           />
-        </span>
-        <div className="chips" role="group" aria-label="Options">
           <button
             type="button"
             className={"ghost" + (remote ? " active" : "")}
@@ -151,6 +133,14 @@ export function Matches() {
             onClick={() => setRemote((value) => !value)}
           >
             Remote only
+          </button>
+          <button
+            type="button"
+            className="ghost"
+            disabled={locked}
+            onClick={() => void jobs.refetch()}
+          >
+            Refresh
           </button>
         </div>
       </div>
