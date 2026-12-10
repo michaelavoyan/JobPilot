@@ -9,6 +9,9 @@ import { remoteok } from "./remoteok.ts";
 import { workable } from "./workable.ts";
 import { hibob } from "./hibob.ts";
 import { adzuna } from "./adzuna.ts";
+import { jooble } from "./jooble.ts";
+import { smartrecruiters } from "./smartrecruiters.ts";
+import { workday } from "./workday.ts";
 import { deactivateMissing, type Db } from "../../storage/db.ts";
 import { warn } from "../util.ts";
 
@@ -18,9 +21,12 @@ export const SOURCES: Source[] = [
   lever,
   ashby,
   adzuna,
+  jooble,
   remoteok,
   workable,
   hibob,
+  smartrecruiters,
+  workday,
 ];
 
 export interface CollectResult {
@@ -29,17 +35,21 @@ export interface CollectResult {
   perSource: Record<string, number>;
 }
 
-/** The adapters a run uses: every platform the market enables. */
+/** The adapters a run uses: every platform the market enables, plus the ones
+ *  that need no key, unless the market explicitly turns them off. */
 export function enabledSourceNames(market: Market): string[] {
-  return SOURCES.filter((source) => market.sources?.[source.name]?.enabled === true).map(
-    (source) => source.name,
-  );
+  return SOURCES.filter((source) => {
+    const setting = market.sources?.[source.name];
+    if (setting) return setting.enabled === true;
+    return source.defaultOn === true;
+  }).map((source) => source.name);
 }
 
 export async function collect(
   companies: Company[],
   market: Market,
   db?: Db,
+  keywords?: string[],
 ): Promise<CollectResult> {
   const names = enabledSourceNames(market);
   const enabledSources = SOURCES.filter((source) => names.includes(source.name));
@@ -47,6 +57,7 @@ export async function collect(
   const ctx: IngestCtx = {
     companies,
     market,
+    keywords,
     warn: (m) => warn(m),
   };
 
@@ -73,10 +84,9 @@ export async function collect(
     errors.push(...result.errors);
     perSource[source.name] = result.jobs.length;
 
-    // Only company-scoped sources can infer removal from absence. A country
-    // feed returns a slice, so an unseen posting is not a closed one.
-    // Feed sources return a slice of the market; absence is not closure.
-    if (db && !["adzuna", "remoteok", "workable"].includes(source.name)) {
+    // Only company-scoped sources can infer removal from absence. A feed
+    // returns a slice of the market, so an unseen posting is not a closed one.
+    if (db && source.feed !== true) {
       const ids = result.jobs.filter((j) => j.source === source.name).map((j) => j.id);
       if (ids.length) deactivateMissing(db, source.name, ids);
     }

@@ -13,6 +13,7 @@ const MAX_PAGES = 25;
  */
 export const workable: Source = {
   name: "workable",
+  feed: true,
 
   async fetch(ctx: IngestCtx): Promise<SourceResult> {
     const jobs: Job[] = [];

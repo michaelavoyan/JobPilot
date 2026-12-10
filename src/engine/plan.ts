@@ -99,6 +99,8 @@ export function planInputKey(
     city_aliases?: Record<string, string>;
     country_names?: string[];
   },
+  /** The effective adapters, including keyless ones enabled by default. */
+  adapters?: string[],
 ): string {
   // Everything here changes the prompt or the queries the plan produces. A
   // city or an enabled source that changes after the plan was cached would
@@ -110,10 +112,12 @@ export function planInputKey(
       ),
     ),
   ].sort();
-  const enabledSources = Object.entries(market.sources ?? {})
-    .filter(([, value]) => value?.enabled === true)
-    .map(([name]) => name)
-    .sort();
+  const enabledSources = (
+    adapters ??
+    Object.entries(market.sources ?? {})
+      .filter(([, value]) => value?.enabled === true)
+      .map(([name]) => name)
+  ).slice().sort();
   const text = JSON.stringify({
     profile: {
       name: profile.name,

@@ -17,7 +17,7 @@ After a CV is read, one model call proposes a plan:
   Marketing — does not pass on its level word alone.
 - **filters** — location, seniority and pay policy, in prose
 - **sources** — recorded as the adapters the build implements. The model cannot
-  choose a subset: a plan naming one platform would silently skip the other six
+  choose a subset: a plan naming one platform would silently skip the rest
 - **discovery queries** — up to eight web queries
 
 The reply is validated: usable tracks only, 2–20 phrases per list, clamped

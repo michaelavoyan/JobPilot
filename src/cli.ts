@@ -50,7 +50,7 @@ import {
   parseBands,
   searchConfigured,
 } from "./engine/discovery.ts";
-import { collect, SOURCES } from "./engine/ingest/index.ts";
+import { collect, enabledSourceNames, SOURCES } from "./engine/ingest/index.ts";
 import { apiUrl, getJson } from "./engine/ingest/types.ts";
 import { basename, join, resolve } from "node:path";
 import { readCv, extractProfile } from "./engine/profile/extract.ts";
@@ -295,14 +295,19 @@ async function main(): Promise<void> {
       const market = loadMarket();
       const db = open();
       const companies = listBoards(db).map((b) => boardToCompany(b));
-      const enabled = SOURCES.filter((s) => market.sources?.[s.name]?.enabled === true);
+      const names = enabledSourceNames(market);
+      const enabled = SOURCES.filter((s) => names.includes(s.name));
 
       if (!enabled.length) {
         warn("no sources enabled in config/market.yaml");
         return;
       }
 
-      const { perSource, errors, jobs } = await collect(companies, market);
+      const plan = loadPlan();
+      const keywords = plan
+        ? [plan.field.label, ...plan.tracks.map((track) => track.label)]
+        : [];
+      const { perSource, errors, jobs } = await collect(companies, market, undefined, keywords);
       for (const source of enabled) {
         const targets = companies.filter((c) => c.source === source.name).length;
         const count = perSource[source.name] ?? 0;

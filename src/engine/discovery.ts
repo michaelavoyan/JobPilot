@@ -1,5 +1,6 @@
 import { env, warn } from "./util.ts";
 import { getJson } from "./ingest/types.ts";
+import { parseWorkdaySlug, workdayPage } from "./ingest/workday.ts";
 import type { Company, Market } from "./config.ts";
 
 export interface Candidate {
@@ -28,6 +29,8 @@ const ATS_HOSTS: { ats: string; host: string }[] = [
   { ats: "comeet", host: "comeet.com" },
   { ats: "workable", host: "apply.workable.com" },
   { ats: "hibob", host: "careers.hibob.com" },
+  { ats: "workday", host: "myworkdayjobs.com" },
+  { ats: "smartrecruiters", host: "jobs.smartrecruiters.com" },
 ];
 
 /**
@@ -58,6 +61,14 @@ export function parseAtsUrl(raw: string): Candidate | null {
     if (!uid) return null;
     return { ats: "comeet", uid };
   }
+  if (host.endsWith(".myworkdayjobs.com")) {
+    // A locale may sit in front of the site path: /en-US/<site>/job/...
+    const site = parts[0] && /^[a-z]{2}-[a-z]{2}$/i.test(parts[0]) ? parts[1] : parts[0];
+    if (!site) return null;
+    return { ats: "workday", slug: `${host}/${site}` };
+  }
+  if ((host === "jobs.smartrecruiters.com" || host === "careers.smartrecruiters.com") && parts[0])
+    return { ats: "smartrecruiters", slug: parts[0].toLowerCase() };
   return null;
 }
 
@@ -205,6 +216,8 @@ function atsUrl(c: Candidate): string {
       return `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(c.slug!)}/jobs`;
     case "ashby":
       return `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(c.slug!)}`;
+    case "smartrecruiters":
+      return `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(c.slug!)}/postings?limit=100`;
     default:
       return "";
   }
@@ -221,6 +234,14 @@ function boardTitles(ats: string, data: unknown): string[] {
     return Array.isArray(data)
       ? data.map((position) => String((position as { name?: string })?.name ?? ""))
       : [];
+  }
+  if (ats === "smartrecruiters") {
+    const content = (data as { content?: { name?: string }[] })?.content;
+    return Array.isArray(content) ? content.map((job) => String(job?.name ?? "")) : [];
+  }
+  if (ats === "workday") {
+    const postings = (data as { jobPostings?: { title?: string }[] })?.jobPostings;
+    return Array.isArray(postings) ? postings.map((job) => String(job?.title ?? "")) : [];
   }
   const jobs = (data as { jobs?: { title?: string }[] })?.jobs;
   return Array.isArray(jobs) ? jobs.map((job) => String(job?.title ?? "")) : [];
@@ -360,6 +381,29 @@ export async function discoverCompanies(opts: DiscoverOptions): Promise<Discover
               matchedRoles: count.matched,
               token,
             });
+          }
+          continue;
+        }
+        if (candidate.ats === "workday") {
+          const board = parseWorkdaySlug(candidate.slug!);
+          if (!board) continue;
+          const matcher = opts.titles;
+          // One page answers both questions: `total` is the board's role
+          // count. A title sample from a larger board is not a count, so the
+          // board is kept on its open roles (decision 47).
+          const page = await workdayPage(board, 0);
+          const total = page.total;
+          const titles = page.postings.map((posting) => posting.title ?? "");
+          if (total > 0) {
+            const found: FoundBoard = {
+              ...candidate,
+              name: displayName(board.tenant),
+              openRoles: total,
+            };
+            if (matcher && titles.length >= total) {
+              found.matchedRoles = titles.filter((title) => title && matcher(title)).length;
+            }
+            verified.push(found);
           }
           continue;
         }

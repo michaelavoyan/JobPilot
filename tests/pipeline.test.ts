@@ -18,6 +18,7 @@ import {
 import { isRunAbort, runAll, runCollect, runDigest, runScore } from "../src/engine/pipeline.ts";
 import { loadMarket, loadProfile } from "../src/engine/config.ts";
 import { planInputKey, savePlan } from "../src/engine/plan.ts";
+import { enabledSourceNames } from "../src/engine/ingest/index.ts";
 import type { RunPlan } from "../src/engine/plan.ts";
 import { LEARNING_VERSION } from "../src/engine/learn.ts";
 import type { Job } from "../src/engine/types.ts";
@@ -96,10 +97,10 @@ test("collect reads companies from the directory, not a file", async () => {
   upsertBoards(db, [{ ats: "greenhouse", ident: "acme", name: "Acme", openRoles: 5 }]);
 
   const summary = await withConfig(dir, async () => runCollect(db));
-  // Sources are disabled, so nothing is fetched — but the run must complete and
-  // must not complain that no companies exist.
+  // No company for any adapter, so nothing is fetched — but the run must
+  // complete and must not complain that no companies exist.
   assert.equal(summary.fetched, 0);
-  assert.deepEqual(Object.keys(summary.perSource), []);
+  for (const count of Object.values(summary.perSource)) assert.equal(count, 0);
 });
 
 test("an empty directory collects nothing and does not throw", async () => {
@@ -632,7 +633,8 @@ test("a plan is reused while the CV and the market are unchanged", async () => {
 
   await withConfig(dir, async () => {
     savePlan(samplePlan);
-    setMeta(db, "plan.key", planInputKey(loadProfile(), loadMarket()));
+    const market = loadMarket();
+    setMeta(db, "plan.key", planInputKey(loadProfile(), market, enabledSourceNames(market)));
     await runAll(db, {
       plan: (async () => {
         calls++;
@@ -666,19 +668,21 @@ test("a CV change asks the planner again", async () => {
 test("a run does not let the plan narrow the adapters", async () => {
   const dir = quietConfigDir();
   const db = open(":memory:");
-  let args = 0;
+  let args: unknown[] = [];
 
   await withConfig(dir, async () => {
     await runAll(db, {
       plan: (async () => samplePlan) as never,
       collect: (async (...call: unknown[]) => {
-        args = call.length;
+        args = call;
         return { jobs: [], errors: [], perSource: {} };
       }) as never,
     });
   });
 
-  assert.equal(args, 3, "collection receives companies, market and database, no allow-list");
+  assert.equal(args.length, 4, "collection receives companies, market, database and the plan's keywords");
+  assert.ok(Array.isArray(args[3]), "the fourth argument is the plan's keyword list");
+  assert.ok(!Array.isArray(args[2]), "no adapter allow-list is passed");
 });
 
 test("a run with no plan stops before collecting", async () => {

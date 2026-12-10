@@ -21,7 +21,7 @@ package rules see [`../AGENTS.md`](../AGENTS.md); for learning see
    discoverBeforeRun ──▶ boards     every run · the plan's queries
                                      │
                                      ▼
-   ingest/            six adapters, one per platform
+   ingest/            adapters, one per platform, plus the global feeds
                                      │
                                      ▼
    enrich/            clean html · language · salary · city

@@ -7,6 +7,10 @@ import { lever } from "../src/engine/ingest/lever.ts";
 import { remoteok } from "../src/engine/ingest/remoteok.ts";
 import { workable } from "../src/engine/ingest/workable.ts";
 import { hibob } from "../src/engine/ingest/hibob.ts";
+import { workday } from "../src/engine/ingest/workday.ts";
+import { smartrecruiters } from "../src/engine/ingest/smartrecruiters.ts";
+import { jooble } from "../src/engine/ingest/jooble.ts";
+import { envObject } from "../src/engine/util.ts";
 import type { IngestCtx } from "../src/engine/ingest/types.ts";
 import type { Market } from "../src/engine/config.ts";
 
@@ -294,6 +298,177 @@ test("HiBob reads a tenant with the company header", async () => {
   }
 });
 
+/* ---------- Workday ---------- */
+
+test("Workday reads a board through its POST list and GET detail", async () => {
+  const real = globalThis.fetch;
+  const calls: { url: string; method: string; body: string }[] = [];
+  globalThis.fetch = (async (input: unknown, init?: RequestInit) => {
+    const url = String(input);
+    const method = init?.method ?? "GET";
+    calls.push({ url, method, body: String(init?.body ?? "") });
+    if (method === "POST") {
+      return respond({
+        total: 2,
+        jobPostings: [
+          { title: "Engineering Manager", externalPath: "/job/Tel-Aviv/Manager_1", locationsText: "Tel Aviv, Israel" },
+          { title: "Sales Lead", externalPath: "/job/Tel-Aviv/Sales_2", locationsText: "Tel Aviv, Israel" },
+        ],
+      });
+    }
+    return respond({
+      jobPostingInfo: {
+        title: "Engineering Manager",
+        jobDescription: "<p>Lead the platform team.</p>",
+        location: "Tel Aviv, Israel",
+        startDate: "2026-12-01",
+        externalUrl: "https://example.wd5.myworkdayjobs.com/ExampleCareers/job/Manager_1",
+      },
+    });
+  }) as typeof fetch;
+
+  try {
+    const result = await workday.fetch(ctx("workday", "example.wd5.myworkdayjobs.com/ExampleCareers"));
+    assert.equal(result.errors.length, 0);
+    assert.equal(result.jobs.length, 2);
+    assert.equal(result.jobs[0].title, "Engineering Manager");
+    assert.equal(
+      result.jobs[0].url,
+      "https://example.wd5.myworkdayjobs.com/ExampleCareers/job/Manager_1",
+    );
+    assert.deepEqual(result.jobs[0].locations, ["Tel Aviv, Israel"]);
+    assert.equal(result.jobs[0].postedAt, "2026-12-01");
+    assert.ok(calls[0].method === "POST");
+    assert.match(calls[0].url, /\/wday\/cxs\/example\/ExampleCareers\/jobs$/);
+    assert.deepEqual(JSON.parse(calls[0].body), {
+      appliedFacets: {},
+      limit: 20,
+      offset: 0,
+      searchText: "",
+    });
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test("Workday rejects a board that is not a host and site pair", async () => {
+  const result = await workday.fetch(ctx("workday", "example-careers"));
+  assert.equal(result.jobs.length, 0);
+  assert.match(result.errors[0].message, /bad board/);
+});
+
+/* ---------- SmartRecruiters ---------- */
+
+test("SmartRecruiters maps a posting and reads its detail", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (input: unknown) => {
+    const url = String(input);
+    if (url.includes("/postings/")) {
+      return respond({
+        jobAd: {
+          sections: {
+            companyDescription: { text: "Example Name builds things." },
+            jobDescription: { text: "<p>Lead the platform team.</p>" },
+            qualifications: { text: "<ul><li>Ten years</li></ul>" },
+          },
+        },
+      });
+    }
+    return respond({
+      totalFound: 1,
+      content: [
+        {
+          id: "7440001",
+          name: "Engineering Manager",
+          releasedDate: "2026-12-01T00:00:00Z",
+          location: { city: "Tel Aviv", country: "il", remote: false, fullLocation: "Tel Aviv, Israel" },
+        },
+      ],
+    });
+  }) as typeof fetch;
+
+  try {
+    const result = await smartrecruiters.fetch(ctx("smartrecruiters", "example-name"));
+    assert.equal(result.errors.length, 0);
+    assert.equal(result.jobs.length, 1);
+    assert.equal(result.jobs[0].company, "Acme");
+    assert.equal(result.jobs[0].url, "https://jobs.smartrecruiters.com/example-name/7440001");
+    assert.match(result.jobs[0].description, /Lead the platform team/);
+    assert.match(result.jobs[0].description, /Example Name builds things/);
+    assert.deepEqual(result.jobs[0].locations, ["Tel Aviv, Israel"]);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+/* ---------- Jooble ---------- */
+
+test("Jooble reads the plan's keywords for the market's country", async () => {
+  const real = globalThis.fetch;
+  const env = envObject();
+  env.JOOBLE_KEY = "test-key";
+  let body: Record<string, unknown> = {};
+  globalThis.fetch = (async (_input: unknown, init?: RequestInit) => {
+    body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+    return respond({
+      totalCount: 1,
+      jobs: [
+        {
+          title: "Engineering Manager",
+          company: "Example Name",
+          location: "Tel Aviv",
+          snippet: "<b>Lead</b> the platform team.",
+          salary: "",
+          link: "https://jooble.example/job/1",
+          updated: "2026-12-01T00:00:00Z",
+        },
+      ],
+    });
+  }) as typeof fetch;
+
+  try {
+    const result = await jooble.fetch({
+      ...ctx("jooble"),
+      market: { ...market, country_names: ["Israel"] },
+      keywords: ["engineering management"],
+    });
+    assert.equal(result.errors.length, 0);
+    assert.equal(result.jobs.length, 1);
+    assert.equal(body.keywords, "engineering management");
+    assert.equal(body.location, "Israel");
+    assert.equal(result.jobs[0].company, "Example Name");
+    assert.equal(result.jobs[0].source, "jooble");
+  } finally {
+    delete env.JOOBLE_KEY;
+    globalThis.fetch = real;
+  }
+});
+
+test("Jooble adds nothing without its key or without plan keywords", async () => {
+  const env = envObject();
+  delete env.JOOBLE_KEY;
+  const withoutKey = await jooble.fetch(ctx("jooble"));
+  assert.equal(withoutKey.jobs.length, 0);
+  assert.match(withoutKey.errors[0].message, /JOOBLE_KEY/);
+
+  env.JOOBLE_KEY = "test-key";
+  try {
+    const withoutKeywords = await jooble.fetch(ctx("jooble"));
+    assert.equal(withoutKeywords.jobs.length, 0);
+    assert.match(withoutKeywords.errors[0].message, /no plan keywords/);
+  } finally {
+    delete env.JOOBLE_KEY;
+  }
+});
+
+test("a market can turn a keyless adapter off explicitly", () => {
+  const market = {
+    country: "IL",
+    sources: { smartrecruiters: { enabled: false }, workday: { enabled: false } },
+  } as never;
+  assert.deepEqual(enabledSourceNames(market), []);
+});
+
 test("every platform the market enables is read", () => {
   const market = {
     country: "IL",
@@ -306,5 +481,12 @@ test("every platform the market enables is read", () => {
   } as never;
 
   // No allow-list argument exists: a run cannot be narrowed to one platform.
-  assert.deepEqual(enabledSourceNames(market), ["greenhouse", "lever", "remoteok"]);
+  // The adapters that need no key run unless the market turns them off.
+  assert.deepEqual(enabledSourceNames(market), [
+    "greenhouse",
+    "lever",
+    "remoteok",
+    "smartrecruiters",
+    "workday",
+  ]);
 });

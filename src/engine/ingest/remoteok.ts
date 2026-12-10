@@ -6,6 +6,7 @@ import { buildJob } from "../enrich/index.ts";
 /** One global feed, not per-company. Noisy; the filters do the work. */
 export const remoteok: Source = {
   name: "remoteok",
+  feed: true,
 
   async fetch(ctx: IngestCtx): Promise<SourceResult> {
     const jobs: Job[] = [];

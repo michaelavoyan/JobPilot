@@ -190,6 +190,39 @@ test("the ATS proxy forwards only allowlisted hosts", async () => {
   }
 });
 
+test("the ATS proxy forwards a Workday POST and its body", async () => {
+  let seen = "";
+  let method = "";
+  let body = "";
+  stubFetch((url, init) => {
+    seen = url;
+    method = init?.method ?? "GET";
+    body = String(init?.body ?? "");
+    return new Response(JSON.stringify({ total: 0, jobPostings: [] }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  });
+
+  try {
+    const target =
+      "https://example.wd5.myworkdayjobs.com/wday/cxs/example/ExampleCareers/jobs";
+    const response = await worker.fetch(
+      new Request(`https://jobpilot.example/api/ats?url=${encodeURIComponent(target)}`, {
+        method: "POST",
+        body: JSON.stringify({ limit: 20, offset: 0 }),
+      }),
+      env({}),
+    );
+    assert.equal(response.status, 200);
+    assert.equal(seen, target);
+    assert.equal(method, "POST");
+    assert.equal(body, JSON.stringify({ limit: 20, offset: 0 }));
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
 test("diagnostics are for the owner's address only", async () => {
   const fetchDebug = (headers: Record<string, string>, envExtra: Partial<Env>) =>
     worker.fetch(

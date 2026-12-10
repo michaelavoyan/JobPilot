@@ -255,6 +255,11 @@ test("the plan key follows the CV and the market, not only its country", () => {
     key,
     "a source switched off changes the plan's queries",
   );
+  assert.notEqual(
+    planInputKey(profile, market, ["greenhouse"]),
+    planInputKey(profile, market, ["greenhouse", "workday"]),
+    "a keyless adapter enabled by default is part of the key",
+  );
   const changedProfile = { ...profile, stack: [] } as unknown as Profile;
   assert.notEqual(planInputKey(changedProfile, market), key, "a CV change does too");
 });
