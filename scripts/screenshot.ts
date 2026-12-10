@@ -187,8 +187,9 @@ async function waitForServer(): Promise<void> {
 }
 
 const browser = await chromium.launch();
+const width = Number(process.env.SHOT_WIDTH ?? 1440);
 const page = await browser.newPage({
-  viewport: { width: 1440, height: 1200 },
+  viewport: { width, height: width < 700 ? 900 : 1200 },
   deviceScaleFactor: 1,
   // The brand image is the dark theme unless asked for the light one.
   colorScheme: process.env.SHOT_THEME === "light" ? "light" : "dark",
@@ -235,9 +236,10 @@ try {
     await page.getByRole("button", { name: "Close" }).click();
   }
 
-  await page.screenshot({ path: resolve("docs/screenshot.png") });
+  const shot = process.env.SHOT_OUT ?? "docs/screenshot.png";
+  await page.screenshot({ path: resolve(shot), fullPage: width < 700 });
   await page.locator("#learning").screenshot({ path: resolve("docs/learning.png") });
-  console.log("wrote docs/screenshot.png and docs/learning.png");
+  console.log(`wrote ${shot}`);
 } finally {
   await browser.close();
   server.kill("SIGTERM");

@@ -134,15 +134,15 @@ export function Matches() {
           >
             Remote only
           </button>
-          <button
-            type="button"
-            className="ghost"
-            disabled={locked}
-            onClick={() => void jobs.refetch()}
-          >
-            Refresh
-          </button>
         </div>
+        <button
+          type="button"
+          className="ghost"
+          disabled={locked}
+          onClick={() => void jobs.refetch()}
+        >
+          Refresh
+        </button>
       </div>
 
       <p className="note" id="resultsHint">
