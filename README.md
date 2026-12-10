@@ -61,6 +61,11 @@ scope by design: neither offers a public search API, and scraping breaches
 their terms. Aggregated reach comes from a licensed feed (Jooble), not a
 scraper.
 
+An Israeli run also reads a public company directory,
+[israelhightech.com/directory](https://www.israelhightech.com/directory/), and
+probes every name it does not already have against the platforms that accept a
+company slug.
+
 ## 🔁 It learns you
 
 Mark jobs **Applied** or **Skipped** and the next run is scored against what you

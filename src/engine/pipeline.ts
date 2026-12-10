@@ -38,6 +38,7 @@ import { scoreJobs } from "./score/rerank.ts";
 import type { ScoreRequest } from "./score/rerank.ts";
 import { provider } from "./score/llm.ts";
 import { discoverFromList } from "./discover-list.ts";
+import { israelHighTechCompanies, ISRAEL_HIGH_TECH_DIRECTORY } from "./company-list.ts";
 import { buildLearning, hasLearning, LEARNING_VERSION, renderLearning } from "./learn.ts";
 import { renderDigest, writeDigest } from "./deliver/digest.ts";
 import { pushTelegram } from "./deliver/telegram.ts";
@@ -70,6 +71,9 @@ function stopIfCancelled(signal?: AbortSignal): void {
   if (signal?.aborted) throw new RunCancelled();
 }
 
+/** Company names compare without punctuation or case. */
+const normName = (value: string): string => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
 export interface PipelineDeps {
   /** Aborts between stages and between scoring batches. */
   signal?: AbortSignal;
@@ -84,6 +88,7 @@ export interface PipelineDeps {
   writeDigest: typeof writeDigest;
   pushTelegram: typeof pushTelegram;
   discoverFromList: typeof discoverFromList;
+  companyList: typeof israelHighTechCompanies;
   plan: typeof planRun;
 }
 
@@ -99,6 +104,7 @@ const realDeps: PipelineDeps = {
   writeDigest,
   pushTelegram,
   discoverFromList,
+  companyList: israelHighTechCompanies,
   plan: planRun,
 };
 
@@ -495,7 +501,6 @@ export async function runAll(
     // cost rather than a daily sweep of every company ever seen.
     if (numEnv("DISCOVER_ON_RUN", 0) > 0) {
       const boards = listBoards(db, false);
-      const normName = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, "");
       const skip = new Set([
         ...boards.map((b) => normName(b.name)),
         ...[...attemptedNames(db)].map(normName),
@@ -515,6 +520,49 @@ export async function runAll(
       }
       recordAttempts(db, found.checked);
       log(`discovery: ${found.probed} company(ies) checked · ${fresh.length} new board(s)`);
+    }
+
+    // A public list of Israeli employers, in addition to whatever discovery
+    // already found. Names already in the directory are skipped; the rest are
+    // probed against every ATS that can be addressed by a slug. No attempts are
+    // remembered: the list is the input, so it is read in full on every run.
+    if (env("COMPANY_LIST") === "1" && d.loadMarket().country === "IL") {
+      try {
+        const listed = await d.companyList();
+        const boards = listBoards(db, false);
+        const knownNames = new Set(boards.map((b) => normName(b.name)));
+        const names = listed
+          .map((company) => company.name)
+          .filter((name) => name && !knownNames.has(normName(name)));
+        const domains = new Map(
+          listed
+            .filter((company) => company.domain)
+            .map((company) => [normName(company.name), company.domain!] as const),
+        );
+        if (names.length) {
+          log(`company list: ${names.length} name(s) from ${ISRAEL_HIGH_TECH_DIRECTORY}`);
+          const found = await d.discoverFromList({
+            names,
+            domains,
+            limit: names.length,
+            concurrency: 10,
+          });
+          const ids = new Set(boards.map((b) => `${b.ats}:${b.ident}`));
+          const fresh = found.hits.filter((h) => !ids.has(`${h.source}:${h.ident}`));
+          if (fresh.length) {
+            upsertBoards(
+              db,
+              fresh.map((h) => ({ ats: h.source, ident: h.ident, name: h.name })),
+            );
+          }
+          log(`company list: ${found.probed} checked · ${fresh.length} new board(s)`);
+          if (found.errors.length) {
+            warn(`company list: ${found.errors.length} name(s) failed to probe`);
+          }
+        }
+      } catch (error) {
+        warn(`company list skipped: ${(error as Error).message}`);
+      }
     }
 
     stopIfCancelled(d.signal);

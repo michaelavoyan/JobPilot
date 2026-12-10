@@ -265,7 +265,14 @@ async function search(request: Request, env: Env): Promise<Response> {
   }
 }
 
-const ATS_HOSTS = new Set(["jobs.workable.com", "apply.workable.com"]);
+const ATS_HOSTS = new Set([
+  "jobs.workable.com",
+  "apply.workable.com",
+  "boards-api.greenhouse.io",
+  "api.lever.co",
+  "api.ashbyhq.com",
+  "api.smartrecruiters.com",
+]);
 
 function atsAllowed(hostname: string): boolean {
   return (
