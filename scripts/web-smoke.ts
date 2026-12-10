@@ -136,6 +136,10 @@ try {
     });
   });
 
+  // The public company-directory probe is a production enhancement; this
+  // browser check has no budget for thousands of outside requests.
+  await page.route("https://www.israelhightech.com/**", (route) => route.abort());
+
   await page.route("https://remoteok.com/api", async (route) => {
     await route.fulfill({
       status: 200,

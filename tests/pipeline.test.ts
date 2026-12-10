@@ -523,6 +523,41 @@ test("shadow scoring moves on to postings that have no twin yet", async () => {
   assert.deepEqual(shadowed, ["b"], "the posting without a twin is chosen, not the first one");
 });
 
+test("the public company list adds boards in addition to discovery", async () => {
+  const dir = quietConfigDir();
+  const db = open(":memory:");
+  upsertBoards(db, [{ ats: "greenhouse", ident: "old", name: "Old Co" }]);
+  let probed: string[] = [];
+
+  await withEnv({ COMPANY_LIST: "1" }, () =>
+    withConfig(dir, async () =>
+      runAll(db, {
+        plan: async () => samplePlan,
+        companyList: async () => [{ name: "Old Co" }, { name: "New Co" }],
+        discoverFromList: async (options) => {
+          probed = options?.names ?? [];
+          return {
+            names: probed.length,
+            probed: probed.length,
+            hits: [{ name: "New Co", source: "workable", ident: "newco", openRoles: 2 }],
+            checked: probed,
+            errors: [],
+          };
+        },
+        collect: async () => ({ jobs: [], errors: [], perSource: {} }),
+        writeDigest: () => "out/digest.md",
+        pushTelegram: async () => false,
+      }),
+    ),
+  );
+
+  assert.deepEqual(probed, ["New Co"], "a company already in the directory is not probed");
+  assert.ok(
+    listBoards(db).some((b) => b.ats === "workable" && b.ident === "newco"),
+    "the hit is stored alongside the existing directory",
+  );
+});
+
 test("a run can grow the directory before collecting", async () => {
   const dir = quietConfigDir();
   const db = open(":memory:");

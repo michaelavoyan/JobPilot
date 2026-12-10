@@ -49,6 +49,7 @@ A flagged change is mergeable before it is complete. The flag is the contract:
 
 ```bash
 DISCOVER_ON_RUN=1      # search before collect
+COMPANY_LIST=1         # probe the public Israeli company directory every run
 SCORE_SAMPLES=2        # average repeated scores
 AGENT_PAUSED=1         # stop the agent without uninstalling it
 ```

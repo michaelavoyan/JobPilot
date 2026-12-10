@@ -14,6 +14,10 @@ test("slugs are derived from the name and its meaningful words", () => {
   assert.ok(slugs.includes("checkpoint"), "legal and category words are stripped");
   assert.ok(!slugs.some((s) => s.includes("ltd")));
   assert.ok(slugs.length <= 4, "a handful of candidates, not a combinatorial explosion");
+  assert.ok(
+    slugCandidates("Example Name Ltd", "example.co.il").includes("example"),
+    "the site's own label is a candidate too",
+  );
 });
 
 test("a company is only accepted when the board names it", () => {
@@ -54,6 +58,57 @@ test("only verified boards with roles are returned", async () => {
     ident: "acme",
     openRoles: 2,
   });
+});
+
+test("an explicit list is probed without reading Wikipedia", async () => {
+  const calls: string[] = [];
+  const fetchFn = (async (input: string) => {
+    const url = String(input);
+    calls.push(url);
+    if (url.includes("api.smartrecruiters.com/v1/companies/acme/postings")) {
+      return response({ totalFound: 3, content: [{ company: { name: "Acme Ltd" } }] });
+    }
+    return response({ status: 404 }, 404);
+  }) as unknown as typeof fetch;
+
+  const result = await discoverFromList({ names: ["Acme"], fetchFn });
+  assert.equal(result.names, 1);
+  assert.equal(result.probed, 1);
+  assert.deepEqual(result.hits, [
+    { name: "Acme Ltd", source: "smartrecruiters", ident: "acme", openRoles: 3 },
+  ]);
+  assert.ok(!calls.some((url) => url.includes("wikipedia.org")));
+});
+
+test("Workable and HiBob are accepted only for the company they name", async () => {
+  const workable = (async (input: string) => {
+    const url = String(input);
+    if (/apply\.workable\.com\/api\/v1\/widget\/accounts\/example\?/.test(url)) {
+      return response({ name: "Example", jobs: [{}] });
+    }
+    return response({ status: 404 }, 404);
+  }) as unknown as typeof fetch;
+
+  const hired = await discoverFromList({ names: ["Example Name"], fetchFn: workable });
+  assert.deepEqual(hired.hits, [
+    { name: "Example", source: "workable", ident: "example", openRoles: 1 },
+  ]);
+
+  const hibob = (async (input: string) => {
+    const url = String(input);
+    if (url.includes("example.careers.hibob.com/api/job-ad")) {
+      return response({ jobAdDetails: [{}, {}] });
+    }
+    return response({ status: 404 }, 404);
+  }) as unknown as typeof fetch;
+
+  const bob = await discoverFromList({ names: ["Example"], fetchFn: hibob });
+  assert.deepEqual(bob.hits, [
+    { name: "Example", source: "hibob", ident: "example", openRoles: 2 },
+  ]);
+
+  const mismatch = await discoverFromList({ names: ["Another Company"], fetchFn: hibob });
+  assert.equal(mismatch.hits.length, 0, "the tenant is the name or it is not accepted");
 });
 
 test("companies already in the directory are not probed again", async () => {

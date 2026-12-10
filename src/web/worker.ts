@@ -38,6 +38,9 @@ function backend(): Promise<Backend> {
       {
         const { envObject } = await import("../engine/util.ts");
         envObject().ATS_PROXY = "1";
+        // Each run reads the public Israeli company list as an extra source of
+        // names. It is IL-only and skipped for other markets in the pipeline.
+        envObject().COMPANY_LIST = "1";
       }
       seedTemplates();
       applySettings(loadSettings());

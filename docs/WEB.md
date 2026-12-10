@@ -74,6 +74,13 @@ Without a plan the automatic path falls back to the catalog's titles and the
 full 632-query market sweep (78 cities × eight ATS domains plus one country query
 each).
 
+For Israel the run also reads a public company directory
+([israelhightech.com/directory](https://www.israelhightech.com/directory/)),
+skips names already in the directory, and probes the rest against every platform
+that can be addressed by a slug. The site's public anon key is read from its own
+bundle on each run; no key is stored in this repository. The list is read in
+full every run, so expect several minutes before collection starts.
+
 Owner mode always has a search key. A per-user install without one falls back to
 the global RemoteOK feed; the CLI can still build a directory
 (`discover-web`, `discover-list`, `discover -- <url>`) and **Import data** brings
