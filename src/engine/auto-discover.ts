@@ -19,7 +19,7 @@ import { log } from "./util.ts";
 import { loadPlan } from "./plan.ts";
 
 /**
- * The directory grows on every run: each one searches the six ATS domains for
+ * The directory grows on every run: each one searches the ATS domains for
  * companies with roles in the plan's tracks. Every query spends search quota,
  * so the plan supplies at most eight.
  */

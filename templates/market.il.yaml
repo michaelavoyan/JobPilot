@@ -39,6 +39,15 @@ sources:
   hibob:
     enabled: true
     note: "Per-tenant JSON through the Worker route; header required."
+  smartrecruiters:
+    enabled: true
+    note: "Per-tenant public API. Browser-readable, no header."
+  workday:
+    enabled: true
+    note: "Per-tenant POST through the Worker route; discovery reads *.myworkdayjobs.com."
+  jooble:
+    enabled: false
+    note: "Aggregated keyword feed. Set JOOBLE_KEY, then enable it here."
   adzuna:
     enabled: false
     note: "No Israeli coverage; the API covers 16 other markets."

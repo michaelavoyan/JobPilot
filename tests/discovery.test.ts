@@ -60,6 +60,19 @@ test("a comeet URL yields the company UID, not the slug", () => {
     ats: "comeet",
     uid: "5A.00A",
   });
+  assert.deepEqual(parseAtsUrl("https://example.wd5.myworkdayjobs.com/ExampleCareers/job/1"), {
+    ats: "workday",
+    slug: "example.wd5.myworkdayjobs.com/ExampleCareers",
+  });
+  assert.deepEqual(
+    parseAtsUrl("https://example.wd5.myworkdayjobs.com/en-US/ExampleCareers/job/Tel-Aviv/Role_1"),
+    { ats: "workday", slug: "example.wd5.myworkdayjobs.com/ExampleCareers" },
+  );
+  assert.deepEqual(parseAtsUrl("https://jobs.smartrecruiters.com/ExampleName/123"), {
+    ats: "smartrecruiters",
+    slug: "examplename",
+  });
+  assert.equal(parseAtsUrl("https://example.wd5.myworkdayjobs.com/"), null);
 });
 
 test("non-ATS URLs are ignored", () => {
@@ -120,12 +133,14 @@ test("a Comeet board keeps its token, which the API requires", () => {
 
 test("queries cover every ATS for every city, plus the country", () => {
   const queries = buildQueries(market, ["Tel Aviv", "Herzliya"]);
-  assert.equal(queries.length, 18);
+  assert.equal(queries.length, 24);
   assert.ok(queries.some((q) => q === "jobs.lever.co Tel Aviv"));
   assert.ok(queries.some((q) => q === "comeet.com Herzliya"));
   assert.ok(queries.some((q) => q === "boards.greenhouse.io IL"));
   assert.ok(queries.some((q) => q === "apply.workable.com Tel Aviv"));
   assert.ok(queries.some((q) => q === "careers.hibob.com Tel Aviv"));
+  assert.ok(queries.some((q) => q === "myworkdayjobs.com Tel Aviv"));
+  assert.ok(queries.some((q) => q === "jobs.smartrecruiters.com IL"));
 });
 
 test("a search failure is reported and stops the run", async () => {
@@ -270,6 +285,39 @@ test("discovery accepts a board for its roles in the field, not its headcount", 
       searchFn,
     });
     assert.equal(unfiltered.boards.length, 2, "no profile means every role counts");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("discovery verifies a Workday board through its POST list", async () => {
+  const original = globalThis.fetch;
+  let method = "";
+  globalThis.fetch = (async (_input: unknown, init?: RequestInit) => {
+    method = init?.method ?? "GET";
+    return new Response(
+      JSON.stringify({
+        total: 2,
+        jobPostings: [{ title: "Engineering Manager" }, { title: "Sales Rep" }],
+      }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  }) as typeof fetch;
+
+  try {
+    const result = await discoverCompanies({
+      market,
+      cities: ["Tel Aviv"],
+      bands: parseBands("1-20"),
+      maxQueries: 1,
+      searchFn: async () => ["https://example.wd1.myworkdayjobs.com/Careers/job/1"],
+    });
+    assert.equal(method, "POST");
+    assert.equal(result.boards.length, 1);
+    assert.equal(result.boards[0].ats, "workday");
+    assert.equal(result.boards[0].slug, "example.wd1.myworkdayjobs.com/Careers");
+    assert.equal(result.boards[0].name, "Example");
+    assert.equal(result.boards[0].openRoles, 2);
   } finally {
     globalThis.fetch = original;
   }

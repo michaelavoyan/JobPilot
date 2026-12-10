@@ -56,6 +56,7 @@ export function mapResults(data: unknown, market: Market): Job[] {
 
 export const adzuna: Source = {
   name: "adzuna",
+  feed: true,
 
   async fetch(ctx: IngestCtx): Promise<SourceResult> {
     const errors: SourceResult["errors"] = [];

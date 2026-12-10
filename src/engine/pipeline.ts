@@ -28,7 +28,7 @@ import {
   loadTracks,
   profileHash,
 } from "./config.ts";
-import { collect, SOURCES } from "./ingest/index.ts";
+import { collect, enabledSourceNames, SOURCES } from "./ingest/index.ts";
 import { loadPlan, planInputKey, planRun, savePlan } from "./plan.ts";
 import { discoverBeforeRun } from "./auto-discover.ts";
 import { boardToCompany } from "./discovery.ts";
@@ -145,7 +145,10 @@ export async function runCollect(
   }
 
   // Every adapter the market enables is read; the plan cannot narrow it.
-  const { jobs, errors, perSource } = await d.collect(companies, market, db);
+  // Keyword-driven feeds still need the model's own words, not a list here.
+  const plan = loadPlan();
+  const keywords = plan ? [plan.field.label, ...plan.tracks.map((track) => track.label)] : [];
+  const { jobs, errors, perSource } = await d.collect(companies, market, db, keywords);
   const { inserted, updated, rescored } = upsertJobs(db, jobs);
 
   log(`collected ${jobs.length} postings from ${Object.keys(perSource).length} source(s)`);
@@ -445,7 +448,7 @@ export async function runAll(
     try {
       const profile = d.loadProfile();
       const market = d.loadMarket();
-      const key = planInputKey(profile, market);
+      const key = planInputKey(profile, market, enabledSourceNames(market));
       const previous = loadPlan();
       const reuse = previous !== null && getMeta(db, "plan.key") === key && env("REPLAN") !== "1";
       if (reuse) {

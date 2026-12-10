@@ -268,7 +268,11 @@ async function search(request: Request, env: Env): Promise<Response> {
 const ATS_HOSTS = new Set(["jobs.workable.com", "apply.workable.com"]);
 
 function atsAllowed(hostname: string): boolean {
-  return ATS_HOSTS.has(hostname) || hostname.endsWith(".careers.hibob.com");
+  return (
+    ATS_HOSTS.has(hostname) ||
+    hostname.endsWith(".careers.hibob.com") ||
+    hostname.endsWith(".myworkdayjobs.com")
+  );
 }
 
 /** A narrow proxy for ATS hosts that send no CORS headers or need a header. */
@@ -284,17 +288,21 @@ async function ats(request: Request): Promise<Response> {
     return json({ error: "host is not allowed" }, 400);
   }
 
+  const post = request.method === "POST";
   const headers: Record<string, string> = {
     accept: "application/json",
     "user-agent": "jobpilot/0.1",
   };
+  if (post) headers["content-type"] = "application/json";
   if (url.hostname.endsWith(".careers.hibob.com")) {
     headers.companyidentifier = url.hostname.split(".")[0];
   }
 
   try {
     const res = await fetch(url.toString(), {
+      method: post ? "POST" : "GET",
       headers,
+      body: post ? await request.text() : undefined,
       signal: AbortSignal.timeout(30_000),
     });
     return new Response(await res.text(), {
@@ -319,7 +327,9 @@ export default {
       return json({ debug: isDebugClient(request, env) });
     }
     if (url.pathname === "/api/ats") {
-      if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
+      if (request.method !== "GET" && request.method !== "POST") {
+        return json({ error: "method not allowed" }, 405);
+      }
       return ats(request);
     }
     return env.ASSETS.fetch(request);

@@ -5,6 +5,8 @@ import { anySignal, getRunSignal } from "../util.ts";
 export interface IngestCtx {
   companies: Company[];
   market: Market;
+  /** What the model decided to search for, used by keyword-driven feeds. */
+  keywords?: string[];
   warn: (msg: string) => void;
 }
 
@@ -15,11 +17,12 @@ export interface SourceResult {
 
 export interface Source {
   name: string;
+  /** A market-wide feed: absence of a posting says nothing about closure. */
+  feed?: boolean;
+  /** Read without a key or a tenant list, so a config written before the
+   *  adapter shipped still uses it unless it says `enabled: false`. */
+  defaultOn?: boolean;
   fetch(ctx: IngestCtx): Promise<SourceResult>;
-}
-
-export function enabled(ctx: IngestCtx, name: string): boolean {
-  return ctx.market.sources?.[name]?.enabled === true;
 }
 
 /** Read the first defined key. Upstream renames degrade to undefined instead
@@ -47,6 +50,26 @@ export async function getJson(url: string, headers: Record<string, string> = {})
   return res.json();
 }
 
+export async function postJson(
+  url: string,
+  body: unknown,
+  headers: Record<string, string> = {},
+): Promise<unknown> {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      "user-agent": "JobPilot/0.1",
+      ...headers,
+    },
+    body: JSON.stringify(body),
+    signal: anySignal(AbortSignal.timeout(20_000), getRunSignal()),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+  return res.json();
+}
+
 /** Central place so `dump` and the adapters cannot drift apart. */
 export function apiUrl(company: Company): string {
   switch (company.source) {
@@ -64,6 +87,16 @@ export function apiUrl(company: Company): string {
       return `https://${encodeURIComponent(company.slug ?? "")}.careers.hibob.com/api/job-ad`;
     case "remoteok":
       return "https://remoteok.com/api";
+    case "smartrecruiters":
+      return `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(company.slug ?? "")}/postings?limit=100`;
+    case "workday": {
+      const cut = (company.slug ?? "").indexOf("/");
+      if (cut < 1) return "";
+      const host = company.slug!.slice(0, cut);
+      const site = company.slug!.slice(cut + 1);
+      const tenant = host.split(".")[0];
+      return `https://${host}/wday/cxs/${encodeURIComponent(tenant)}/${encodeURIComponent(site)}/jobs`;
+    }
     default:
       return "";
   }
