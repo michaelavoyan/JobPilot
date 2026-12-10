@@ -1,6 +1,9 @@
 # Israel market configuration.
 # Selected at setup with: npm run init -- --market il
 #
+# Every run also reads the public Israeli company directory and probes names
+# against the ATS platforms; see docs/DECISIONS.md, decision 49.
+#
 # Everything country-specific lives in a market file. A second country is
 # another file like this one, not a code change.
 

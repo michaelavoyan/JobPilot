@@ -27,7 +27,7 @@ and explained. No keyword lists to maintain, no filters to tune.
 | | Step | What happens |
 |---|---|---|
 | 1 | **Plan** | The model reads the CV and decides the field, the tracks, the roles to exclude and the queries. The plan is reused until the CV or the market changes. |
-| 2 | **Discover** | With a search key, a web search finds company careers pages on eight ATS platforms. The directory grows by itself; without a key, only the global RemoteOK feed is read. |
+| 2 | **Discover** | With a search key, a web search finds company careers pages on eight ATS platforms. Without one, the global RemoteOK feed and, for Israel, a public company directory supply the names. The directory grows by itself. |
 | 3 | **Fetch** | Every company in the directory is read, whatever its current titles. Nothing is dropped by a title rule. |
 | 4 | **Score** | **Every** posting goes to the model, 0–100 against your profile, with the reasons in plain words. A score of 0 means "not for this candidate": it is stored, never shown. Everything above 0 is listed, best first. Search by title or company — matches are marked on the card — and set a minimum fit when you want one; the view stays in the address bar. |
 | 5 | **Learn** | Your **Applied** and **Skip** decisions become calibration: the next run is scored against your own choices. |
@@ -49,17 +49,18 @@ Company career pages, read from their public APIs — never scraped:
 | 🔵 | **Lever** | companies' own job boards |
 | 🟣 | **Ashby** | companies' own job boards |
 | 🟠 | **Comeet** | Israeli companies' careers sites |
-| 🟡 | **Workable** | per-company boards and a country feed |
+| 🟡 | **Workable** | a country-wide feed |
 | ⚪ | **HiBob** | companies that run careers on HiBob |
 | 🟤 | **Workday** | enterprise career sites |
 | 🔴 | **SmartRecruiters** | companies that run careers on SmartRecruiters |
+| 🟠 | **Adzuna** | a country-wide feed in 16 markets |
 | 🔎 | **Jooble** | a licensed aggregated feed |
 | 🌍 | **RemoteOK** | a global remote-jobs feed |
 
 Discovery searches those eight ATS domains. LinkedIn and Indeed are out of
 scope by design: neither offers a public search API, and scraping breaches
-their terms. Aggregated reach comes from a licensed feed (Jooble), not a
-scraper.
+their terms. Aggregated reach comes from licensed feeds (Adzuna, Jooble), not
+a scraper.
 
 An Israeli run also reads a public company directory,
 [israelhightech.com/directory](https://www.israelhightech.com/directory/), and
@@ -100,7 +101,8 @@ Then, on the page:
 4. Press **Find jobs**.
 
 A search key is optional: with one, the directory is discovered from the eight
-ATS platforms; without one, only the global RemoteOK feed is read.
+ATS platforms; without one, the global RemoteOK feed and, for Israel, the public
+company directory are used.
 
 To build: `npm run build:web`, then serve `dist/web` from a host that sets
 `Cross-Origin-Opener-Policy: same-origin` and

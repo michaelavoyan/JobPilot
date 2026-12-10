@@ -159,16 +159,19 @@ In owner mode (`IS_SETTINGS_ON=false`) model and search calls go to `/api/llm`
 and `/api/search` on the Cloudflare Worker, which adds the owner key; see
 [`PROXY.md`](./PROXY.md). The provider list is the same:
 
-- Greenhouse, Lever, Ashby, Comeet, Workable per company, RemoteOK: CORS allowed
-- Workable's country feed and HiBob: forwarded by the Worker's `/api/ats`,
-  which is allowlisted and adds HiBob's tenant header
+- Greenhouse, Lever, Ashby, Comeet, SmartRecruiters, RemoteOK, the company
+  directory and its Supabase endpoint: CORS allowed
+- Workable's country feed, HiBob, Workday, and the SmartRecruiters, Workable and
+  HiBob slug probes: forwarded by the Worker's `/api/ats`, which is allowlisted,
+  adds HiBob's tenant header and forwards Workday's POST body
 - Serper, Google CSE: CORS allowed
 - OpenAI, Anthropic, DeepSeek: CORS allowed; Anthropic needs its
   direct-browser header, which the client sends
 
-Adzuna and Brave do not allow browser origins and are not available in this
-build. There is no JobPilot application server; the Worker relays model, search
-and the two ATS hosts above, and stores nothing.
+Adzuna and Jooble need keys that Settings does not collect, so they are
+CLI/self-hosted sources; Adzuna also has no Israeli coverage. There is no
+JobPilot application server; the Worker relays model, search and the allowlisted
+ATS hosts, and stores nothing.
 
 ## Importing a `.env`
 
