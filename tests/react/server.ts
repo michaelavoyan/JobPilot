@@ -126,11 +126,7 @@ export function fakeServer(options: Options = {}) {
                 job.title.toLowerCase().includes(query) ||
                 job.company.toLowerCase().includes(query)),
           )
-          .sort((a, b) =>
-            params.get("sort") === "newest"
-              ? String(b.postedAt ?? "").localeCompare(String(a.postedAt ?? ""))
-              : b.score - a.score,
-          );
+          .sort((a, b) => b.score - a.score);
         return json({ jobs: visible, total: visible.length, postings: 1726 });
       }
 

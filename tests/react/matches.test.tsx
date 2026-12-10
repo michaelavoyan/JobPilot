@@ -206,7 +206,7 @@ test("search asks the server for the whole directory", async () => {
   expect(marks.some((node) => node.tagName === "MARK")).toBe(true);
 });
 
-test("remote only and sort are sent to the server", async () => {
+test("remote only is sent to the server", async () => {
   const server = fakeServer();
   renderWithClient(<App />);
   await screen.findByText("1 posting, best fit first");
@@ -218,11 +218,7 @@ test("remote only and sort are sent to the server", async () => {
     ).toBe(true);
   });
 
-  fireEvent.click(screen.getByRole("button", { name: "Best fit" }));
-  await waitFor(() => {
-    expect(
-      server.calls.some((call) => call.url.includes("/api/jobs") && call.url.includes("sort=newest")),
-    ).toBe(true);
-  });
-  expect(screen.getByRole("button", { name: "Newest" }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByRole("button", { name: "Remote only" }).getAttribute("aria-pressed")).toBe(
+    "true",
+  );
 });

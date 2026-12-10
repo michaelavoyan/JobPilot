@@ -1008,16 +1008,10 @@ export interface JobListOptions {
   limit: number;
   query?: string;
   remote?: boolean;
-  /** "fit" (default) or "newest". */
-  sort?: "fit" | "newest";
 }
 
 export function topScored(db: Db, options: JobListOptions): ScoredJob[] {
   const search = `%${(options.query ?? "").trim().toLowerCase()}%`;
-  const order =
-    options.sort === "newest"
-      ? "j.posted_at IS NULL, j.posted_at DESC, s.score DESC, j.id"
-      : "s.score DESC, j.id";
   const rows = db
     .prepare(
       `SELECT s.track, s.score, s.reasons, s.flags, j.*
@@ -1033,7 +1027,7 @@ export function topScored(db: Db, options: JobListOptions): ScoredJob[] {
            ORDER BY s2.score DESC, s2.rowid ASC
            LIMIT 1
          )
-       ORDER BY ${order}
+       ORDER BY s.score DESC, j.id
        LIMIT ?`,
     )
     .all(options.minScore, search, search, search, options.remote ? 1 : 0, options.limit) as Row[];

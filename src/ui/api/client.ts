@@ -58,14 +58,12 @@ export const api = {
     min?: number;
     q?: string;
     remote?: boolean;
-    sort?: "fit" | "newest";
     limit?: number;
   } = {}): Promise<JobsResponse> => {
     const params = new URLSearchParams();
     if (options.min !== undefined) params.set("min", String(options.min));
     if (options.q) params.set("q", options.q);
     if (options.remote) params.set("remote", "1");
-    if (options.sort === "newest") params.set("sort", "newest");
     params.set("limit", String(options.limit ?? 300));
     return getJson(`/api/jobs?${params.toString()}`);
   },

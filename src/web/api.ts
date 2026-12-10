@@ -520,14 +520,12 @@ export class Backend {
     const threshold = Number.isFinite(min) ? Math.min(100, Math.max(1, min)) : 1;
     const query = String(url.searchParams.get("q") ?? "").trim().slice(0, 80);
     const remote = url.searchParams.get("remote") === "1";
-    const sort = url.searchParams.get("sort") === "newest" ? "newest" : "fit";
     const payload = {
       jobs: topScored(this.db, {
         minScore: threshold,
         limit: Number.isFinite(limit) ? Math.min(500, Math.max(1, limit)) : 100,
         query,
         remote,
-        sort,
       }),
       total: countScored(this.db, threshold, query, remote),
       postings: stats(this.db).active,
