@@ -16,8 +16,8 @@ request.
 3. **Tag from `main`:**
 
    ```bash
-   git tag -a v0.12.70 -m "JobPilot 0.12.70"
-   git push origin v0.12.70
+   git tag -a v0.12.71 -m "JobPilot 0.12.71"
+   git push origin v0.12.71
    ```
 
 4. **The `release` workflow does the rest.** Pushing a `v*` tag runs it, and it
@@ -206,6 +206,7 @@ secrets** and it must run on `workflow_dispatch` or `main` only — never on
 | `v0.12.68` | 2026-12-10 | Three more sources: Workday, SmartRecruiters and Jooble. |
 | `v0.12.69` | 2026-12-10 | The remote-only filter shows whether it is on. |
 | `v0.12.70` | 2026-12-10 | A public company directory feeds discovery on every Israeli run. |
+| `v0.12.71` | 2026-12-10 | Sources, proxy and release history match the code. |
 
 Each release page carries the full notes:
 <https://github.com/michaelavoyan/JobPilot/releases>
