@@ -142,6 +142,7 @@ with the rules in [`AGENTS.md`](AGENTS.md), enforced by `npm test`.
 | Read | For |
 |---|---|
 | [`docs/ENGINE.md`](docs/ENGINE.md) | a run, discovery, the profile path |
+| [`docs/ALGORITHM.md`](docs/ALGORITHM.md) | the run, end to end, in pseudocode |
 | [`docs/FIELDS.md`](docs/FIELDS.md) | the run plan: target, tracks, limits |
 | [`docs/LEARNING.md`](docs/LEARNING.md) | decisions → calibration → measurement |
 | [`docs/WEB.md`](docs/WEB.md) | the local-first site |

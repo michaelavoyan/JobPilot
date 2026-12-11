@@ -19,13 +19,15 @@ import { log } from "./util.ts";
 import { loadPlan } from "./plan.ts";
 
 /**
- * The directory grows on every run: each one searches the ATS domains for
- * companies with roles in the plan's tracks. Every query spends search quota,
- * so the plan supplies at most eight.
+ * The directory grows on every run: each one searches every city in the market
+ * against every ATS domain, plus the plan's own queries. The plan's queries add
+ * targets the city sweep cannot express; they do not replace it, so no part of
+ * the market is skipped. Every query spends search quota — that cost is the
+ * price of not missing a good employer.
  */
 const AUTO_DISCOVER = {
   /** Bump when the discovery rule changes; the next run uses it immediately. */
-  rulesVersion: "3",
+  rulesVersion: "4",
 } as const;
 
 const META_KEY = "auto-discovery.at";
@@ -71,13 +73,15 @@ export async function discoverBeforeRun(
 
   const cities = marketCities(market);
   const planned = plan?.discovery.queries ?? [];
+  // The sweep is the floor, not the fallback: the plan's queries are added on
+  // top, so a narrow plan cannot hide the rest of the market.
+  const queries = [...new Set([...planned, ...buildQueries(market, cities)])];
   const result = await discoverCompanies({
     market,
     cities,
     bands: parseBands("1-20,21-100"),
-    // The plan's queries when it has any, otherwise every city and domain.
-    queries: planned.length ? planned : undefined,
-    maxQueries: planned.length ? planned.length : buildQueries(market, cities).length,
+    queries,
+    maxQueries: queries.length,
     titles,
   });
 

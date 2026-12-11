@@ -8,6 +8,7 @@ import { loadMarket } from "../src/engine/config.ts";
 import { buildQueries, marketCities } from "../src/engine/discovery.ts";
 import { listBoards, open, upsertBoards } from "../src/storage/db.ts";
 import { configDir, setConfigDir, templatesDir } from "../src/engine/util.ts";
+import { savePlan } from "../src/engine/plan.ts";
 
 /** A config directory with a profile and a legacy track the matcher can read. */
 function configDirWithProfile(prefix: string): string {
@@ -108,6 +109,39 @@ test("every run searches, whatever the directory holds", async () => {
         searches,
         buildQueries(loadMarket(), marketCities(loadMarket())).length,
         "the full market is searched",
+      );
+    } finally {
+      globalThis.fetch = real;
+    }
+  });
+});
+
+test("a plan adds queries, it does not replace the market sweep", async () => {
+  const dir = configDirWithProfile("jobpilot-auto-plan-");
+  await withSearch(dir, () => ({ organic: [] }), async () => {
+    savePlan({
+      version: 1,
+      createdAt: "2026-12-11T00:00:00.000Z",
+      field: { id: "it", label: "Hi-Tech", context: "", excludeTitles: [] },
+      tracks: [],
+      filters: { locationPolicy: "", seniorityPolicy: "", payPolicy: "" },
+      sources: ["greenhouse"],
+      discovery: { queries: ["acme careers"] },
+    });
+    const db = open(":memory:");
+
+    let searches = 0;
+    const real = globalThis.fetch;
+    globalThis.fetch = (async (input: unknown, init?: RequestInit) => {
+      if (String(input).includes("google.serper.dev")) searches++;
+      return real(input as RequestInfo, init);
+    }) as typeof fetch;
+    try {
+      await discoverBeforeRun(db, loadMarket());
+      assert.equal(
+        searches,
+        buildQueries(loadMarket(), marketCities(loadMarket())).length + 1,
+        "the sweep and the plan's own query are both spent",
       );
     } finally {
       globalThis.fetch = real;
