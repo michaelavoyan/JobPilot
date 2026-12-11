@@ -143,6 +143,33 @@ test("queries cover every ATS for every city, plus the country", () => {
   assert.ok(queries.some((q) => q === "jobs.smartrecruiters.com IL"));
 });
 
+test("queries run in a pool instead of one after another", async () => {
+  let inFlight = 0;
+  let peak = 0;
+  const searchFn = async (query: string) => {
+    inFlight++;
+    peak = Math.max(peak, inFlight);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    inFlight--;
+    return [`https://example.com/${query}`];
+  };
+
+  const result = await discoverCompanies({
+    market,
+    cities: [],
+    bands: parseBands("1-20"),
+    queries: ["a", "b", "c", "d"],
+    concurrency: 3,
+    searchFn,
+  });
+
+  assert.equal(result.stats.queries, 4);
+  assert.equal(result.stats.urls, 4);
+  assert.ok(peak > 1, "more than one query was in flight");
+  assert.ok(peak <= 3, "the pool never exceeded its limit");
+  assert.equal(result.errors.length, 0);
+});
+
 test("a search failure is reported and stops the run", async () => {
   const result = await discoverCompanies({
     market,
