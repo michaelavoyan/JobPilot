@@ -1,4 +1,4 @@
-import { env, warn } from "./util.ts";
+import { env, numEnv, warn } from "./util.ts";
 import { getJson } from "./ingest/types.ts";
 import { parseWorkdaySlug, workdayPage } from "./ingest/workday.ts";
 import type { Company, Market } from "./config.ts";
@@ -309,6 +309,8 @@ export interface DiscoverOptions {
   titles?: (title: string) => boolean;
   /** The run plan's own queries; when present they replace the city loop. */
   queries?: string[];
+  /** Queries in flight at once; provider rate limits decide the ceiling. */
+  concurrency?: number;
 }
 
 export interface DiscoverResult {
@@ -335,15 +337,37 @@ export async function discoverCompanies(opts: DiscoverOptions): Promise<Discover
   const queries = generated.slice(0, opts.maxQueries ?? 40);
 
   const find = opts.searchFn ?? search;
-  const urls: string[] = [];
-  for (const query of queries) {
-    try {
-      urls.push(...(await find(query)));
-    } catch (err) {
-      errors.push(`${query}: ${(err as Error).message}`);
-      break; // a provider outage should stop the run, not burn the quota
+  // Queries are independent, so they run in a small pool instead of one after
+  // another. Results are stored by query position, so the URL order — and with
+  // it the candidate order — is exactly what a sequential loop produced. One
+  // provider failure stops new queries from starting, but the ones in flight
+  // finish; the first failure in query order is the one reported.
+  const concurrency = Math.max(
+    1,
+    Math.min(8, opts.concurrency ?? numEnv("SEARCH_CONCURRENCY", 4)),
+  );
+  const perQuery: string[][] = queries.map(() => []);
+  const failures: (string | null)[] = queries.map(() => null);
+  let next = 0;
+  let stopped = false;
+  const searchWorker = async () => {
+    while (!stopped) {
+      const index = next++;
+      if (index >= queries.length) return;
+      try {
+        perQuery[index] = await find(queries[index]);
+      } catch (err) {
+        failures[index] = `${queries[index]}: ${(err as Error).message}`;
+        stopped = true;
+      }
     }
-  }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, queries.length || 1) }, searchWorker),
+  );
+  const failure = failures.find((value) => value !== null);
+  if (failure) errors.push(failure);
+  const urls = perQuery.flat();
 
   const seen = new Set<string>();
   const candidates: Candidate[] = [];

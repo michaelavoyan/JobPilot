@@ -106,6 +106,9 @@ Two paths, one directory.
 
 - The plan supplies up to eight discovery queries; without them the search
   covers every city in the market in the market's language.
+- Queries run in a small pool (`SEARCH_CONCURRENCY`, default 4), and results are
+  stored by query position: the candidate set and its order are unchanged. One
+  provider failure stops new queries from starting; the ones in flight finish.
 - Search finds boards by query; it is precise and needs a credential.
 - The keyless path guesses slugs and verifies them. Measured yield on the three
   original platforms: about one board per fifteen names.
