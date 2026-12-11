@@ -60,19 +60,14 @@ the caller's address is in `DEBUG_IPS`. See [`PROXY.md`](./PROXY.md).
 The page has no company management, and it does not need one. **Every run
 searches before it collects**: `discoverBeforeRun` asks the configured search
 provider for company career pages on the eight ATS domains, probes each board and
-keeps the ones that have open roles. The model judges each posting later. The plan supplies at most
-eight queries, so a run spends eight.
+keeps the ones that have open roles. The model judges each posting later. Every
+city in the market is searched against every ATS domain, plus up to eight
+queries from the plan — about 632 searches per run.
 
 **Settings → Companies** states the result — *"6 companies across 3 platforms"* —
-and holds **Find more companies**, which runs the full market sweep on demand:
-every city in the market against the eight ATS domains, hundreds of queries, which
-is why it is a button and not a side effect of a run. It reports how many
-companies it added and how many roles they carry, and the run panel shows its
-progress.
-
-Without a plan the automatic path falls back to the catalog's titles and the
-full 632-query market sweep (78 cities × eight ATS domains plus one country query
-each).
+and holds **Find more companies**, which runs the same market sweep on demand,
+for a directory rebuilt in one action. It reports how many companies it added and
+how many roles they carry, and the run panel shows its progress.
 
 For Israel the run also reads a public company directory
 ([israelhightech.com/directory](https://www.israelhightech.com/directory/)),

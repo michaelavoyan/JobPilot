@@ -104,8 +104,9 @@ Two paths, one directory.
                     the directory
 ```
 
-- The plan supplies up to eight discovery queries; without them the search
-  covers every city in the market in the market's language.
+- The plan supplies up to eight extra discovery queries. Every run also sweeps
+  every city in the market against every ATS domain; the plan's queries are
+  added, never substituted, so a narrow plan cannot hide the rest of the market.
 - Queries run in a small pool (`SEARCH_CONCURRENCY`, default 4), and results are
   stored by query position: the candidate set and its order are unchanged. One
   provider failure stops new queries from starting; the ones in flight finish.

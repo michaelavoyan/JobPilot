@@ -45,8 +45,8 @@ RUN(db):
 
       # 4a. search-driven discovery, every run
       if a search provider is configured:
-          queries = plan.discovery.queries        # at most 8
-                    or every city × ATS domain
+          queries = plan.discovery.queries        # at most 8, added
+                    + every city × ATS domain      # the full sweep, never replaced
           urls = POOL(queries, concurrency = 4)    # result order preserved
           candidates = unique(parseAtsUrl(urls))
           for each candidate in POOL(size = 8):
