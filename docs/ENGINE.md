@@ -15,7 +15,7 @@ package rules see [`../AGENTS.md`](../AGENTS.md); for learning see
    plan.ts ──▶ model ──▶ run-plan.json      field · tracks · exclusions · queries
             │                              reused while its input key matches
             ▼
-   storage/backup.ts ──▶ config/backups/jobs-<stamp>.db   (seven kept)
+   storage/backup.ts ──▶ config/backups/jobs-<stamp>.db   (one, when decisions change or weekly)
                                      │
                                      ▼
    discoverBeforeRun ──▶ boards     every run · the plan's queries

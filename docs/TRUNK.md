@@ -77,8 +77,9 @@ Never rename or drop in the same change that starts using the new shape. A
 release tag can be created at any commit; if an old database cannot start, trunk
 is not releasable.
 
-`config/backups/` holds seven snapshots taken before runs. That is recovery, not
-a substitute for contract-safe migrations.
+`config/backups/` holds one snapshot, written when decisions or confirmed rules
+change (or weekly). That is recovery, not a substitute for contract-safe
+migrations.
 
 ---
 

@@ -32,7 +32,7 @@ import {
 } from "./engine/config.ts";
 import { fieldsTitleMatcher } from "./engine/filter/title.ts";
 import { loadPlan, plannedProfile, planRun, savePlan } from "./engine/plan.ts";
-import { backupDatabase, listBackups } from "./storage/backup.ts";
+import { backupNow, listBackups } from "./storage/backup.ts";
 import { runAll, runCollect, runDigest, runScore } from "./engine/pipeline.ts";
 import { runEval, printStats, funnelLines } from "./engine/report.ts";
 import { detect } from "./engine/discover.ts";
@@ -753,9 +753,9 @@ async function main(): Promise<void> {
 
     case "backup": {
       const db = open();
-      const path = backupDatabase(db, join(configDir(), "backups"));
+      const path = backupNow(db, join(configDir(), "backups"));
       log(`backup written: ${path}`);
-      log(`kept: ${listBackups(join(configDir(), "backups")).length} (seven by default)`);
+      log(`kept: ${listBackups(join(configDir(), "backups")).length} (one by default)`);
       return;
     }
 

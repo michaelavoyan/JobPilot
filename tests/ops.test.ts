@@ -3,8 +3,16 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { backupDatabase, listBackups } from "../src/storage/backup.ts";
-import { finishRun, open, runHistory, startRun, upsertJobs } from "../src/storage/db.ts";
+import { backupDatabase, backupIfNeeded, listBackups } from "../src/storage/backup.ts";
+import {
+  finishRun,
+  open,
+  recordDecision,
+  runHistory,
+  setConstraintStatus,
+  startRun,
+  upsertJobs,
+} from "../src/storage/db.ts";
 import { escapeAppleScript } from "../src/engine/util.ts";
 import type { Job } from "../src/engine/types.ts";
 
@@ -51,6 +59,68 @@ test("old backups are pruned, the newest kept", () => {
   const kept = listBackups(backups);
   assert.equal(kept.length, 2);
   assert.ok(!kept.includes("20200101-000000000"), "the oldest is gone");
+});
+
+test("only one database snapshot is kept by default", () => {
+  const dir = mkdtempSync(join(tmpdir(), "jobpilot-one-"));
+  const backups = join(dir, "backups");
+  mkdirSync(backups, { recursive: true });
+  for (const stamp of ["20200101-000000000", "20200102-000000000"]) {
+    writeFileSync(join(backups, `jobs-${stamp}.db`), "old");
+  }
+
+  const db = open(join(dir, "jobs.db"));
+  backupDatabase(db, backups);
+
+  assert.equal(listBackups(backups).length, 1);
+});
+
+test("a snapshot is written only when decisions or rules changed", () => {
+  const dir = mkdtempSync(join(tmpdir(), "jobpilot-needs-"));
+  const backups = join(dir, "backups");
+  const db = open(join(dir, "jobs.db"));
+  const t0 = Date.parse("2026-12-01T00:00:00Z");
+
+  assert.equal(backupIfNeeded(db, backups, t0).reason, "changed", "the first snapshot is written");
+  assert.equal(
+    backupIfNeeded(db, backups, t0 + 60 * 60 * 1000).path,
+    null,
+    "an unchanged installation is not copied again",
+  );
+
+  recordDecision(db, "job-a", "applied");
+  assert.equal(
+    backupIfNeeded(db, backups, t0 + 2 * 60 * 60 * 1000).reason,
+    "changed",
+  );
+
+  db.prepare(
+    "INSERT INTO learning_constraints (id, kind, value, note, job_id, status, at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  ).run("c1", "location", "remote", "note", null, "proposed", new Date(t0).toISOString());
+  assert.equal(
+    backupIfNeeded(db, backups, t0 + 3 * 60 * 60 * 1000).reason,
+    "changed",
+    "a new rule counts",
+  );
+
+  setConstraintStatus(db, "c1", "confirmed");
+  assert.equal(
+    backupIfNeeded(db, backups, t0 + 4 * 60 * 60 * 1000).reason,
+    "changed",
+    "confirming a rule counts even though its timestamp does not move",
+  );
+});
+
+test("a quiet installation still gets a weekly snapshot", () => {
+  const dir = mkdtempSync(join(tmpdir(), "jobpilot-weekly-"));
+  const backups = join(dir, "backups");
+  const db = open(join(dir, "jobs.db"));
+  const t0 = Date.parse("2026-12-01T00:00:00Z");
+  const day = 24 * 60 * 60 * 1000;
+
+  assert.equal(backupIfNeeded(db, backups, t0).reason, "changed");
+  assert.equal(backupIfNeeded(db, backups, t0 + 6 * day).path, null);
+  assert.equal(backupIfNeeded(db, backups, t0 + 7 * day).reason, "weekly");
 });
 
 test("the run history reports the last run and its errors", () => {
