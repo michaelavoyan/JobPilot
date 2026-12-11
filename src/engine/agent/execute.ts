@@ -15,7 +15,7 @@ import { fieldsForProfile, loadMarket, loadProfile, loadTracks } from "../config
 import { fieldsTitleMatcher } from "../filter/title.ts";
 import { runCollect, runDigest, runScore } from "../pipeline.ts";
 import { join } from "node:path";
-import { backupDatabase } from "../../storage/backup.ts";
+import { backupIfNeeded } from "../../storage/backup.ts";
 import { configDir, env, log, nowIso, numEnv } from "../util.ts";
 import { policyVersion } from "./plan.ts";
 import type { AgentPolicy, Plan } from "./plan.ts";
@@ -46,7 +46,10 @@ const real: AgentDeps = {
   runCollect,
   runScore,
   runDigest,
-  backup: (db) => backupDatabase(db, join(configDir(), "backups")),
+  backup: (db) => {
+    const snap = backupIfNeeded(db, join(configDir(), "backups"));
+    return snap.path ?? "not needed · decisions unchanged";
+  },
 };
 
 const norm = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");

@@ -193,15 +193,23 @@ they are indexed by definition.
 ## 7. Backups
 
 ```
-   before every run        npm run backup
-          │                      │
-          ▼                      ▼
-   VACUUM INTO config/backups/jobs-<stamp>.db
-          │
-          ▼
-   keep the newest seven, delete the rest
+   decisions or rules changed        once a week, as a floor        npm run backup
+              │                              │                            │
+              └──────────────┬───────────────┘                            │
+                             ▼                                            ▼
+              VACUUM INTO config/backups/jobs-<stamp>.db  ◀───────────────┘
+                             │
+                             ▼
+                    keep the newest one
 ```
+
+Jobs are refetched, scores recomputed and boards rediscovered, so copying those
+on every run was mostly waste. The signature that decides a snapshot covers the
+`decisions` rows (count and `updated_at`) and each `learning_constraints` row
+with its status — a confirmed rule changes the signature even though its `at`
+does not move.
 
 `VACUUM INTO` is used rather than copying the file: the database is in WAL mode,
 so a plain copy can miss the last transactions. A snapshot is consistent by
-construction.
+construction. The newest snapshot is the only full copy kept; `npm run backup`
+forces one.

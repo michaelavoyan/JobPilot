@@ -43,7 +43,7 @@ import { buildLearning, hasLearning, LEARNING_VERSION, renderLearning } from "./
 import { renderDigest, writeDigest } from "./deliver/digest.ts";
 import { pushTelegram } from "./deliver/telegram.ts";
 import { configDir, env, log, numEnv, nowIso, setRunSignal, warn } from "./util.ts";
-import { backupDatabase } from "../storage/backup.ts";
+import { backupIfNeeded } from "../storage/backup.ts";
 import { join } from "node:path";
 import type { SourceError } from "./types.ts";
 
@@ -490,10 +490,12 @@ export async function runAll(
     }
 
     lap("plan");
-    // One consistent snapshot per run, seven kept. A job search is months of
-    // decisions; losing the file should never mean losing them.
-    const backup = backupDatabase(db, join(configDir(), "backups"));
-    log(`backup: ${backup}`);
+    // One consistent snapshot, kept only when the candidate's decisions or
+    // confirmed rules changed, with a weekly floor. Jobs are refetchable and
+    // scores recomputed, so a copy of those on every run was mostly waste.
+    const backup = backupIfNeeded(db, join(configDir(), "backups"));
+    if (backup.path) log(`backup: ${backup.path} (${backup.reason})`);
+    else log("backup: not needed · decisions unchanged");
     stopIfCancelled(d.signal);
 
     // Optional: grow the directory before collecting, so a new board is used
